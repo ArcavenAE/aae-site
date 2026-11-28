@@ -1,6 +1,7 @@
 node_modules/
 dist/
 .astro/
+__pycache__/
 # Fetched by CI at build time (pinned), never committed.
 public/fonts/montserrat-500.woff2
 public/fonts/OFL.txt
