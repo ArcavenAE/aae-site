@@ -335,6 +335,7 @@ class Workflow(unittest.TestCase):
             sorted(re.findall(r"(?:\$\{\{[^}]*\}\})?[^\s$]+:443", first["with"]["allowed-endpoints"])),
             sorted([
                 "${{ vars.CLOUDFLARE_ACCOUNT_ID }}.r2.cloudflarestorage.com:443",
+                "api.github.com:443",
                 "github.com:443",
                 "release-assets.githubusercontent.com:443",
             ]),
