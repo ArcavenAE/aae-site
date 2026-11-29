@@ -171,16 +171,18 @@ def build_page(beats, commit, tag):
         "look at what it made. This page walks that loop on the simulator, so it needs "
         "no model login. Each step shows what the command printed in the recorded tour.",
         "",
-        "Before step 1 the tour starts the daemon and runs `marvel work "
-        "examples/tour.toml` from a marvel source checkout. See the "
+        "Before step 1 the tour starts its own daemon under a scratch `HOME` and "
+        "`TMUX_TMPDIR`, so it cannot reach another daemon, and runs `marvel work "
+        "examples/tour.toml` from a marvel source checkout. To follow along on a "
+        "machine that already runs marvel, set up a scratch `HOME` and `TMUX_TMPDIR` "
+        "the same way; otherwise the steps act on your own daemon. See the "
         f"[marvel repository](https://github.com/{REPOSITORY}) for the tour and its "
         "recording.",
         "",
-        f'<video controls preload="none" width="100%" src="{base}/e1.mp4">',
-        f'  <img src="{base}/e1.gif" alt="The recorded tour of marvel\'s core loop" />',
-        "</video>",
+        f'<video controls preload="none" width="100%" src="{base}/e1.mp4"></video>',
         "",
-        "If the recording does not play, the steps below carry the same output as text.",
+        "If the recording does not play, the steps below carry the same output as "
+        f"text. The recording is also available as a [GIF]({base}/e1.gif).",
         "",
     ]
     for number, (name, body) in enumerate(beats, start=1):
@@ -199,8 +201,9 @@ def build_page(beats, commit, tag):
     out += [
         "## Exit",
         "",
-        "The tour leaves its team running. This stops the daemon and deletes every "
-        "session it recorded, so the machine is clean. See "
+        "These steps leave the team running. `marvel stop --teardown` stops the "
+        "daemon and deletes every session it recorded, not only the tour's, so run it "
+        "only against the daemon you started for the tour. See "
         "[marvel stop](/reference/marvel_stop/).",
         "",
         "```sh",

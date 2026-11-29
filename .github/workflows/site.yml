@@ -115,6 +115,7 @@ jobs:
 
       # The 404 page's canonical link names /404/, which is built as 404.html.
       # The E1 page embeds /media/marvel/, which the site does not serve yet.
+      # Remove the media exclude when aae-orc-q2h8w (the R2 binding) lands.
       - name: Link check (internal links)
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:

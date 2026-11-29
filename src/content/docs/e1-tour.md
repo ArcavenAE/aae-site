@@ -5,13 +5,11 @@ description: "Read the output of marvel's core commands on the simulator, from l
 
 The core of marvel is a loop: declare a team, let marvel make it true, then look at what it made. This page walks that loop on the simulator, so it needs no model login. Each step shows what the command printed in the recorded tour.
 
-Before step 1 the tour starts the daemon and runs `marvel work examples/tour.toml` from a marvel source checkout. See the [marvel repository](https://github.com/ArcavenAE/marvel) for the tour and its recording.
+Before step 1 the tour starts its own daemon under a scratch `HOME` and `TMUX_TMPDIR`, so it cannot reach another daemon, and runs `marvel work examples/tour.toml` from a marvel source checkout. To follow along on a machine that already runs marvel, set up a scratch `HOME` and `TMUX_TMPDIR` the same way; otherwise the steps act on your own daemon. See the [marvel repository](https://github.com/ArcavenAE/marvel) for the tour and its recording.
 
-<video controls preload="none" width="100%" src="/media/marvel/alpha-20261129-075522-53f1de8/e1.mp4">
-  <img src="/media/marvel/alpha-20261129-075522-53f1de8/e1.gif" alt="The recorded tour of marvel's core loop" />
-</video>
+<video controls preload="none" width="100%" src="/media/marvel/alpha-20261129-075522-53f1de8/e1.mp4"></video>
 
-If the recording does not play, the steps below carry the same output as text.
+If the recording does not play, the steps below carry the same output as text. The recording is also available as a [GIF](/media/marvel/alpha-20261129-075522-53f1de8/e1.gif).
 
 ## Step 1: List the sessions
 
@@ -76,7 +74,7 @@ tmux -L marvel-8ddd04f0 attach -t %6
 
 ## Exit
 
-The tour leaves its team running. This stops the daemon and deletes every session it recorded, so the machine is clean. See [marvel stop](/reference/marvel_stop/).
+These steps leave the team running. `marvel stop --teardown` stops the daemon and deletes every session it recorded, not only the tour's, so run it only against the daemon you started for the tour. See [marvel stop](/reference/marvel_stop/).
 
 ```sh
 marvel stop --teardown
