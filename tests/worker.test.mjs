@@ -153,8 +153,9 @@ test('under /media/ only GET and HEAD are accepted; the rest get 405 with Allow'
 test('a path that breaks the key rule is 404 and never reaches the bucket', async () => {
   const bad = [
     '/media/',
-    '/media/%2e%2e/secret',
-    '/media/marvel/%2e%2e/%2e%2e/x',
+    '/media/..%2fsecret',
+    '/media/marvel/..%2f..%2fx',
+    '/media/%2e%2e%2fsecret',
     '/media/a%2fb',
     '/media/a%00b',
     '/media/a b',
@@ -165,6 +166,18 @@ test('a path that breaks the key rule is 404 and never reaches the bucket', asyn
   for (const path of bad) {
     const { response, bucket } = await call(path);
     assert.equal(response.status, 404, path);
+    assert.deepEqual(bucket.calls, [], `${path}: the bucket must not be touched`);
+  }
+});
+
+test('a dot segment is folded out by the URL parser, so it reaches the assets binding and never the bucket', async () => {
+  // new Request() turns these into /secret and /x before the Worker runs, so
+  // the Worker sees no /media/ path and must hand them on unchanged.
+  for (const path of ['/media/%2e%2e/secret', '/media/marvel/%2e%2e/%2e%2e/x', '/media/../secret']) {
+    const { response, bucket, assetRequests, request } = await call(path);
+    assert.equal(new URL(request.url).pathname.startsWith('/media/'), false, `${path}: the parser must fold it out of /media/`);
+    assert.equal(response.headers.get('x-from'), 'assets', path);
+    assert.equal(assetRequests.length, 1, path);
     assert.deepEqual(bucket.calls, [], `${path}: the bucket must not be touched`);
   }
 });
@@ -312,8 +325,9 @@ test('the source names no write or list call on the bucket', () => {
   assert.ok(existsSync(WORKER), 'worker/index.js must exist');
   const source = readFileSync(WORKER, 'utf8');
   assert.ok(source.trim().length > 0, 'worker/index.js must not be empty');
+  // Only the bucket binding is named, so headers.delete() and the like are not caught.
   for (const name of ['put', 'delete', 'list', 'createMultipartUpload', 'resumeMultipartUpload']) {
-    assert.doesNotMatch(source, new RegExp(`\\.${name}\\s*\\(`), `the source must not call .${name}(`);
+    assert.doesNotMatch(source, new RegExp(`\\bMEDIA\\s*\\.\\s*${name}\\s*\\(`), `the source must not call MEDIA.${name}(`);
   }
   assert.match(source, /\.get\(/, 'the source must read with get');
 });
