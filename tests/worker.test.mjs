@@ -322,5 +322,5 @@ test('the Worker text has no em dash', () => {
   assert.ok(existsSync(WORKER), 'worker/index.js must exist');
   const source = readFileSync(WORKER, 'utf8');
   assert.ok(source.trim().length > 0, 'worker/index.js must not be empty');
-  assert.ok(!source.includes('—'), 'no em dash');
+  assert.ok(!source.includes('\u2014'), 'no em dash');
 });
