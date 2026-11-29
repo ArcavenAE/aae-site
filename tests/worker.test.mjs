@@ -182,6 +182,38 @@ test('a dot segment is folded out by the URL parser, so it reaches the assets bi
   }
 });
 
+test('a key with an empty segment is 404 and never reaches the bucket', async () => {
+  for (const path of ['/media//x', '/media/marvel//e1.mp4', '/media/marvel/t/', '/media/a/./']) {
+    const { response, bucket } = await call(path);
+    assert.equal(response.status, 404, path);
+    assert.deepEqual(bucket.calls, [], `${path}: the bucket must not be touched`);
+  }
+});
+
+const segmentsOf = (key) => key.split('/');
+const isDotSegment = (segment) => segment === '.' || segment === '..';
+
+// The URL parser folds a literal dot segment out of the path before the Worker
+// runs, so these paths may be served as the folded key, or reach assets. What the
+// test pins is that no key with a "." segment ever reaches the bucket.
+test('a key with a "." segment never reaches the bucket', async () => {
+  for (const path of ['/media/./x', '/media/a/./b', '/media/marvel/./t/./e1.mp4']) {
+    const { bucket } = await call(path);
+    for (const c of bucket.calls) {
+      assert.ok(!segmentsOf(c.key).includes('.'), `${path}: the bucket was asked for ${c.key}`);
+    }
+  }
+});
+
+test('a key with a ".." segment never reaches the bucket', async () => {
+  for (const path of ['/media/a/../b', '/media/../x', '/media/a/b/../../c']) {
+    const { bucket } = await call(path);
+    for (const c of bucket.calls) {
+      assert.ok(!segmentsOf(c.key).some(isDotSegment), `${path}: the bucket was asked for ${c.key}`);
+    }
+  }
+});
+
 test('the key is the path without its leading slash, and the query string is not part of it', async () => {
   const { response, bucket } = await call(`/${KEY}?download=1`);
   assert.equal(response.status, 200);
