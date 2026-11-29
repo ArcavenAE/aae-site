@@ -17,6 +17,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const WORKER = `${ROOT}worker/index.js`;
+const KEYS = `${ROOT}worker/key.js`;
 
 const TAG = 'alpha-20261129-085748-b5560a7';
 const KEY = `media/marvel/${TAG}/e1.mp4`;
@@ -217,9 +218,9 @@ test('a key with a ".." segment never reaches the bucket', async () => {
 // keyFor(rawPath) is the key rule on its own: it takes a raw path, with no URL
 // parsing in front of it, and returns the bucket key or null for a path it refuses.
 async function keyFor() {
-  assert.ok(existsSync(WORKER), 'worker/index.js must exist');
-  const mod = await import(pathToFileURL(WORKER).href);
-  assert.equal(typeof mod.keyFor, 'function', 'worker/index.js must export keyFor(rawPath)');
+  assert.ok(existsSync(KEYS), 'worker/key.js must exist');
+  const mod = await import(pathToFileURL(KEYS).href);
+  assert.equal(typeof mod.keyFor, 'function', 'worker/key.js must export keyFor(rawPath)');
   return mod.keyFor;
 }
 

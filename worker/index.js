@@ -3,19 +3,7 @@
 // Nothing under media/ is private. The binding can also write, list and
 // delete; this file calls get and head only.
 
-const KEY_RULE = /^media\/[A-Za-z0-9._/-]+$/;
-
-// The key rule alone. Takes a raw request path, as the URL parser leaves it, and
-// returns the bucket key, or null for a path the Worker refuses. A percent escape
-// is never decoded, so it cannot spell a character the rule refuses. A key with
-// an empty, "." or ".." segment is refused as well; the parser folds literal dot
-// segments before the Worker runs, and this does not rely on that.
-export function keyFor(rawPath) {
-  const key = rawPath.startsWith('/') ? rawPath.slice(1) : rawPath;
-  if (!KEY_RULE.test(key)) return null;
-  const refused = key.split('/').some((segment) => segment === '' || segment === '.' || segment === '..');
-  return refused ? null : key;
-}
+import { keyFor } from './key.js';
 
 // Keys carry the release tag and are written once, so a stored object does not change.
 const CACHE_CONTROL = 'public, max-age=31536000, immutable';
@@ -59,6 +47,8 @@ async function get(request, env, key) {
     // The size comes from head, so get is only ever given a range inside the object.
     const stat = await env.MEDIA.head(key);
     if (!stat) return notFound();
+    const failed = failedCondition(request.headers, stat);
+    if (failed) return new Response(null, { status: failed, headers: metadata(stat) });
     const parsed = parseRange(header, stat.size);
     if (parsed === 'unsatisfiable') {
       return new Response(null, { status: 416, headers: { 'content-range': `bytes */${stat.size}` } });
@@ -75,7 +65,9 @@ async function get(request, env, key) {
   const headers = metadata(object);
   if (!object.body) {
     // A condition failed and R2 returned the object without its body.
-    return new Response(null, { status: failedCondition(request.headers, object) ?? 304, headers });
+    const sent = request.headers;
+    const guarded = sent.has('if-match') || sent.has('if-unmodified-since');
+    return new Response(null, { status: failedCondition(sent, object) ?? (guarded ? 412 : 304), headers });
   }
 
   if (range) {
@@ -119,19 +111,20 @@ function parseRange(header, size) {
 // 412 for a failed If-Match or If-Unmodified-Since, 304 for a matching
 // If-None-Match or a not-modified If-Modified-Since, otherwise null.
 function failedCondition(headers, object) {
-  const etags = (name) => headers.get(name)?.split(',').map((t) => t.trim().replace(/^W\//, ''));
+  // If-Match compares strongly, so a weak tag never matches; If-None-Match compares weakly.
+  const etags = (name, weak) => headers.get(name)?.split(',').map((t) => (weak ? t.trim().replace(/^W\//, '') : t.trim()));
   const seconds = (date) => Math.floor(date.getTime() / 1000);
   const since = (name) => {
     const time = Date.parse(headers.get(name) ?? '');
     return Number.isNaN(time) ? null : Math.floor(time / 1000);
   };
 
-  const ifMatch = etags('if-match');
+  const ifMatch = etags('if-match', false);
   if (ifMatch && !ifMatch.includes('*') && !ifMatch.includes(object.httpEtag)) return 412;
   const unmodifiedSince = since('if-unmodified-since');
   if (!ifMatch && unmodifiedSince !== null && seconds(object.uploaded) > unmodifiedSince) return 412;
 
-  const noneMatch = etags('if-none-match');
+  const noneMatch = etags('if-none-match', true);
   if (noneMatch) return noneMatch.includes('*') || noneMatch.includes(object.httpEtag) ? 304 : null;
   const modifiedSince = since('if-modified-since');
   if (modifiedSince !== null && seconds(object.uploaded) <= modifiedSince) return 304;
