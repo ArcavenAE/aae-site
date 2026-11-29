@@ -55,6 +55,11 @@ jobs:
           node-version: '22'
           cache: npm
 
+      # The Worker that serves /media/ and the deploy configuration, with stand-ins
+      # for the R2 and assets bindings. Standard library only.
+      - name: Test the Worker
+        run: node --test tests/*.test.mjs
+
       - name: Fetch the Montserrat 500 font (pinned URL, sha256 checked)
         env:
           # Source: the @fontsource/montserrat 5.2.5 package files on jsDelivr (the
@@ -114,8 +119,8 @@ jobs:
           if-no-files-found: error
 
       # The 404 page's canonical link names /404/, which is built as 404.html.
-      # The E1 page embeds /media/marvel/, which the site does not serve yet.
-      # Remove the media exclude when aae-orc-q2h8w (the R2 binding) lands.
+      # Pages link media by root-relative paths under /media/. The Worker serves
+      # those from R2, so dist holds no file for them and the offline check skips them.
       - name: Link check (internal links)
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
@@ -124,7 +129,7 @@ jobs:
             --root-dir ${{ github.workspace }}/dist
             --remap 'https://docs.darkatelier.org file://${{ github.workspace }}/dist'
             --exclude '/404/$'
-            --exclude '/media/marvel/'
+            --exclude '/media/'
             'dist/**/*.html'
           fail: true
 
@@ -181,6 +186,13 @@ jobs:
         with:
           node-version: '22'
           package-manager-cache: false
+
+      # The MEDIA binding in wrangler.jsonc must name the bucket the repository
+      # variable R2_BUCKET names, or nothing is deployed.
+      - name: Check the R2 bucket
+        env:
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+        run: node scripts/check-r2-bucket.mjs wrangler.jsonc
 
       # wranglerVersion equals the devDependency, so the action uses the unpacked
       # copy. Offline mode makes any attempt to fetch another one fail.

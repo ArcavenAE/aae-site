@@ -1,8 +1,21 @@
-// Static assets only, no Worker script. Deployed by .github/workflows/site.yml.
+// Static assets plus one script. The script serves /media/* from the R2 bucket
+// through the MEDIA binding and sends every other path to the assets.
+// Deployed by .github/workflows/site.yml, which checks bucket_name against the
+// repository variable R2_BUCKET before wrangler runs.
 {
   "name": "aae-site",
+  "main": "worker/index.js",
   "compatibility_date": "2026-11-27",
-  "assets": { "directory": "./dist", "not_found_handling": "404-page" },
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    // Only these paths reach the script first; a path with no matching asset
+    // reaches it too, and the script hands those back to ASSETS.
+    "run_worker_first": ["/media/*"]
+  },
+  // The binding can read, list, write and delete. worker/index.js calls get and head only.
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "aae-site" }],
   // The one hostname this Worker serves.
   "routes": [{ "pattern": "docs.darkatelier.org", "custom_domain": true }],
   "workers_dev": false,
