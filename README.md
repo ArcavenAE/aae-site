@@ -25,11 +25,11 @@ The site builds in CI (`.github/workflows/site.yml`) on every pull request and o
 
 ## Deploy
 
-The same workflow publishes the built site to <https://docs.darkatelier.org> as a static-assets Cloudflare Worker named `aae-site` (`wrangler.jsonc`). The deploy job runs only from main, on a push or a manual run, and only while the repository variable `CF_READY` is `true`. It uses the `production` environment, the secret `CLOUDFLARE_API_TOKEN` and the variable `CLOUDFLARE_ACCOUNT_ID`. The build job packs its installed `node_modules` for it, so the deploy job installs nothing. The `wrangler` version in `package.json` and `wranglerVersion` in the workflow must match.
+The same workflow publishes the built site to <https://docs.darkatelier.org> as a Cloudflare Worker named `aae-site` (`wrangler.jsonc`): the built pages are static assets, and a script (`worker/index.js`) with an R2 binding named `MEDIA` serves `/media/` from the bucket and hands every other path to the assets. The deploy job runs only from main, on a push or a manual run, and only while the repository variable `CF_READY` is `true`. It uses the `production` environment, the secret `CLOUDFLARE_API_TOKEN` and the variables `CLOUDFLARE_ACCOUNT_ID` and `R2_BUCKET`. Before wrangler runs, the job fails unless `bucket_name` in `wrangler.jsonc` equals `R2_BUCKET`, so the Worker cannot deploy bound to another bucket. It is not verified which permissions `CLOUDFLARE_API_TOKEN` carries, or whether a deploy with an R2 binding needs an R2 permission on it; if the first deploy fails at wrangler, check the token first. The build job packs its installed `node_modules` for it, so the deploy job installs nothing. The `wrangler` version in `package.json` and `wranglerVersion` in the workflow must match.
 
 ## Media
 
-Rendered tape media stays out of git. `marvel` attaches each tape's `.mp4` and `.gif` to a release, and `.github/workflows/media.yml` copies them into the R2 bucket under `media/marvel/<tag>/`. Start it by hand on main with the release tag (Actions, "Media", Run workflow). It runs only while `CF_READY` is `true`, uses the `production` environment, the secrets `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY` and the variables `R2_BUCKET` and `CLOUDFLARE_ACCOUNT_ID`. It never overwrites an object: a repeat run passes on files already there with the same content and fails on any that differ.
+Rendered tape media stays out of git. The Worker serves it from the bucket at `/media/`, read only (GET and HEAD, with ranges and conditional requests). `marvel` attaches each tape's `.mp4` and `.gif` to a release, and `.github/workflows/media.yml` copies them into the R2 bucket under `media/marvel/<tag>/`. Start it by hand on main with the release tag (Actions, "Media", Run workflow). It runs only while `CF_READY` is `true`, uses the `production` environment, the secrets `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY` and the variables `R2_BUCKET` and `CLOUDFLARE_ACCOUNT_ID`. It never overwrites an object: a repeat run passes on files already there with the same content and fails on any that differ.
 
 The upload logic is `scripts/media.sh`. Its tests use stand-ins for `gh` and `aws`, need the Python standard library and `yq`, and run in the build job:
 
@@ -39,7 +39,7 @@ python3 -m unittest discover -s tests -v
 
 ## Not here yet
 
-Serving the media from the site and pull request previews are not set up.
+Pull request previews are not set up.
 
 ## Theme
 

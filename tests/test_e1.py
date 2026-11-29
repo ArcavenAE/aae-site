@@ -290,7 +290,8 @@ class CommittedPage(unittest.TestCase):
 class Workflow(unittest.TestCase):
     def test_the_link_check_skips_the_media_that_the_site_does_not_serve_yet(self):
         text = read(SITE_WORKFLOW)
-        self.assertIn("--exclude '/media/marvel/'", text)
+        self.assertIn("--exclude '/media/'", text)
+        self.assertNotIn("--exclude '/media/marvel/'", text)
 
 
 if __name__ == "__main__":
