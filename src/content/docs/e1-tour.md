@@ -1,25 +1,83 @@
 ---
-title: marvel in two minutes
-description: Declare a team, let marvel make it true, lose a session, scale a role and shift the team.
+title: "marvel in two minutes"
+description: "Read the output of marvel's core commands on the simulator, from listing sessions to printing the command that opens a pane."
 ---
 
-This page is a placeholder for the step-through of marvel's core loop. It runs
-on the simulator, so it needs no model login. The steps below are the main
-commands the recorded tour types, in the order it types them, with one
-exception noted at step 3; the text each step prints will come from the tour's
-plain-text transcript once the page reads it.
+The core of marvel is a loop: declare a team, let marvel make it true, then look at what it made. This page walks that loop on the simulator, so it needs no model login. Each step shows what the command printed in the recorded tour.
 
-The tour needs a marvel source checkout for `examples/tour.toml`. See the
-[marvel repository](https://github.com/ArcavenAE/marvel) for the tour and its
-recording.
+Before step 1 the tour starts its own daemon under a scratch `HOME` and `TMUX_TMPDIR`, with no `MARVEL_` variable set, and runs `marvel work examples/tour.toml` from a marvel source checkout. To follow along on a machine that already runs marvel, set up a scratch `HOME` and `TMUX_TMPDIR` the same way and unset every `MARVEL_` variable first, as the tour's recording does. A `MARVEL_SOCKET` in the environment outranks the scratch `HOME`, so the steps would act on another daemon. See the [marvel repository](https://github.com/ArcavenAE/marvel) for the tour and its recording.
 
-1. Start the daemon: `marvel daemon`. See [marvel daemon](/reference/marvel_daemon/).
-2. Make the manifest true: `marvel work examples/tour.toml`. See [marvel work](/reference/marvel_work/).
-3. Watch the team: `marvel get sessions -w 1`. The recording starts this in its top pane before the daemon, so the pane is ready; it runs alongside the steps below. See [marvel get](/reference/marvel_get/).
-4. Lose a session: `marvel kill demo/crew-worker-g1-1`. See [marvel kill](/reference/marvel_kill/).
-5. Scale a role: `marvel scale demo/crew --role worker --replicas 5`. See [marvel scale](/reference/marvel_scale/).
-6. Shift to a new generation: `marvel shift demo/crew`. See [marvel shift](/reference/marvel_shift/).
-7. Read the record: `marvel events`. See [marvel events](/reference/marvel_events/).
-8. Start a one-off session: `marvel run claude`. See [marvel run](/reference/marvel_run/).
-9. Print the command that opens its pane: `marvel attach --print <desk>`. See [marvel attach](/reference/marvel_attach/).
-10. Tear down: `marvel stop --teardown`. See [marvel stop](/reference/marvel_stop/).
+<video controls preload="none" width="100%" src="/media/marvel/alpha-20261129-085748-b5560a7/e1.mp4"></video>
+
+If the recording does not play, the steps below carry the same output as text. The recording is also available as a [GIF](/media/marvel/alpha-20261129-085748-b5560a7/e1.gif).
+
+## Step 1: List the sessions
+
+The manifest declared a team and marvel made it true: one supervisor and three workers, all running. See [marvel get](/reference/marvel_get/).
+
+```text
+$ marvel get sessions
+WORKSPACE  TEAM  ROLE        GEN  AGENT NAME            STATE    HEALTH   CTX%  ACTIVE%  LAST-ACTIVE  AGE  LLM
+demo       crew  supervisor  1    crew-supervisor-g1-0  running  healthy  6%    -        1s*          9s   -
+demo       crew  worker      1    crew-worker-g1-0      running  healthy  11%   -        0s*          10s  -
+demo       crew  worker      1    crew-worker-g1-1      running  healthy  9%    -        0s*          9s   -
+demo       crew  worker      1    crew-worker-g1-2      running  healthy  12%   -        0s*          9s   -
+```
+
+## Step 2: Watch them
+
+The same table, refreshed every two seconds. The block above it names the cluster and the bus the view reads, and a narrow terminal hides columns. See [marvel get](/reference/marvel_get/).
+
+```text
+$ marvel get sessions -w
+marvel get sessions    14:31:55    (every 2s)
+sort: workspace, name asc    ?:help  q:quit
+
+cluster  local (rung: flag, <scratch-socket>)
+mrvl://  off
+bus      none
+* reported by statusline or heartbeat, not token flow
+totals   4 sessions   TOUT -   RATE -
+
+AGENT NAME            STATE    HEALTH   CTX%  LAST-ACTIVE  LLM  TOUT  RATE
+crew-supervisor-g1-0  running  healthy  8%    1s*          -    -     -
+crew-worker-g1-0      running  healthy  15%   0s*          -    -     -
+crew-worker-g1-1      running  healthy  12%   0s*          -    -     -
+crew-worker-g1-2      running  healthy  15%   0s*          -    -     -
+11 columns hidden at this width
+```
+
+## Step 3: Start a one-off session
+
+A session outside the team, on the simulator. See [marvel run](/reference/marvel_run/).
+
+```text
+$ marvel run marvel-simulator
+session/default/run-1795897915856 created
+```
+
+## Step 4: Open its pane
+
+Find the desk of the new session, then print the command that attaches to that pane. See [marvel get](/reference/marvel_get/), [marvel attach](/reference/marvel_attach/).
+
+```text
+$ marvel get sessions --columns name,desk
+AGENT NAME            DESK
+run-1795897915856     6
+crew-supervisor-g1-0  4
+crew-worker-g1-0      1
+crew-worker-g1-1      2
+crew-worker-g1-2      3
+$ marvel attach --print 6
+tmux -L marvel-8ddd04f0 attach -t %6
+```
+
+## Exit
+
+These steps leave the team running. `marvel stop --teardown` stops the daemon and deletes every session it recorded, not only the tour's, so run it only against the daemon you started for the tour. See [marvel stop](/reference/marvel_stop/).
+
+```sh
+marvel stop --teardown
+```
+
+The step output was copied from `docs/media/e1.txt` at marvel commit `b5560a79`.
