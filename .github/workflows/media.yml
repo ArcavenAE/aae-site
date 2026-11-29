@@ -1,0 +1,64 @@
+name: Media
+
+# Copies the tape media (.mp4 and .gif assets) of one marvel release into the
+# docs R2 bucket, under media/marvel/<tag>/. Started by hand on main with the
+# release tag; no push, merge or pull request starts it. It runs only while the
+# repository variable CF_READY is 'true'.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: marvel release tag that carries the rendered media
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+# One upload at a time, and none is cancelled halfway.
+concurrency:
+  group: media
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    name: Upload media to R2
+    if: github.ref == 'refs/heads/main' && vars.CF_READY == 'true'
+    environment: production
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ inputs.tag }}
+    steps:
+      # <account>.r2.cloudflarestorage.com: the S3 API upload.
+      # api.github.com: finding the release and its assets.
+      # github.com: checkout.
+      # release-assets.githubusercontent.com: where an asset download redirects.
+      - name: Harden the runner (block egress)
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: block
+          allowed-endpoints: >
+            ${{ vars.CLOUDFLARE_ACCOUNT_ID }}.r2.cloudflarestorage.com:443
+            api.github.com:443
+            github.com:443
+            release-assets.githubusercontent.com:443
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Fetch the media from the marvel release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/media.sh fetch "$TAG" "$RUNNER_TEMP/media"
+
+      # The R2 keys are in this step's environment only.
+      - name: Upload to R2, never overwriting
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+        run: scripts/media.sh upload "$TAG" "$RUNNER_TEMP/media"

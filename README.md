@@ -27,9 +27,19 @@ The site builds in CI (`.github/workflows/site.yml`) on every pull request and o
 
 The same workflow publishes the built site to <https://docs.darkatelier.org> as a static-assets Cloudflare Worker named `aae-site` (`wrangler.jsonc`). The deploy job runs only from main, on a push or a manual run, and only while the repository variable `CF_READY` is `true`. It uses the `production` environment, the secret `CLOUDFLARE_API_TOKEN` and the variable `CLOUDFLARE_ACCOUNT_ID`. The build job packs its installed `node_modules` for it, so the deploy job installs nothing. The `wrangler` version in `package.json` and `wranglerVersion` in the workflow must match.
 
+## Media
+
+Rendered tape media stays out of git. `marvel` attaches each tape's `.mp4` and `.gif` to a release, and `.github/workflows/media.yml` copies them into the R2 bucket under `media/marvel/<tag>/`. Start it by hand on main with the release tag (Actions, "Media", Run workflow). It runs only while `CF_READY` is `true`, uses the `production` environment, the secrets `R2_ACCESS_KEY_ID` and `R2_SECRET_ACCESS_KEY` and the variables `R2_BUCKET` and `CLOUDFLARE_ACCOUNT_ID`. It never overwrites an object: a repeat run passes on files already there with the same content and fails on any that differ.
+
+The upload logic is `scripts/media.sh`. Its tests use stand-ins for `gh` and `aws`, need the Python standard library and `yq`, and run in the build job:
+
+```sh
+python3 -m unittest discover -s tests -v
+```
+
 ## Not here yet
 
-Media hosting and pull request previews are not set up.
+Serving the media from the site and pull request previews are not set up.
 
 ## Theme
 
