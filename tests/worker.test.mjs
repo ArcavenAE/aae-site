@@ -214,6 +214,42 @@ test('a key with a ".." segment never reaches the bucket', async () => {
   }
 });
 
+// keyFor(rawPath) is the key rule on its own: it takes a raw path, with no URL
+// parsing in front of it, and returns the bucket key or null for a path it refuses.
+async function keyFor() {
+  assert.ok(existsSync(WORKER), 'worker/index.js must exist');
+  const mod = await import(pathToFileURL(WORKER).href);
+  assert.equal(typeof mod.keyFor, 'function', 'worker/index.js must export keyFor(rawPath)');
+  return mod.keyFor;
+}
+
+test('keyFor returns the key of a good media path', async () => {
+  const f = await keyFor();
+  assert.equal(f(`/${KEY}`), KEY);
+  assert.equal(f('/media/a.b_c-d/e.txt'), 'media/a.b_c-d/e.txt');
+});
+
+test('keyFor refuses a raw path with a "." segment', async () => {
+  const f = await keyFor();
+  for (const path of ['/media/./x', '/media/a/./b', '/media/marvel/./t/e1.mp4']) {
+    assert.equal(f(path), null, path);
+  }
+});
+
+test('keyFor refuses a raw path with a ".." segment', async () => {
+  const f = await keyFor();
+  for (const path of ['/media/../x', '/media/marvel/../x', '/media/a/b/../../c']) {
+    assert.equal(f(path), null, path);
+  }
+});
+
+test('keyFor refuses an empty segment and every path outside the rule', async () => {
+  const f = await keyFor();
+  for (const path of ['/media//x', '/media/a//b', '/media/a/', '/media/', '/x', '/media', '/media/a%2fb', '/media/a b']) {
+    assert.equal(f(path), null, path);
+  }
+});
+
 test('the key is the path without its leading slash, and the query string is not part of it', async () => {
   const { response, bucket } = await call(`/${KEY}?download=1`);
   assert.equal(response.status, 200);
