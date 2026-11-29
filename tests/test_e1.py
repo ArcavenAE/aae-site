@@ -68,6 +68,10 @@ def read(path):
     return path.read_text() if path.exists() else ""
 
 
+def source_record():
+    return dict(line.split(": ", 1) for line in read(SOURCE).splitlines() if ": " in line)
+
+
 class SyncCase(unittest.TestCase):
     """Runs a copy of the script in a scratch site tree, so no real file is written."""
 
@@ -87,7 +91,7 @@ class SyncCase(unittest.TestCase):
         (self.marvel / "docs" / "media" / "e1.txt").write_text(text)
 
     def run_sync(self, *extra, marvel=None, commit=COMMIT):
-        env = {"PATH": "/usr/bin:/bin", "HOME": str(self.tmp)}
+        env = {"PATH": "/usr/bin:/bin", "HOME": str(self.tmp), "TMPDIR": str(self.tmp)}
         if commit:
             env["MARVEL_COMMIT"] = commit
         return subprocess.run(
@@ -211,6 +215,7 @@ class Sync(SyncCase):
         r = self.run_sync("--media-tag", TAG)
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("e1.txt", r.stderr)
+        self.assertFalse((self.site / "src" / "content" / "docs" / "e1-tour.md").exists())
 
     def test_an_output_with_a_code_fence_does_not_close_the_block_early(self):
         self.write_transcript(TRANSCRIPT.replace("created\n", "created\n```\nstray\n"))
@@ -226,17 +231,19 @@ class Sync(SyncCase):
 
 class CommittedPage(unittest.TestCase):
     def test_the_source_record_names_marvel_and_a_safe_media_tag(self):
-        record = dict(line.split(": ", 1) for line in read(SOURCE).splitlines() if ": " in line)
+        record = source_record()
         self.assertEqual(record.get("repository"), "ArcavenAE/marvel")
         self.assertEqual(record.get("path"), "docs/media/e1.txt")
         self.assertRegex(record.get("commit", ""), r"^[0-9a-f]{40}$")
         self.assertRegex(record.get("media_tag", ""), r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 
     def test_the_page_matches_the_source_record(self):
-        record = dict(line.split(": ", 1) for line in read(SOURCE).splitlines() if ": " in line)
+        record = source_record()
+        self.assertTrue(record.get("commit"), "the source record must name a commit")
+        self.assertTrue(record.get("media_tag"), "the source record must name a media tag")
         page = read(PAGE)
-        self.assertIn(record.get("commit", "none")[:8], page)
-        self.assertIn(f"/media/marvel/{record.get('media_tag', 'none')}/e1.mp4", page)
+        self.assertIn(record["commit"][:8], page)
+        self.assertIn(f"/media/marvel/{record['media_tag']}/e1.mp4", page)
 
     def test_the_page_is_the_step_through_and_not_the_placeholder(self):
         page = read(PAGE)
@@ -258,6 +265,11 @@ class CommittedPage(unittest.TestCase):
                                 "the steps must carry the page with no media")
 
     def test_every_reference_link_has_a_page(self):
+        record = source_record()
+        self.assertTrue(PAGE.exists(), "the page must exist")
+        self.assertTrue(record.get("commit"), "the source record must name a commit")
+        self.assertIn(record["commit"][:8], read(PAGE),
+                      "the page must be the synced one, which carries the source commit")
         links = set(re.findall(r"\(/reference/([A-Za-z0-9_-]+)/\)", read(PAGE)))
         self.assertTrue({"marvel_get", "marvel_run", "marvel_attach"} <= links,
                         "the page must link the commands of its steps")
@@ -266,10 +278,12 @@ class CommittedPage(unittest.TestCase):
                 self.assertTrue((REFERENCE / f"{stem}.md").exists())
 
     def test_no_em_dash_and_no_banned_word(self):
-        for path in (PAGE, SCRIPT, Path(__file__)):
-            text = read(path)
+        for path in (PAGE, SCRIPT):
             with self.subTest(file=path.name):
-                self.assertNotIn("—", text)
+                self.assertTrue(path.exists(), f"{path.name} must exist before it is scanned")
+                text = path.read_text()
+                self.assertTrue(text.strip(), f"{path.name} must not be empty")
+                self.assertNotIn("\u2014", text)
                 self.assertIsNone(BANNED.search(text))
 
 
