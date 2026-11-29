@@ -114,6 +114,7 @@ jobs:
           if-no-files-found: error
 
       # The 404 page's canonical link names /404/, which is built as 404.html.
+      # The E1 page embeds /media/marvel/, which the site does not serve yet.
       - name: Link check (internal links)
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
@@ -122,6 +123,7 @@ jobs:
             --root-dir ${{ github.workspace }}/dist
             --remap 'https://docs.darkatelier.org file://${{ github.workspace }}/dist'
             --exclude '/404/$'
+            --exclude '/media/marvel/'
             'dist/**/*.html'
           fail: true
 
