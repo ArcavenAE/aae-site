@@ -7,9 +7,9 @@ The core of marvel is a loop: declare a team, let marvel make it true, then look
 
 Before step 1 the tour starts its own daemon under a scratch `HOME` and `TMUX_TMPDIR`, so it cannot reach another daemon, and runs `marvel work examples/tour.toml` from a marvel source checkout. To follow along on a machine that already runs marvel, set up a scratch `HOME` and `TMUX_TMPDIR` the same way; otherwise the steps act on your own daemon. See the [marvel repository](https://github.com/ArcavenAE/marvel) for the tour and its recording.
 
-<video controls preload="none" width="100%" src="/media/marvel/alpha-20261129-075522-53f1de8/e1.mp4"></video>
+<video controls preload="none" width="100%" src="/media/marvel/alpha-20261129-085748-b5560a7/e1.mp4"></video>
 
-If the recording does not play, the steps below carry the same output as text. The recording is also available as a [GIF](/media/marvel/alpha-20261129-075522-53f1de8/e1.gif).
+If the recording does not play, the steps below carry the same output as text. The recording is also available as a [GIF](/media/marvel/alpha-20261129-085748-b5560a7/e1.gif).
 
 ## Step 1: List the sessions
 
