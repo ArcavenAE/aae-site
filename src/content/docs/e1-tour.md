@@ -5,7 +5,7 @@ description: "Read the output of marvel's core commands on the simulator, from l
 
 The core of marvel is a loop: declare a team, let marvel make it true, then look at what it made. This page walks that loop on the simulator, so it needs no model login. Each step shows what the command printed in the recorded tour.
 
-Before step 1 the tour starts its own daemon under a scratch `HOME` and `TMUX_TMPDIR`, so it cannot reach another daemon, and runs `marvel work examples/tour.toml` from a marvel source checkout. To follow along on a machine that already runs marvel, set up a scratch `HOME` and `TMUX_TMPDIR` the same way; otherwise the steps act on your own daemon. See the [marvel repository](https://github.com/ArcavenAE/marvel) for the tour and its recording.
+Before step 1 the tour starts its own daemon under a scratch `HOME` and `TMUX_TMPDIR`, with no `MARVEL_` variable set, and runs `marvel work examples/tour.toml` from a marvel source checkout. To follow along on a machine that already runs marvel, set up a scratch `HOME` and `TMUX_TMPDIR` the same way and unset every `MARVEL_` variable first, as the tour's recording does. A `MARVEL_SOCKET` in the environment outranks the scratch `HOME`, so the steps would act on another daemon. See the [marvel repository](https://github.com/ArcavenAE/marvel) for the tour and its recording.
 
 <video controls preload="none" width="100%" src="/media/marvel/alpha-20261129-085748-b5560a7/e1.mp4"></video>
 

@@ -172,10 +172,12 @@ def build_page(beats, commit, tag):
         "no model login. Each step shows what the command printed in the recorded tour.",
         "",
         "Before step 1 the tour starts its own daemon under a scratch `HOME` and "
-        "`TMUX_TMPDIR`, so it cannot reach another daemon, and runs `marvel work "
+        "`TMUX_TMPDIR`, with no `MARVEL_` variable set, and runs `marvel work "
         "examples/tour.toml` from a marvel source checkout. To follow along on a "
         "machine that already runs marvel, set up a scratch `HOME` and `TMUX_TMPDIR` "
-        "the same way; otherwise the steps act on your own daemon. See the "
+        "the same way and unset every `MARVEL_` variable first, as the tour's "
+        "recording does. A `MARVEL_SOCKET` in the environment outranks the scratch "
+        "`HOME`, so the steps would act on another daemon. See the "
         f"[marvel repository](https://github.com/{REPOSITORY}) for the tour and its "
         "recording.",
         "",
