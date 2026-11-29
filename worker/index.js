@@ -3,9 +3,19 @@
 // Nothing under media/ is private. The binding can also write, list and
 // delete; this file calls get and head only.
 
-// The key is the raw request path, as the URL parser leaves it: a percent
-// escape is never decoded, so it cannot spell a character the rule refuses.
 const KEY_RULE = /^media\/[A-Za-z0-9._/-]+$/;
+
+// The key rule alone. Takes a raw request path, as the URL parser leaves it, and
+// returns the bucket key, or null for a path the Worker refuses. A percent escape
+// is never decoded, so it cannot spell a character the rule refuses. A key with
+// an empty, "." or ".." segment is refused as well; the parser folds literal dot
+// segments before the Worker runs, and this does not rely on that.
+export function keyFor(rawPath) {
+  const key = rawPath.startsWith('/') ? rawPath.slice(1) : rawPath;
+  if (!KEY_RULE.test(key)) return null;
+  const refused = key.split('/').some((segment) => segment === '' || segment === '.' || segment === '..');
+  return refused ? null : key;
+}
 
 // Keys carry the release tag and are written once, so a stored object does not change.
 const CACHE_CONTROL = 'public, max-age=31536000, immutable';
@@ -19,8 +29,8 @@ export default {
       return new Response('Method Not Allowed', { status: 405, headers: { allow: 'GET, HEAD' } });
     }
 
-    const key = pathname.slice(1);
-    if (!KEY_RULE.test(key)) return notFound();
+    const key = keyFor(pathname);
+    if (key === null) return notFound();
 
     return request.method === 'HEAD' ? head(request, env, key) : get(request, env, key);
   },
