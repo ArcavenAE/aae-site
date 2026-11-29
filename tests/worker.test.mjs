@@ -332,6 +332,29 @@ test('If-Match and If-Unmodified-Since that fail give 412 with no body', async (
   }
 });
 
+test('a weak If-Match never matches, so it gives 412 and not 304', async () => {
+  // If-Match uses strong comparison (RFC 9110 13.1.1): a weak tag fails even when
+  // its opaque part equals the stored one.
+  for (const headers of [{ 'if-match': `W/${ETAG}` }, { 'if-match': `W/${ETAG}, W/"other"` }]) {
+    const { response } = await call(`/${KEY}`, { headers });
+    assert.equal(response.status, 412, JSON.stringify(headers));
+    assert.equal((await response.arrayBuffer()).byteLength, 0);
+  }
+});
+
+test('a failed precondition is answered before a range that cannot be satisfied', async () => {
+  // RFC 9110 13.2.2 evaluates preconditions before Range, so 304 and 412 win over 416.
+  const cases = [
+    [{ 'if-none-match': ETAG, range: 'bytes=9999-' }, 304],
+    [{ 'if-match': '"other"', range: 'bytes=9999-' }, 412],
+  ];
+  for (const [headers, status] of cases) {
+    const { response } = await call(`/${KEY}`, { headers });
+    assert.equal(response.status, status, JSON.stringify(headers));
+    assert.equal((await response.arrayBuffer()).byteLength, 0);
+  }
+});
+
 test('a single byte range gives 206 with Content-Range and the right length', async () => {
   const cases = [
     ['bytes=0-99', 0, 99],
