@@ -77,7 +77,14 @@ def main():
 
     llms = ["# ArcavenAE documentation", ""]
     llms += ["> Guides and references for the ArcavenAE projects. Paths are relative to the site root.", ""]
-    llms += ["## Guides", "", "- [marvel in two minutes](/e1-tour/): the core loop, step by step", ""]
+    llms += [
+        "## Guides",
+        "",
+        "- [marvel in two minutes](/e1-tour/): the core loop, step by step",
+        "- [Read and type into an agent's pane](/m3-tour/): read a running agent's pane and type into it, with marvel and with tmux",
+        "- [Keep a Mac awake with a session marvel runs](/c3-tour/): run a caffeinate session and read pmset through a kill, a suspend and a scale to zero",
+        "",
+    ]
     llms += ["## marvel command reference", ""]
     llms += [f"- [{title}](/reference/{stem}/): {summary}" for stem, title, summary in pages]
     (SITE / "public").mkdir(exist_ok=True)
