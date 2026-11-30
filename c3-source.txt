@@ -1,0 +1,4 @@
+repository: ArcavenAE/marvel
+commit: 98aeef436d9c904b83e020df51cd9ef07a4eede6
+path: docs/media/c3.txt
+media_tag: alpha-20261130-043244-98aeef4
