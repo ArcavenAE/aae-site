@@ -335,6 +335,7 @@ class CommittedPage(unittest.TestCase):
         config = read(ASTRO_CONFIG)
         self.assertIn("{ slug: 'e1-tour' }, { slug: 'm3-tour' }, { slug: 'c3-tour' }", config)
 
+    # "scratch account or VM" is marvel's own instruction for this tape (docs/media/c3.tape, line 3).
     def test_the_page_says_it_is_a_mac_tour_and_holds_the_mac_awake(self):
         page = read(PAGE)
         self.assertIn("macOS", page)

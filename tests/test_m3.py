@@ -7,6 +7,7 @@ GitHub or Cloudflare. Needs the Python standard library only.
 Run: python3 -m unittest discover -s tests -v
 """
 
+import hashlib
 import re
 import shutil
 import subprocess
@@ -256,6 +257,25 @@ class CommittedPage(unittest.TestCase):
         self.assertEqual(record.get("path"), "docs/media/m3.txt")
         self.assertRegex(record.get("commit", ""), r"^[0-9a-f]{40}$")
         self.assertRegex(record.get("media_tag", ""), r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
+
+    # Guards, outside the red count: a re-point of the M3 media changes the media
+    # tag and nothing else. They pass before and after a re-point.
+    def test_a_repoint_changes_only_the_media_tag_of_the_source_record(self):
+        record = source_record()
+        self.assertEqual(record.get("commit"), "536322de8f7aa56507971e7de6c237332815ce39")
+        self.assertEqual(record.get("path"), "docs/media/m3.txt")
+        self.assertEqual(record.get("repository"), "ArcavenAE/marvel")
+
+    def test_a_repoint_changes_only_the_media_key_of_the_page(self):
+        tag = source_record().get("media_tag", "")
+        self.assertRegex(tag, r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
+        page = read(PAGE).replace(tag, "@TAG@")
+        self.assertEqual(page.count("@TAG@"), 2, "the tag appears in the video and GIF keys only")
+        self.assertEqual(
+            hashlib.sha256(page.encode()).hexdigest(),
+            "ab61c9a39c717cccfe3bc3dd74968541c2a9d293341f6f7435542b5ea1fc471e",
+            "the M3 page, tag aside, is the one merged at bfd4ae11",
+        )
 
     def test_the_page_matches_the_source_record(self):
         record = source_record()
