@@ -98,7 +98,10 @@ class SyncCase(unittest.TestCase):
         return self.site / "src" / "content" / "docs" / "m3-tour.md"
 
     def run_sync(self, *extra, marvel=None, commit=COMMIT):
-        env = {"PATH": "/usr/bin:/bin", "HOME": str(self.tmp), "TMPDIR": str(self.tmp)}
+        # GIT_CEILING_DIRECTORIES keeps git from finding a work tree above the
+        # scratch marvel directory, so "no commit" holds under any TMPDIR.
+        env = {"PATH": "/usr/bin:/bin", "HOME": str(self.tmp), "TMPDIR": str(self.tmp),
+               "GIT_CEILING_DIRECTORIES": str(self.tmp)}
         if commit:
             env["MARVEL_COMMIT"] = commit
         return subprocess.run(
@@ -300,7 +303,7 @@ class CommittedPage(unittest.TestCase):
                 self.assertTrue(path.exists(), f"{path.name} must exist before it is scanned")
                 text = path.read_text()
                 self.assertTrue(text.strip(), f"{path.name} must not be empty")
-                self.assertNotIn("—", text)
+                self.assertNotIn("\u2014", text)
                 self.assertIsNone(BANNED.search(text))
 
 
