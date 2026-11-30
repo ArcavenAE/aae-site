@@ -32,16 +32,21 @@ class HomePage(unittest.TestCase):
         self.assertIn("/m3-tour/", links)
         self.assertEqual(links.index("/m3-tour/"), links.index("/e1-tour/") + 1)
 
+    def test_the_hero_links_the_c3_tour_after_the_m3_one(self):
+        links = hero_links()
+        self.assertIn("/c3-tour/", links, "the home page must link the C3 tour")
+        self.assertEqual(links.index("/c3-tour/"), links.index("/m3-tour/") + 1)
+
     def test_every_hero_tour_link_has_a_page(self):
         for link in hero_links():
             if link.endswith("-tour/"):
                 with self.subTest(link=link):
                     self.assertTrue((DOCS / f"{link.strip('/')}.md").exists())
 
-    def test_the_intro_counts_both_step_through_pages(self):
+    def test_the_intro_counts_the_three_step_through_pages(self):
         body = HOME.read_text().split("\n---\n", 1)[1]
-        self.assertNotIn("one step-through page", body)
-        self.assertIn("two step-through pages", body)
+        self.assertNotIn("two step-through pages", body)
+        self.assertIn("three step-through pages", body)
 
 
 if __name__ == "__main__":
