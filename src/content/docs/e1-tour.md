@@ -9,7 +9,7 @@ Before step 1 the tour starts its own daemon under a scratch `HOME` and `TMUX_TM
 
 <video controls preload="none" width="100%" src="/media/marvel/alpha-20261129-085748-b5560a7/e1.mp4"></video>
 
-If the recording does not play, the steps below carry the same output as text. The recording is also available as a [GIF](/media/marvel/alpha-20261129-085748-b5560a7/e1.gif).
+If the recording does not play, the steps below show the same commands, with the output of the recorded transcript. The recording is also available as a [GIF](/media/marvel/alpha-20261129-085748-b5560a7/e1.gif).
 
 ## Step 1: List the sessions
 

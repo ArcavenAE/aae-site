@@ -161,6 +161,11 @@ class Sync(SyncCase):
         self.assertIn(f"/media/marvel/{TAG}/m3.gif", page)
         self.assertNotIn("e1.mp4", page)
 
+    def test_the_fallback_sentence_says_the_steps_show_the_transcript_output(self):
+        page = self.sync_ok()
+        self.assertIn("the steps below show the same commands, with the output of the recorded transcript", page)
+        self.assertNotIn("carry the same output as text", page)
+
     def test_the_page_names_the_marvel_commit_it_was_copied_from(self):
         page = self.sync_ok()
         self.assertIn(COMMIT[:8], page)
@@ -266,6 +271,11 @@ class CommittedPage(unittest.TestCase):
         self.assertIn("marvel capture", page)
         self.assertIn("marvel inject", page)
         self.assertIn("tmux -L", page)
+
+    def test_the_committed_page_uses_the_transcript_wording(self):
+        page = read(PAGE)
+        self.assertIn("the steps below show the same commands, with the output of the recorded transcript", page)
+        self.assertNotIn("carry the same output as text", page)
 
     def test_the_page_ends_with_the_exit(self):
         page = read(PAGE)

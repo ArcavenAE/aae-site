@@ -9,7 +9,7 @@ Before step 1 the tour checks that no `MARVEL_` variable is set, starts its own 
 
 <video controls preload="none" width="100%" src="/media/marvel/alpha-20261130-001950-536322d/m3.mp4"></video>
 
-If the recording does not play, the steps below carry the same output as text. The recording is also available as a [GIF](/media/marvel/alpha-20261130-001950-536322d/m3.gif).
+If the recording does not play, the steps below show the same commands, with the output of the recorded transcript. The recording is also available as a [GIF](/media/marvel/alpha-20261130-001950-536322d/m3.gif).
 
 ## Step 1: Start a session
 

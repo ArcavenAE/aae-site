@@ -192,8 +192,8 @@ def build_page(beats, commit, tag):
         "",
         f'<video controls preload="none" width="100%" src="{base}/m3.mp4"></video>',
         "",
-        "If the recording does not play, the steps below carry the same output as "
-        f"text. The recording is also available as a [GIF]({base}/m3.gif).",
+        "If the recording does not play, the steps below show the same commands, "
+        f"with the output of the recorded transcript. The recording is also available as a [GIF]({base}/m3.gif).",
         "",
     ]
     for number, (name, body) in enumerate(beats, start=1):
