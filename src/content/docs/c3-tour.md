@@ -7,9 +7,9 @@ A Mac stays awake while something holds a power assertion. This page walks marve
 
 marvel's tape for the recording says to run it on a Mac inside a scratch account or VM. Before step 1 it checks that no `MARVEL_` variable is set and starts its own daemon under a scratch `HOME` and `TMUX_TMPDIR`. The session holds the Mac awake until you scale the role to 0, so follow along only where that is acceptable, and unset every `MARVEL_` variable first. A `MARVEL_SOCKET` in the environment outranks the scratch `HOME`, so the steps would act on another daemon. See the [marvel repository](https://github.com/ArcavenAE/marvel) for the tour and its recording.
 
-<video controls preload="none" width="100%" src="/media/marvel/alpha-20261130-001950-536322d/c3.mp4"></video>
+<video controls preload="none" width="100%" src="/media/marvel/alpha-20261130-043244-98aeef4/c3.mp4"></video>
 
-If the recording does not play, the steps below show the same commands, with the output of the recorded transcript. The recording is also available as a [GIF](/media/marvel/alpha-20261130-001950-536322d/c3.gif).
+If the recording does not play, the steps below show the same commands, with the output of the recorded transcript. The recording is also available as a [GIF](/media/marvel/alpha-20261130-043244-98aeef4/c3.gif).
 
 ## Step 1: Apply the keepawake manifest
 
@@ -200,4 +200,4 @@ These steps end with the role at 0 replicas. `marvel stop --teardown` stops the 
 marvel stop --teardown
 ```
 
-The step output was copied from `docs/media/c3.txt` at marvel commit `0d8a9ebc`.
+The step output was copied from `docs/media/c3.txt` at marvel commit `98aeef43`.

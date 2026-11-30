@@ -7,9 +7,9 @@ marvel can read what a running agent shows on screen and type a line into it, an
 
 Before step 1 the tour checks that no `MARVEL_` variable is set, starts its own daemon under a scratch `HOME` and `TMUX_TMPDIR`, and works from an empty `ThreeDoors` directory it makes in scratch; nothing is fetched. To follow along on a machine that already runs marvel, set up a scratch `HOME` and `TMUX_TMPDIR` the same way and unset every `MARVEL_` variable first. A `MARVEL_SOCKET` in the environment outranks the scratch `HOME`, so the steps would act on another daemon. See the [marvel repository](https://github.com/ArcavenAE/marvel) for the tour and its recording.
 
-<video controls preload="none" width="100%" src="/media/marvel/alpha-20261130-001950-536322d/m3.mp4"></video>
+<video controls preload="none" width="100%" src="/media/marvel/alpha-20261130-043244-98aeef4/m3.mp4"></video>
 
-If the recording does not play, the steps below show the same commands, with the output of the recorded transcript. The recording is also available as a [GIF](/media/marvel/alpha-20261130-001950-536322d/m3.gif).
+If the recording does not play, the steps below show the same commands, with the output of the recorded transcript. The recording is also available as a [GIF](/media/marvel/alpha-20261130-043244-98aeef4/m3.gif).
 
 ## Step 1: Start a session
 
