@@ -1,0 +1,16 @@
+# command: mcp alice send_message
+# date: 2026-12-01
+# commit: 0123456789abcdef0123456789abcdef01234567
+
+# alice asks
+$ mcp alice send_message '{"to":"agent://demo/bob","workspace":"demo","performative":"REQUEST","text":"Deploy now, or wait?"}'
+{
+  "message_id": "01M8RSG0QA1DF5PB0MZXC506B5",
+  "status": "accepted for delivery",
+  "stream": "AGENT_INBOX"
+}
+shim exit: 0
+
+# the broker answers on localhost
+$ nats --server nats://127.0.0.1:4222 stream info AGENT_INBOX
+Cluster: relay.example, leader localhost

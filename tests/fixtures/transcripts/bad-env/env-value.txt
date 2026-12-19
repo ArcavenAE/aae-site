@@ -1,0 +1,7 @@
+# command: env
+# date: 2026-12-01
+# commit: 0123456789abcdef0123456789abcdef01234567
+
+$ env
+NATS_URL=nats://127.0.0.1:4222
+HOME=/home/someone
