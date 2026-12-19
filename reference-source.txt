@@ -1,4 +1,4 @@
 repository: ArcavenAE/marvel
-commit: cb8cfaa0a3f2496d30db2d641e046d7933233025
+commit: 8d6054d0962221c64eda8e9baca05afbfde9953b
 path: docs/reference
-files: 74
+files: 78
