@@ -12,7 +12,7 @@ a page that shows a command director does not have fails.
 
 director-reference-source.txt records the director commit. Set
 DIRECTOR_COMMIT to record a commit other than the checkout's HEAD (for a
-source tree exported with git archive). The one edit it makes is to reword a pointer into a private repository's files. Every check runs before the first
+source tree exported with git archive). The one edit it makes is to reword one known pointer into another repository's docs; any other such pointer refuses the run. Every check runs before the first
 write, so a refused run leaves the tree as it was. Re-running on unchanged
 input changes nothing. Standard library only.
 """
@@ -55,13 +55,23 @@ def commit_of(checkout):
     return sha
 
 
-def public(text):
-    """The reference with each pointer into a private repository's files reworded.
+KNOWN_POINTER = re.compile(r"`[a-z0-9-]+/docs/design/director-envelope-and-adapter-events\.md`")
+ANY_POINTER = re.compile(r"`[a-z0-9-]+/docs/[^`]*`")
 
-    The page is published, and the source cites a design note in another
-    repository by a path of the form <repository>/docs/..., which may be private. The words that name it are replaced, nothing else.
+
+def public(text):
+    """The reference with its one known pointer into another repository's docs reworded.
+
+    The page is published, and the source cites a design note in a repository
+    that may be private, by a path of the form <repository>/docs/... . Only the
+    one path the source holds today is reworded. Any other pointer of that form
+    stops the sync, naming it, so a new one is read by a person first.
     """
-    return re.sub(r"`[a-z0-9-]+/docs/[^`]*`", "director's envelope design note", text)
+    text = KNOWN_POINTER.sub("director's envelope design note", text)
+    other = ANY_POINTER.search(text)
+    if other:
+        fail(f"{SOURCE} points into another repository's docs with {other.group(0)}; read it before the sync rewords it")
+    return text
 
 
 def names(text):
