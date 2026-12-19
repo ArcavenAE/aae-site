@@ -8,6 +8,7 @@ written. Standard library only.
 Run: python3 -m unittest discover -s tests -v
 """
 
+import importlib.util
 import re
 import shutil
 import subprocess
@@ -43,6 +44,22 @@ Sends.
 """
 
 
+def script_module():
+    """The sync script as a module, so a test reads names() from it. Fails, not errors, when absent."""
+    if not SCRIPT.is_file():
+        raise AssertionError(f"{SCRIPT.relative_to(ROOT)} is absent")
+    spec = importlib.util.spec_from_file_location("sync_director_reference", SCRIPT)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def unlisted(page_text, listed):
+    """Each subcommand and tool the page shows that the list does not hold."""
+    subs, tools = script_module().names(page_text)
+    return sorted((set(subs) | set(tools)) - set(listed))
+
+
 def read(path):
     assert_file = path.is_file()
     if not assert_file:
@@ -72,6 +89,21 @@ class CommittedRecord(unittest.TestCase):
         for expected in ("unread", "send_message", "wait_for_message"):
             self.assertIn(expected, names)
 
+    def test_every_command_and_tool_the_page_shows_is_in_the_list(self):
+        page = read(ROOT / "src" / "content" / "docs" / "director-shim.md")
+        listed = entries(ROOT / "director-commands.txt")
+        self.assertEqual(unlisted(page, listed), [], "the page shows commands the list does not hold")
+
+    def test_the_check_notices_a_dropped_subcommand(self):
+        page = read(ROOT / "src" / "content" / "docs" / "director-shim.md")
+        listed = [n for n in entries(ROOT / "director-commands.txt") if n != "look"]
+        self.assertEqual(unlisted(page, listed), ["look"])
+
+    def test_the_list_holds_nothing_the_page_does_not_show(self):
+        page = read(ROOT / "src" / "content" / "docs" / "director-shim.md")
+        subs, tools = script_module().names(page)
+        self.assertEqual(sorted(entries(ROOT / "director-commands.txt")), sorted(set(subs) | set(tools)))
+
     def test_the_shim_page_names_the_recorded_commit(self):
         sha = re.search(r"(?m)^commit: ([0-9a-f]{40})$", read(ROOT / "director-reference-source.txt")).group(1)
         page = read(ROOT / "src" / "content" / "docs" / "director-shim.md")
@@ -80,6 +112,8 @@ class CommittedRecord(unittest.TestCase):
 
 class Script(unittest.TestCase):
     def setUp(self):
+        if not SCRIPT.is_file():
+            self.fail(f"{SCRIPT.relative_to(ROOT)} is absent")
         self.tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
         self.site = self.tmp / "site"
@@ -108,12 +142,23 @@ class Script(unittest.TestCase):
         self.assertEqual(page.count("# director-mcp shim reference"), 0)
         self.assertIn("## Command line", page)
 
-    def test_a_pointer_into_a_private_repository_is_reworded(self):
-        ref = REFERENCE.replace("Intro.", "The format is in\n`example-repo/docs/design/note.md` section 2.")
-        self.run_script(ref)
+    def test_the_one_known_pointer_is_reworded(self):
+        ref = REFERENCE.replace(
+            "Intro.", "The format is in\n`example-repo/docs/design/director-envelope-and-adapter-events.md` section 2."
+        )
+        r = self.run_script(ref)
+        self.assertEqual(r.returncode, 0, r.stderr)
         page = (self.site / "src" / "content" / "docs" / "director-shim.md").read_text()
         self.assertNotIn("example-repo/", page)
         self.assertIn("director's envelope design note section 2.", page)
+
+    def test_any_other_pointer_into_a_repository_is_refused_by_name(self):
+        ref = REFERENCE.replace("Intro.", "See `marvel/docs/design/handoff.md` for more.")
+        r = self.run_script(ref)
+        self.assertNotEqual(r.returncode, 0, "a pointer the script does not know must stop the sync")
+        self.assertIn("marvel/docs/design/handoff.md", r.stderr)
+        self.assertFalse((self.site / "director-commands.txt").exists())
+        self.assertFalse((self.site / "src" / "content" / "docs" / "director-shim.md").exists())
 
     def test_a_reference_with_no_tools_is_refused_and_writes_nothing(self):
         r = self.run_script("# director-mcp shim reference\n\nNo tools here.\n")
