@@ -11,7 +11,11 @@ Source: ArcavenAE/director, `_kos/findings/finding-007-deaf-session-reports-sile
 
 Finding 007 reports that a session whose global durable is removed stops receiving permanently, keeps advertising itself as live, and reports the silence as normal. Every poll returns a null message with the note "no message within the window; this is silence, not failure", at the moment the session can never receive again.
 
-The finding lines up what each surface says. The sender's send, the roster row, the liveness check and the stream all tell the truth, and only the recipient's silence is wrong, so nothing degrades and nothing reports a problem. The behavior was measured in an isolated rig. The finding names two presumptions behind the mechanism and promotes neither, and it states its direction without proposing a fix.
+The finding lines up what each surface says. The sender's send, the roster row, the liveness check and the stream all tell the truth, and only the recipient's silence is wrong, so nothing degrades and nothing reports a problem. The behavior was measured in an isolated rig. The original text names two presumptions behind the mechanism and asks that a poll with no consumer not return the same shape as a poll that found nothing.
+
+An addendum dated 2026-09-25 records the live case. After a hub restart, a seat whose shim had started before it got the silence note on three polls in a row while a message addressed to it was waiting, its roster row showed it live, and a client-side reconnect alone made the message arrive. A second addendum records that after the same restart no live supervisor on one cluster held a consumer, and director mail sat undelivered while five seats kept polling silence, until each was reconnected by hand.
+
+The second presumption is now established by director#82, which is merged. It reports that the rebuild branch keyed on the consumer-not-found error never fires, because across a leaf link a pull on a missing durable returns a clean empty. The fix checks the hub for the durable after an error or an empty pull, then recreates it after the last acked sequence. The finding says what is still open: why the durables went missing is not established, and the first presumption, that a delete behaves like a threshold expiry, is untested.
 
 ## A result with no route back
 
@@ -27,4 +31,4 @@ The cause is that waiting for a message is a poll, and an idle Claude seat makes
 
 ## What the three share
 
-Each finding separates what was measured from what was inferred, and none claims a fix. Read them in full for the evidence, and see [the director shim reference](/director-shim/) for the tools the bus exposes.
+Each finding separates what was measured from what was inferred. Only finding 007 records a fix, through director#82, and its addendum says what that fix leaves open. Read them in full for the evidence, and see [the director shim reference](/director-shim/) for the tools the bus exposes.
