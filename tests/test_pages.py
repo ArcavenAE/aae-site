@@ -148,15 +148,20 @@ HEX_COMMIT = re.compile(r"^[0-9a-f]{7,40}$")
 
 
 def sidebar_group(label):
-    """The slugs listed under a top-level sidebar group, or None when the group is absent."""
-    m = re.search(
-        r"label:\s*['\"]" + re.escape(label) + r"['\"]\s*,\s*items:\s*\[(.*?)\]",
-        CONFIG.read_text(),
-        re.S,
-    )
+    """The slugs listed under a top-level sidebar group, nested groups included, or None when the group is absent."""
+    text = CONFIG.read_text()
+    m = re.search(r"label:\s*['\"]" + re.escape(label) + r"['\"]\s*,\s*items:\s*\[", text)
     if not m:
         return None
-    return re.findall(r"\bslug:\s*['\"]([^'\"]+)['\"]", m.group(1))
+    depth, start = 1, m.end()
+    for i in range(start, len(text)):
+        if text[i] == "[":
+            depth += 1
+        elif text[i] == "]":
+            depth -= 1
+            if depth == 0:
+                return re.findall(r"\bslug:\s*['\"]([^'\"]+)['\"]", text[start:i])
+    return None
 
 
 def source_citation(text):
