@@ -181,6 +181,18 @@ class Fixtures(unittest.TestCase):
     def test_a_short_commit_is_found(self):
         self.one("bad-commit-short", "header commit")
 
+    def test_an_environment_assignment_of_any_name_is_found(self):
+        self.one("bad-env-assignment", "environment value")
+
+    def test_a_prefixed_assignment_with_a_lowercase_suffix_is_found(self):
+        self.one("bad-env-lowercase-suffix", "environment value")
+
+    def test_a_host_with_no_dot_and_a_port_is_found(self):
+        self.one("bad-host-undotted", "internal:8080")
+
+    def test_a_host_whose_last_label_is_a_real_domain_suffix_is_found(self):
+        self.one("bad-host-tld-suffix", "box.sh:22")
+
     def test_an_empty_directory_is_reported_empty(self):
         with tempfile.TemporaryDirectory() as d:
             self.assertEqual(check_dir(d), (0, []))
@@ -190,12 +202,12 @@ class Fixtures(unittest.TestCase):
 class CaptureRefusal(unittest.TestCase):
     """scripts/capture.sh stops before it starts anything. Only stubs are ever reachable.
 
-    Stub marvel, nats-server, nats and director sit first on PATH and each
+    Stub marvel, nats-server, nats, director, director-tape-bus and director-mcp sit first on PATH and each
     writes a marker when run, so a harness that starts one before it checks its
     environment leaves a marker even if it then refuses correctly.
     """
 
-    STUBS = ("marvel", "nats-server", "nats", "director")
+    STUBS = ("marvel", "nats-server", "nats", "director", "director-tape-bus", "director-mcp")
 
     def setUp(self):
         self.assertTrue(SCRIPT.is_file(), "scripts/capture.sh is absent")
