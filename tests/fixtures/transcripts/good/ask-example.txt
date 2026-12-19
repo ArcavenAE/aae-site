@@ -20,3 +20,4 @@ see server.go:120 for the handler
     "sent_at": "2026-12-19T21:19:57Z",
 $ nats stream ls --server=nats://127.0.0.1:4222 --names
 see http://localhost:8080/x?a=b&c=d and src/main.py:12
+$ nats stream ls --server=nats://127.0.0.1:4222 --columns=team

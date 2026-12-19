@@ -222,6 +222,12 @@ class Fixtures(unittest.TestCase):
     def test_a_rust_file_and_line_is_found(self):
         self.one("bad-host-rs-file", "main.rs:40")
 
+    def test_a_flag_whose_name_says_token_is_found(self):
+        self.one("bad-flag-token", "secret flag")
+
+    def test_a_flag_whose_name_says_secret_in_any_case_is_found(self):
+        self.one("bad-flag-secret-uppercase", "secret flag")
+
     def test_an_empty_directory_is_reported_empty(self):
         with tempfile.TemporaryDirectory() as d:
             self.assertEqual(check_dir(d), (0, []))
