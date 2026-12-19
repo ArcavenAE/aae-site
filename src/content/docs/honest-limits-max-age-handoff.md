@@ -1,5 +1,5 @@
 ---
-title: Honest limits: rotating a seat on age
+title: "Honest limits: rotating a seat on age"
 description: When marvel replaces a seat after a maximum age and when it cannot, from marvel's feature matrix and two of its findings.
 ---
 
