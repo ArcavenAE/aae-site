@@ -249,7 +249,7 @@ class Fixtures(unittest.TestCase):
 
 
 class CaptureRefusal(unittest.TestCase):
-    """scripts/capture.sh stops before it starts anything. Only stubs are ever reachable.
+    """scripts/capture.sh stops before it starts a daemon, a bus or a capture tool. Only stubs are ever reachable.
 
     Stub marvel, nats-server, nats, director, director-tape-bus and director-mcp sit first on PATH and each
     writes a marker when run, so a harness that starts one before it checks its
