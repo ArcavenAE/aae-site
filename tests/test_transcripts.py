@@ -193,6 +193,27 @@ class Fixtures(unittest.TestCase):
     def test_a_host_whose_last_label_is_a_real_domain_suffix_is_found(self):
         self.one("bad-host-tld-suffix", "box.sh:22")
 
+    def test_an_export_assignment_is_found(self):
+        self.one("bad-env-export", "environment value")
+
+    def test_an_assignment_in_prose_is_found(self):
+        self.one("bad-env-prose", "environment value")
+
+    def test_an_assignment_inside_a_json_string_is_found(self):
+        self.one("bad-env-json-string", "environment value")
+
+    def test_a_double_equals_is_found(self):
+        self.one("bad-env-double-equals", "environment value")
+
+    def test_a_key_value_log_line_is_found(self):
+        self.one("bad-env-log-line", "environment value")
+
+    def test_a_word_colon_number_is_found(self):
+        self.one("bad-host-status-code", "status:200")
+
+    def test_a_rust_file_and_line_is_found(self):
+        self.one("bad-host-rs-file", "main.rs:40")
+
     def test_an_empty_directory_is_reported_empty(self):
         with tempfile.TemporaryDirectory() as d:
             self.assertEqual(check_dir(d), (0, []))

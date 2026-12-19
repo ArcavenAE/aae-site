@@ -1,0 +1,5 @@
+# command: nats stream info
+# date: 2026-12-01
+# commit: 0123456789abcdef0123456789abcdef01234567
+
+level=info msg=started
