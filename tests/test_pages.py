@@ -40,16 +40,23 @@ def pages():
     return found
 
 
+# Fence languages that hold commands. A config fence (toml, yaml, json) holds
+# strings that may name marvel in prose, so it is not read. An unlabeled fence
+# is read, since the site uses it for command and transcript text.
+SHELL_FENCES = {"", "sh", "bash", "shell", "console", "zsh", "text"}
+
+
 def code_lines(path):
-    """The lines inside fenced code blocks of a page."""
-    inside, marker, lines = False, "", []
+    """The lines inside shell fenced code blocks of a page."""
+    inside, marker, lang, lines = False, "", "", []
     for line in path.read_text().splitlines():
         m = FENCE.match(line)
         if m and not inside:
             inside, marker = True, m.group(1)[0]
+            lang = line.strip().lstrip("`~").strip().lower()
         elif m and inside and m.group(1)[0] == marker:
             inside = False
-        elif inside:
+        elif inside and lang in SHELL_FENCES:
             lines.append(line)
     return lines
 
@@ -132,6 +139,18 @@ class PagesAgainstTheSite(unittest.TestCase):
 
 class Helpers(unittest.TestCase):
     """The parsing is part of the gate, so it is checked on its own."""
+
+    def test_a_toml_string_is_ignored_and_a_shell_command_is_read(self):
+        import tempfile
+
+        page = (
+            "```toml\nprompt = \"Summarize what a marvel adapter does.\"\n```\n\n"
+            "```sh\nmarvel get sessions\n```\n"
+        )
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "page.md"
+            path.write_text(page)
+            self.assertEqual(code_lines(path), ["marvel get sessions"])
 
     def test_longest_prefix_wins(self):
         self.assertEqual(resolve(["bus", "leaf", "connect", "host"]), "marvel_bus_leaf_connect")
