@@ -108,6 +108,13 @@ class Script(unittest.TestCase):
         self.assertEqual(page.count("# director-mcp shim reference"), 0)
         self.assertIn("## Command line", page)
 
+    def test_a_pointer_into_a_private_repository_is_reworded(self):
+        ref = REFERENCE.replace("Intro.", "The format is in\n`example-repo/docs/design/note.md` section 2.")
+        self.run_script(ref)
+        page = (self.site / "src" / "content" / "docs" / "director-shim.md").read_text()
+        self.assertNotIn("example-repo/", page)
+        self.assertIn("director's envelope design note section 2.", page)
+
     def test_a_reference_with_no_tools_is_refused_and_writes_nothing(self):
         r = self.run_script("# director-mcp shim reference\n\nNo tools here.\n")
         self.assertNotEqual(r.returncode, 0)
