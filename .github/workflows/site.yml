@@ -107,6 +107,10 @@ jobs:
           ASTRO_TELEMETRY_DISABLED: '1'
         run: npm run build
 
+      # Fails, and does not skip, when dist/ is absent.
+      - name: Check every page was built
+        run: python3 -m unittest tests/test_built.py -v
+
       - name: Check the license text ships with the font
         run: test -s dist/fonts/OFL.txt && test -s dist/fonts/montserrat-500.woff2
 

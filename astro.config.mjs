@@ -26,7 +26,8 @@ export default defineConfig({
       },
       sidebar: [
         { label: 'Start here', items: [{ slug: 'e1-tour' }, { slug: 'm3-tour' }, { slug: 'c3-tour' }, { slug: 'about' }] },
-        { label: 'Stories', items: [{ slug: 'handoff' }, { slug: 'budgets' }, { slug: 'fleet-view' }] },
+        { label: 'Stories', items: [{ slug: 'handoff' }, { slug: 'budgets' }, { slug: 'fleet-view' }, { slug: 'harnesses' }] },
+        { label: 'director', items: [{ slug: 'director-shim' }] },
         { label: 'marvel command reference', items: [{ autogenerate: { directory: 'reference' } }] },
       ],
     }),

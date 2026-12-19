@@ -1,0 +1,20 @@
+# director commands and tools, read from ArcavenAE/director docs/shim-reference.md at 3a32e34be1570529c00419c34d6ecc6cfcb0805a
+# Written by scripts/sync-director-reference.py; do not edit by hand.
+# director-mcp subcommands
+ask-reader
+asks
+dossier
+global-advance
+look
+unread
+# tools
+audit_lookup
+broadcast
+cancel_held
+inbox_summary
+list_roster
+mark_handled
+report_status
+send_message
+set_presence
+wait_for_message

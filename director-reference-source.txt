@@ -1,0 +1,5 @@
+repository: ArcavenAE/director
+commit: 3a32e34be1570529c00419c34d6ecc6cfcb0805a
+path: docs/shim-reference.md
+subcommands: 6
+tools: 10
