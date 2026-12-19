@@ -1,0 +1,107 @@
+name: Capture
+
+# Runs scripts/capture.sh on the runner, against a scratch bus it starts itself,
+# and uploads the transcript as an artifact. It is started by hand only, holds
+# no secret and no fleet credential, and commits nothing: a person downloads the
+# artifact, checks it and commits it.
+on:
+  workflow_dispatch:
+    inputs:
+      name:
+        description: The capture to run
+        required: true
+        type: choice
+        options:
+          - two-seats
+
+permissions:
+  contents: read
+
+concurrency:
+  group: capture-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  capture:
+    name: Capture ${{ inputs.name }}
+    runs-on: ubuntu-latest
+    steps:
+      # github.com and release-assets.githubusercontent.com: the pinned release
+      # downloads and their redirects.
+      # raw.githubusercontent.com: the pinned director-tape-bus script.
+      # results-receiver.actions.githubusercontent.com: artifact upload.
+      - name: Harden the runner (block egress)
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: block
+          allowed-endpoints: >
+            github.com:443
+            raw.githubusercontent.com:443
+            release-assets.githubusercontent.com:443
+            results-receiver.actions.githubusercontent.com:443
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The tools, each pinned and checked against a sha256 written here before
+      # anything from the download runs. The pins are the ones marvel's own C1
+      # recording uses (scripts/c1-setup.sh there), which its Tapes workflow has
+      # run: director-mcp by release tag, director-tape-bus at a director commit,
+      # nats-server and the nats CLI by version.
+      - name: Fetch the pinned tools
+        run: |
+          set -euo pipefail
+          dest="$RUNNER_TEMP/tools"
+          mkdir -p "$dest/bin" "$dest/dl"
+          dl="$dest/dl"
+          shim_tag=director-mcp-alpha-20261128-212850-79f537e
+          shim_sha=43355d25089f87312b1ff132dbe094e16136627515815ba74a7fc5a6246cd077
+          bus_commit=4fb0391b36c17f17b38de1dd7ea33d43fb20b065
+          bus_sha=17424cf260be7e6f0cb775ff212efdb2a76d0f56a06b14ed873f858847e8f807
+          nats_server_version=v2.15.3
+          nats_server_sha=32e18c1e78d7ef4f86e483070eef3abb2647c3d4d67e29668077c7ad81da0797
+          natscli_version=v0.5.2
+          natscli_sha=9dddf92072bba154c11a08165718fb6ee42af1f25ce4f1bb284d2fc141abcff2
+          fetch() {
+            curl --fail --silent --show-error --location --retry 3 --output "$dl/$2" "$1"
+            echo "$3  $dl/$2" | sha256sum --check --status || { echo "$2 does not match its pinned sha256 $3" >&2; exit 1; }
+            echo "sha256 $2 $3"
+          }
+          fetch "https://github.com/ArcavenAE/director/releases/download/$shim_tag/director-mcp-linux-amd64" director-mcp "$shim_sha"
+          fetch "https://raw.githubusercontent.com/ArcavenAE/director/$bus_commit/scripts/director-tape-bus" director-tape-bus "$bus_sha"
+          fetch "https://github.com/nats-io/nats-server/releases/download/$nats_server_version/nats-server-$nats_server_version-linux-amd64.tar.gz" nats-server.tar.gz "$nats_server_sha"
+          fetch "https://github.com/nats-io/natscli/releases/download/$natscli_version/nats-${natscli_version#v}-linux-amd64.zip" nats.zip "$natscli_sha"
+          tar -xzf "$dl/nats-server.tar.gz" -C "$dl"
+          python3 -I -m zipfile -e "$dl/nats.zip" "$dl"
+          server=$(find "$dl" -name nats-server -type f -print -quit)
+          cli=$(find "$dl" -name nats -type f -print -quit)
+          test -n "$server" && test -n "$cli"
+          cp "$dl/director-mcp" "$dest/bin/director-mcp"
+          cp "$dl/director-tape-bus" "$dest/bin/director-tape-bus"
+          cp "$server" "$dest/bin/nats-server"
+          cp "$cli" "$dest/bin/nats"
+          chmod 755 "$dest"/bin/*
+          echo "$dest/bin" >> "$GITHUB_PATH"
+
+      # The runner sets no MARVEL_, DIRECTOR_ or NATS_ variable, and the harness
+      # refuses to start if one is present. The source commit is the director
+      # commit the release shim was built from (the 79f537e in its tag).
+      - name: Capture
+        env:
+          CAPTURE_SOURCE_COMMIT: 79f537e201afb0413730992c3b883365161db1e3
+          CAPTURE_NAME: ${{ inputs.name }}
+        run: scripts/capture.sh "$CAPTURE_NAME"
+
+      # The committed checks, run on the fresh transcript before it is uploaded.
+      - name: Check the transcript against the evidence rules
+        env:
+          TRANSCRIPTS_DIR: transcripts
+        run: python3 -m unittest tests.test_transcripts.CommittedTranscripts -v
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: transcript-${{ inputs.name }}
+          path: transcripts/${{ inputs.name }}.txt
+          if-no-files-found: error
+          retention-days: 7
