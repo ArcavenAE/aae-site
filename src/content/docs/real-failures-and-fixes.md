@@ -23,7 +23,7 @@ The finding rates its own confidence as one live instance with the mechanism inf
 
 Finding 013 measured three messages on one seat over one day. They were read after 4 hours 18 minutes, about 21 hours and about 15 hours. Each send had returned "accepted for delivery", and all three messages were waiting in order when the seat drained them, so nothing was lost.
 
-The cause is that waiting for a message is a poll, and an idle Claude seat makes no calls until something else wakes it. The channel cue built for this case is opt-in at cast time, and the finding found 0 of 18 running shims with it set. The finding calls out the sender's blind spot: "accepted" was read as "in hand". It records no structural change yet and recommends that a supervisor that dispatches long work arm its own scheduled check.
+The cause is that waiting for a message is a poll, and an idle Claude seat makes no calls until something else wakes it. The channel cue built for this case is opt-in at cast time, and the finding found 0 of 18 running shims with it set. The finding calls out the sender's blind spot: "routed" was read as "in hand". It records no structural change yet and recommends that a supervisor that dispatches long work arm its own scheduled check.
 
 ## What the three share
 
