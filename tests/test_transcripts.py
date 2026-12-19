@@ -8,9 +8,9 @@ MARVEL_, DIRECTOR_ or NATS_ variable is set, so it cannot reach a live bus.
 
 The transcript directory is transcripts/ unless TRANSCRIPTS_DIR names another,
 which is how the fixtures under tests/fixtures/transcripts show each rule
-failing for its reason. With no transcript committed yet, the committed check
-passes and prints a notice, and test_an_empty_directory_is_reported_empty pins
-that the empty case is detected, not mistaken for a pass over real files.
+failing for its reason. A check over no transcript fails, so the committed
+checks stay red until the first real capture is committed, and
+test_an_empty_directory_is_reported_empty pins that the empty case is detected.
 
 Run: python3 -m unittest discover -s tests -v
 """
@@ -75,20 +75,18 @@ def check_dir(directory):
 
 
 class CommittedTranscripts(unittest.TestCase):
-    def report(self, count):
-        if count == 0:
-            print(f"notice: no transcript under {TRANSCRIPTS}; the evidence rules checked nothing real yet", file=sys.stderr)
+    """A check over zero files is a failing check, so these stay red until a transcript is committed."""
 
     def test_transcript_headers(self):
         count, problems = check_dir(TRANSCRIPTS)
-        self.report(count)
-        header_problems = [p for p in problems if "header line" in p]
+        self.assertGreater(count, 0, f"no transcript under {TRANSCRIPTS}: a check over nothing is not a pass")
+        header_problems = [p for p in problems if "header" in p]
         self.assertEqual(header_problems, [], "every transcript starts with its command, date and commit")
 
     def test_transcript_addresses(self):
         count, problems = check_dir(TRANSCRIPTS)
-        self.report(count)
-        other = [p for p in problems if "header line" not in p]
+        self.assertGreater(count, 0, f"no transcript under {TRANSCRIPTS}: a check over nothing is not a pass")
+        other = [p for p in problems if "header" not in p]
         self.assertEqual(other, [], "only localhost and .example hosts, no environment values, no host paths")
 
 
@@ -104,7 +102,7 @@ class Fixtures(unittest.TestCase):
         count, problems = check_dir(FIXTURES / "bad-missing-header")
         self.assertEqual(count, 1)
         self.assertEqual(len(problems), 1, problems)
-        self.assertIn("header line 3 must be the commit", problems[0])
+        self.assertIn("header commit", problems[0])
 
     def test_a_host_that_is_not_localhost_or_example_is_found(self):
         count, problems = check_dir(FIXTURES / "bad-host")
@@ -119,6 +117,36 @@ class Fixtures(unittest.TestCase):
         self.assertTrue(any("environment value" in p and ":7:" in p for p in problems), problems)
         self.assertTrue(any("host" in p and "path" in p for p in problems), problems)
 
+    def one(self, directory, needle):
+        count, problems = check_dir(FIXTURES / directory)
+        self.assertEqual(count, 1)
+        self.assertEqual(len(problems), 1, problems)
+        self.assertIn(needle, problems[0])
+
+    def test_a_host_that_only_contains_example_is_found(self):
+        self.one("bad-host-example-com", "bus.example.com")
+
+    def test_a_bare_ipv4_address_is_found(self):
+        self.one("bad-ipv4-bare", "10.1.2.3")
+
+    def test_an_ipv4_address_in_a_url_is_found(self):
+        self.one("bad-ipv4-url", "10.1.2.3")
+
+    def test_a_bare_ipv6_address_is_found(self):
+        self.one("bad-ipv6-bare", "2001:db8::5")
+
+    def test_a_bracketed_ipv6_address_in_a_url_is_found(self):
+        self.one("bad-ipv6-bracketed", "2001:db8::5")
+
+    def test_a_bare_host_and_port_is_found(self):
+        self.one("bad-host-port", "bus.corp.internal:4222")
+
+    def test_an_invalid_date_is_found(self):
+        self.one("bad-date", "header date")
+
+    def test_a_short_commit_is_found(self):
+        self.one("bad-commit-short", "header commit")
+
     def test_an_empty_directory_is_reported_empty(self):
         with tempfile.TemporaryDirectory() as d:
             self.assertEqual(check_dir(d), (0, []))
@@ -126,7 +154,14 @@ class Fixtures(unittest.TestCase):
 
 
 class CaptureRefusal(unittest.TestCase):
-    """scripts/capture.sh stops before it starts anything. No daemon or bus is run."""
+    """scripts/capture.sh stops before it starts anything. Only stubs are ever reachable.
+
+    Stub marvel, nats-server, nats and director sit first on PATH and each
+    writes a marker when run, so a harness that starts one before it checks its
+    environment leaves a marker even if it then refuses correctly.
+    """
+
+    STUBS = ("marvel", "nats-server", "nats", "director")
 
     def setUp(self):
         self.assertTrue(SCRIPT.is_file(), "scripts/capture.sh is absent")
@@ -134,25 +169,39 @@ class CaptureRefusal(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
         (self.tmp / "scripts").mkdir()
         shutil.copy(SCRIPT, self.tmp / "scripts" / "capture.sh")
+        self.bin = self.tmp / "stubs"
+        self.markers = self.tmp / "markers"
+        self.bin.mkdir()
+        self.markers.mkdir()
+        for name in self.STUBS:
+            stub = self.bin / name
+            stub.write_text(f'#!/bin/sh\necho "$0 $*" >> "{self.markers}/{name}"\nexit 0\n')
+            stub.chmod(0o755)
 
     def run_script(self, *args, extra_env=None):
-        env = {"PATH": "/usr/bin:/bin", "HOME": str(self.tmp), "TMPDIR": str(self.tmp)}
+        env = {"PATH": f"{self.bin}:/usr/bin:/bin", "HOME": str(self.tmp), "TMPDIR": str(self.tmp)}
         env.update(extra_env or {})
         return subprocess.run(["/bin/bash", str(self.tmp / "scripts" / "capture.sh"), *args],
                               cwd=self.tmp, env=env, capture_output=True, text=True, timeout=30)
 
+    def started(self):
+        return sorted(p.name for p in self.markers.iterdir())
+
     def test_it_refuses_with_a_variable_of_each_prefix_set(self):
-        for var in ("MARVEL_SOCKET", "DIRECTOR_TEAM", "NATS_URL"):
+        # The odd names are ones no harness would hard-code, so only a prefix check catches them.
+        for var in ("MARVEL_SOCKET", "DIRECTOR_TEAM", "NATS_URL", "MARVEL_ZZ_PROBE", "DIRECTOR_ZZ_PROBE", "NATS_ZZ_PROBE"):
             with self.subTest(variable=var):
                 r = self.run_script("example", extra_env={var: "x"})
                 self.assertNotEqual(r.returncode, 0, "it must refuse")
                 self.assertIn(var, r.stderr, "it names the variable")
                 self.assertFalse((self.tmp / "transcripts").exists(), "it writes nothing")
+                self.assertEqual(self.started(), [], "it started nothing before it refused")
 
     def test_it_refuses_without_a_name(self):
         r = self.run_script()
         self.assertNotEqual(r.returncode, 0)
         self.assertFalse((self.tmp / "transcripts").exists())
+        self.assertEqual(self.started(), [])
 
     def test_it_refuses_a_name_that_is_a_path(self):
         for name in ("../escape", "a/b", ".hidden", "Upper"):
@@ -161,6 +210,13 @@ class CaptureRefusal(unittest.TestCase):
                 self.assertNotEqual(r.returncode, 0)
                 self.assertFalse((self.tmp / "transcripts").exists())
                 self.assertFalse((self.tmp.parent / "escape.txt").exists())
+                self.assertEqual(self.started(), [])
+
+    def test_with_no_fleet_variable_it_reaches_a_stub(self):
+        # The positive control: a harness that always refuses would pass every test above.
+        r = self.run_script("example")
+        self.assertNotIn("MARVEL_", r.stderr)
+        self.assertNotEqual(self.started(), [], f"it must get past the check and run a stub: {r.stderr}")
 
 
 if __name__ == "__main__":

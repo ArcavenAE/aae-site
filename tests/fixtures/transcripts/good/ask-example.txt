@@ -14,3 +14,6 @@ shim exit: 0
 # the broker answers on localhost
 $ nats --server nats://127.0.0.1:4222 stream info AGENT_INBOX
 Cluster: relay.example, leader localhost
+listening on relay.example:4222 and localhost:4222
+bound to ::1 port 4222, started at 12:32:55 UTC
+see server.go:120 for the handler
