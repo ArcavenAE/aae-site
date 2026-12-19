@@ -44,8 +44,8 @@ IPV4 = re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")
 # query string (?a=b&c=d) are not assignments, so a name after "-", "?", "&", "." or
 # "$" is left alone.
 ENV_VALUE = re.compile(r"(?<![\w$.\-?&])[A-Za-z_][A-Za-z0-9_]*=\S")
-# A flag value can carry a secret, so --NAME=value is refused when NAME contains one of these words.
-SECRET_FLAG = re.compile(r"(?<![\w-])--[A-Za-z0-9_-]*(?:token|key|secret|pass|auth)[A-Za-z0-9_-]*=", re.IGNORECASE)
+# A flag value can carry a secret, so -NAME=value and --NAME=value are refused when NAME contains one of these words.
+SECRET_FLAG = re.compile(r"(?<![\w-])-{1,2}[A-Za-z0-9_-]*(?:token|key|secret|pass|auth)[A-Za-z0-9_-]*=", re.IGNORECASE)
 HOST_PATH = re.compile(r"(?:/Users/|/home/|/private/tmp/|/var/folders/|/tmp/)")
 
 
