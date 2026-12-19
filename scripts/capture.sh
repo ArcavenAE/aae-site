@@ -10,7 +10,7 @@
 # transcript to those rules.
 #
 # A capture must not reach a live bus or daemon, so the script stops before it
-# starts a daemon, a bus or a capture tool (only the shell, env, grep and cut
+# starts a daemon, a bus or a capture tool (only the shell, env, grep, cut and tr
 # have run) when a MARVEL_, DIRECTOR_ or NATS_ variable is set, or when the
 # name is not a plain lowercase word. It looks the tools up on PATH only (no
 # absolute path), runs the shim under a scratch HOME and TMPDIR, and starts its
