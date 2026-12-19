@@ -1,0 +1,6 @@
+# command: mcp alice send_message
+# date: 2026-12-01
+# commit: 0123456789abcdef0123456789abcdef01234567
+
+$ nats --server nats://bus.fixture-host.net:4222 stream info AGENT_INBOX
+shim exit: 0

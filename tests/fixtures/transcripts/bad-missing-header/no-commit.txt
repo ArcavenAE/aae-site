@@ -1,0 +1,5 @@
+# command: mcp alice send_message
+# date: 2026-12-01
+
+$ mcp alice send_message '{}'
+shim exit: 0

@@ -1,0 +1,23 @@
+# command: mcp alice send_message
+# date: 2026-12-01
+# commit: 0123456789abcdef0123456789abcdef01234567
+
+# alice asks
+$ mcp alice send_message '{"to":"agent://demo/bob","workspace":"demo","performative":"REQUEST","text":"Deploy now, or wait?"}'
+{
+  "message_id": "01M8RSG0QA1DF5PB0MZXC506B5",
+  "status": "accepted for delivery",
+  "stream": "AGENT_INBOX"
+}
+shim exit: 0
+
+# the broker answers on localhost
+$ nats --server nats://127.0.0.1:4222 stream info AGENT_INBOX
+Cluster: relay.example, leader localhost
+listening on relay.example:4222 and localhost:4222
+bound to ::1 port 4222, started at 12:32:55 UTC
+see server.go:120 for the handler
+    "sent_at": "2026-12-19T21:19:57Z",
+$ nats stream ls --server=nats://127.0.0.1:4222 --names
+see http://localhost:8080/x?a=b&c=d and src/main.py:12
+$ nats stream ls --server=nats://127.0.0.1:4222 --columns=team
