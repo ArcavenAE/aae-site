@@ -27,7 +27,18 @@ export default defineConfig({
       sidebar: [
         { label: 'Start here', items: [{ slug: 'e1-tour' }, { slug: 'm3-tour' }, { slug: 'c3-tour' }, { slug: 'about' }] },
         { label: 'Stories', items: [{ slug: 'handoff' }, { slug: 'budgets' }, { slug: 'fleet-view' }, { slug: 'harnesses' }] },
-        { label: 'director', items: [{ slug: 'director-shim' }] },
+        {
+          label: 'Use cases',
+          items: [
+            { slug: 'recover-a-lost-fleet' },
+            { slug: 'permissions-follow-the-manifest' },
+            { slug: 'keep-a-team-running-while-away' },
+            { slug: 'agents-ask-instead-of-stalling' },
+            { slug: 'first-run' },
+            { slug: 'honest-limits-max-age-handoff' },
+          ],
+        },
+        { label: 'director', items: [{ slug: 'director-shim' }, { slug: 'real-failures-and-fixes' }] },
         { label: 'marvel command reference', items: [{ autogenerate: { directory: 'reference' } }] },
       ],
     }),

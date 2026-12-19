@@ -9,6 +9,20 @@
 - [Keep a Mac awake with a session marvel runs](/c3-tour/): run a caffeinate session and read pmset through a kill, a suspend and a scale to zero
 - [claude, codex and opencode as managed services](/harnesses/): one team manifest names a harness per role, and marvel starts, replaces and scales them with the same commands
 
+## Use cases
+
+- [Recover a session that died while nobody watched](/recover-a-lost-fleet/): what marvel does when a pane vanishes, a role is removed or health fails
+- [Permissions that follow the manifest](/permissions-follow-the-manifest/): an edited permission contract is re-projected at once and takes effect on the next spawn
+- [Keep a team running while you are away](/keep-a-team-running-while-away/): a worker is killed and replaced, from a recorded transcript on the simulator
+- [Agents that ask a question and get an answer](/agents-ask-instead-of-stalling/): two identities exchange a question and an answer over director on a scratch bus
+- [First run, from install to a running team](/first-run/): the four stages of the first-run guide and which of them have been run
+- [Honest limits: rotating a seat on age](/honest-limits-max-age-handoff/): where max-age rotation is partial and why
+
+## director
+
+- [director-mcp shim reference](/director-shim/): the environment, tools, addresses and envelope of the director-mcp shim
+- [Real failures of director, as its own findings record them](/real-failures-and-fixes/): a deaf session, a result with no route back and an idle supervisor reading mail late
+
 ## marvel command reference
 
 - [marvel](/reference/marvel/): Agent orchestration control plane
