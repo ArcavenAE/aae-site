@@ -53,7 +53,9 @@ def code_lines(path):
         m = FENCE.match(line)
         if m and not inside:
             inside, marker = True, m.group(1)[0]
-            lang = line.strip().lstrip("`~").strip().lower()
+            # Only the first word is the language; the rest is meta such as title="x" or {2}.
+            words = line.strip().lstrip("`~").split()
+            lang = words[0].lower() if words else ""
         elif m and inside and m.group(1)[0] == marker:
             inside = False
         elif inside and lang in SHELL_FENCES:
@@ -139,6 +141,23 @@ class PagesAgainstTheSite(unittest.TestCase):
 
 class Helpers(unittest.TestCase):
     """The parsing is part of the gate, so it is checked on its own."""
+
+    def lines_of(self, page):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "page.md"
+            path.write_text(page)
+            return code_lines(path)
+
+    def test_a_fence_with_a_title_is_read(self):
+        self.assertEqual(self.lines_of('```sh title="demo"\nmarvel get sessions\n```\n'), ["marvel get sessions"])
+
+    def test_a_fence_with_a_line_mark_is_read(self):
+        self.assertEqual(self.lines_of("```bash {2}\nmarvel get sessions\n```\n"), ["marvel get sessions"])
+
+    def test_a_config_fence_with_a_title_is_still_skipped(self):
+        self.assertEqual(self.lines_of('```toml title="x"\nprompt = "a marvel adapter"\n```\n'), [])
 
     def test_a_toml_string_is_ignored_and_a_shell_command_is_read(self):
         import tempfile
