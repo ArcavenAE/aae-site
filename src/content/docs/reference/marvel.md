@@ -34,7 +34,8 @@ Agent orchestration control plane
 * [marvel events](/reference/marvel_events/)	 - List recent session/team state-transition events
 * [marvel example](/reference/marvel_example/)	 - Print a manifest the binary carries
 * [marvel exposure](/reference/marvel_exposure/)	 - Record, end or void the functions a slot has read (the clean-room exposure gate)
-* [marvel get](/reference/marvel_get/)	 - List resources (sessions, teams, workspaces, endpoints, policies, credentials, budgets, account-readings, account-logins, vitals)
+* [marvel failover](/reference/marvel_failover/)	 - Hold or release an account failover policy or account, or clear its override
+* [marvel get](/reference/marvel_get/)	 - List resources (sessions, teams, workspaces, endpoints, policies, credentials, budgets, schedules, failovers, account-readings, account-logins, vitals, register)
 * [marvel handoff](/reference/marvel_handoff/)	 - Hand a seat's work to its successor through the daemon
 * [marvel hibernate](/reference/marvel_hibernate/)	 - Sign off the named teams, end every seat, and hold the teams until a wake
 * [marvel inject](/reference/marvel_inject/)	 - Send keystrokes to a session's pane (executive privilege)
