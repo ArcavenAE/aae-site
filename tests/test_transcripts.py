@@ -15,6 +15,8 @@ test_an_empty_directory_is_reported_empty pins that the empty case is detected.
 Run: python3 -m unittest discover -s tests -v
 """
 
+import datetime
+import ipaddress
 import os
 import re
 import shutil
@@ -42,9 +44,18 @@ ENV_VALUE = re.compile(r"\b(?:(?:MARVEL|DIRECTOR|NATS)_[A-Z0-9_]+|HOME|TMPDIR|TM
 HOST_PATH = re.compile(r"(?:/Users/|/home/|/private/tmp/|/var/folders/|/tmp/)")
 
 
+SOURCE_SUFFIXES = {"go", "py", "rs", "md", "sh", "toml", "json", "txt", "yaml", "yml", "js", "ts", "mjs", "html", "css"}
+BARE_V6 = re.compile(r"(?<![\w:.\[])[0-9A-Fa-f:]{3,45}(?![\w:])")
+HOST_PORT = re.compile(r"(?<![\w./:-])([A-Za-z0-9][A-Za-z0-9-]*(?:\.[A-Za-z0-9-]+)+):(\d{2,5})\b")
+
+
 def host_allowed(host):
     host = host.strip("[]").lower()
-    return host in {"localhost", "127.0.0.1", "::1"} or host.endswith(".example") or host == "example"
+    return host in {"localhost", "127.0.0.1", "::1"} or host.endswith(".example")
+
+
+def is_ipv4(text):
+    return bool(re.fullmatch(r"(?:\d{1,3}\.){3}\d{1,3}", text))
 
 
 def problems_in(path):
@@ -53,14 +64,37 @@ def problems_in(path):
     lines = path.read_text().splitlines()
     for i, (name, pattern) in enumerate(HEADER):
         if i >= len(lines) or not pattern.match(lines[i]):
-            out.append(f"{path.name}: header line {i + 1} must be the {name} ({pattern.pattern})")
+            out.append(f"{path.name}: header {name}: line {i + 1} must match {pattern.pattern}")
+    if len(lines) > 1 and HEADER[1][1].match(lines[1]):
+        try:
+            datetime.date.fromisoformat(lines[1].split(": ", 1)[1])
+        except ValueError:
+            out.append(f"{path.name}: header date: line 2 is not a real date")
     for n, line in enumerate(lines, 1):
+        seen = set()
+
+        def report(what, value):
+            if value not in seen:
+                seen.add(value)
+                out.append(f"{path.name}:{n}: {what} {value} is not localhost or .example")
+
         for scheme, host in URL.findall(line):
             if scheme.lower() not in NAME_SCHEMES and not host_allowed(host):
-                out.append(f"{path.name}:{n}: host {host} is not localhost or .example")
+                report("host", host.strip("[]"))
         for ip in IPV4.findall(line):
             if ip != "127.0.0.1":
-                out.append(f"{path.name}:{n}: address {ip} is not localhost")
+                report("address", ip)
+        for token in BARE_V6.findall(line):
+            if "::" in token or token.count(":") == 7:
+                try:
+                    ip = ipaddress.ip_address(token)
+                except ValueError:
+                    continue
+                if not ip.is_loopback:
+                    report("address", token)
+        for host, port in HOST_PORT.findall(line):
+            if not host_allowed(host) and not is_ipv4(host) and host.rsplit(".", 1)[1].lower() not in SOURCE_SUFFIXES:
+                report("host and port", f"{host}:{port}")
         if ENV_VALUE.search(line):
             out.append(f"{path.name}:{n}: an environment value")
         if HOST_PATH.search(line):
@@ -80,13 +114,13 @@ class CommittedTranscripts(unittest.TestCase):
     def test_transcript_headers(self):
         count, problems = check_dir(TRANSCRIPTS)
         self.assertGreater(count, 0, f"no transcript under {TRANSCRIPTS}: a check over nothing is not a pass")
-        header_problems = [p for p in problems if "header" in p]
+        header_problems = [p for p in problems if ": header " in p]
         self.assertEqual(header_problems, [], "every transcript starts with its command, date and commit")
 
     def test_transcript_addresses(self):
         count, problems = check_dir(TRANSCRIPTS)
         self.assertGreater(count, 0, f"no transcript under {TRANSCRIPTS}: a check over nothing is not a pass")
-        other = [p for p in problems if "header" not in p]
+        other = [p for p in problems if ": header " not in p]
         self.assertEqual(other, [], "only localhost and .example hosts, no environment values, no host paths")
 
 
