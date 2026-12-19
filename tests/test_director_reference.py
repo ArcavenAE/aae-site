@@ -94,6 +94,21 @@ class CommittedRecord(unittest.TestCase):
         listed = entries(ROOT / "director-commands.txt")
         self.assertEqual(unlisted(page, listed), [], "the page shows commands the list does not hold")
 
+    def test_the_list_matches_an_independent_reading_of_the_page(self):
+        # A second reader, written apart from the script's names(), so a form
+        # names() misses is not missed by both.
+        body = read(ROOT / "src" / "content" / "docs" / "director-shim.md").split("\n---\n", 1)[1]
+        subs = set(re.findall(r"director-mcp\s+([a-z][a-z-]+)", body))
+        headings = set(re.findall(r"(?m)^#{2,4}\s+`([a-z][a-z_-]*)`", body))
+        self.assertEqual(sorted(entries(ROOT / "director-commands.txt")), sorted(subs | headings))
+
+    def test_the_page_holds_only_neutral_examples(self):
+        page = read(ROOT / "src" / "content" / "docs" / "director-shim.md")
+        self.assertEqual(set(re.findall(r'"workspace":\s*"([^"]+)"', page)), {"example"})
+        self.assertEqual(set(re.findall(r'"[a-z0-9-]+@([a-z0-9-]+)"', page)), {"example"})
+        self.assertEqual(set(re.findall(r"\b(?:task|bd):([a-z0-9-]{2,})", page)), {"example-1"})
+        self.assertEqual(re.findall(r"\([a-z][a-z0-9]*-[a-z][a-z0-9]*-[a-z0-9]{3,6}\)", page), [])
+
     def test_the_check_notices_a_dropped_subcommand(self):
         page = read(ROOT / "src" / "content" / "docs" / "director-shim.md")
         listed = [n for n in entries(ROOT / "director-commands.txt") if n != "look"]
@@ -123,10 +138,11 @@ class Script(unittest.TestCase):
         self.director = self.tmp / "director"
         (self.director / "docs").mkdir(parents=True)
 
-    def run_script(self, reference):
+    def run_script(self, reference, extra_env=None):
         (self.director / "docs" / "shim-reference.md").write_text(reference)
         env = {"PATH": "/usr/bin:/bin", "HOME": str(self.tmp), "TMPDIR": str(self.tmp),
                "GIT_CEILING_DIRECTORIES": str(self.tmp), "DIRECTOR_COMMIT": SHA}
+        env.update(extra_env or {})
         return subprocess.run([sys.executable, "-I", str(self.site / "scripts" / SCRIPT.name), str(self.director)],
                               env=env, capture_output=True, text=True, timeout=30)
 
@@ -159,6 +175,44 @@ class Script(unittest.TestCase):
         self.assertIn("marvel/docs/design/handoff.md", r.stderr)
         self.assertFalse((self.site / "director-commands.txt").exists())
         self.assertFalse((self.site / "src" / "content" / "docs" / "director-shim.md").exists())
+
+    def test_a_synced_page_holds_no_private_example_names_or_ticket_ids(self):
+        ref = REFERENCE.replace(
+            "Intro.",
+            "Needs the mark (acme-shop-2x9k4). Sender \"seat-a@acme-shop\": 1.\n\n"
+            "```json\n{ \"workspace\": \"acme-shop\", \"correlation_id\": \"task:acme-shop-ab12\",\n"
+            "  \"refs\": [\"bd:acme-shop-ab12\"] }\n```",
+        )
+        r = self.run_script(ref)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        page = (self.site / "src" / "content" / "docs" / "director-shim.md").read_text()
+        self.assertNotIn("acme-shop", page)
+        self.assertIn('"workspace": "example"', page)
+        self.assertIn("seat-a@example", page)
+        self.assertIn("bd:example-1", page)
+
+    def test_a_listed_private_name_left_in_the_output_stops_the_sync(self):
+        ref = REFERENCE.replace("Intro.", "The acme-shop team runs it.")
+        r = self.run_script(ref, {"SYNC_PRIVATE_NAMES": "acme-shop,other-name"})
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("acme-shop", r.stderr)
+        self.assertFalse((self.site / "director-commands.txt").exists())
+
+    def test_a_relative_pointer_into_another_repository_is_refused(self):
+        r = self.run_script(REFERENCE.replace("Intro.", "See `../marvel/docs/design/handoff.md`."))
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("../marvel/docs/design/handoff.md", r.stderr)
+
+    def test_a_bare_pointer_into_another_repository_is_refused(self):
+        r = self.run_script(REFERENCE.replace("Intro.", "See marvel/docs/design/handoff.md for more."))
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("marvel/docs/design/handoff.md", r.stderr)
+
+    def test_an_absolute_url_into_another_repositorys_docs_is_refused(self):
+        url = "https://github.com/Example/other-repo/blob/main/docs/design/x.md"
+        r = self.run_script(REFERENCE.replace("Intro.", f"See [the note]({url})."))
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn(url, r.stderr)
 
     def test_a_reference_with_no_tools_is_refused_and_writes_nothing(self):
         r = self.run_script("# director-mcp shim reference\n\nNo tools here.\n")
