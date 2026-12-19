@@ -12,7 +12,7 @@ a page that shows a command director does not have fails.
 
 director-reference-source.txt records the director commit. Set
 DIRECTOR_COMMIT to record a commit other than the checkout's HEAD (for a
-source tree exported with git archive). The one edit it makes is to reword one known pointer into another repository's docs; any other such pointer refuses the run. Every check runs before the first
+source tree exported with git archive). The one edit it makes is to reword one known pointer into another repository's docs and to scrub example ticket ids and workspace names; any other such pointer refuses the run. Every check runs before the first
 write, so a refused run leaves the tree as it was. Re-running on unchanged
 input changes nothing. Standard library only.
 """
@@ -56,21 +56,47 @@ def commit_of(checkout):
 
 
 KNOWN_POINTER = re.compile(r"`[a-z0-9-]+/docs/design/director-envelope-and-adapter-events\.md`")
-ANY_POINTER = re.compile(r"`[a-z0-9-]+/docs/[^`]*`")
+END = r"[^\s`)\]\"]*"
+# Pointers into another repository's docs, in the forms a source can write one.
+# Tried in this order so the message names the whole pointer.
+OTHER_POINTERS = [
+    re.compile(r"https?://" + END + "/docs/" + END),
+    re.compile(r"(?<![\w.-])(?:\.\./)+[a-z0-9._-]+/docs/" + END),
+    re.compile(r"(?<![\w/.-])[a-z0-9][a-z0-9_-]*/docs/" + END),
+]
+
+# The source's examples carry ticket ids and a workspace name from the
+# repository director is built in, which may be private. Each is replaced by a
+# neutral value, by shape, so no private name is written into this public
+# repository. SYNC_PRIVATE_NAMES (a comma-separated list the person running the
+# sync supplies) stops the run if a listed name survives.
+SCRUBS = [
+    (re.compile(r" \([a-z][a-z0-9]*-[a-z][a-z0-9]*-[a-z0-9]{3,6}\)"), ""),
+    (re.compile(r"\b(task|bd):[a-z0-9]+(?:-[a-z0-9]+)+"), r"\1:example-1"),
+    (re.compile(r'("[a-z0-9-]+@)[a-z0-9-]+(")'), r"\1example\2"),
+    (re.compile(r'("workspace":\s*")[^"]+(")'), r"\1example\2"),
+]
 
 
 def public(text):
-    """The reference with its one known pointer into another repository's docs reworded.
+    """The reference made safe to publish.
 
-    The page is published, and the source cites a design note in a repository
-    that may be private, by a path of the form <repository>/docs/... . Only the
-    one path the source holds today is reworded. Any other pointer of that form
-    stops the sync, naming it, so a new one is read by a person first.
+    The source cites a design note in another repository by a path of the form
+    <repository>/docs/... , which may be private. The one path it holds today
+    is reworded. Any other pointer into another repository's docs (relative,
+    bare or an absolute URL) stops the sync, naming it, so a person reads it
+    first. Examples are then scrubbed of ticket ids and workspace names.
     """
     text = KNOWN_POINTER.sub("director's envelope design note", text)
-    other = ANY_POINTER.search(text)
-    if other:
-        fail(f"{SOURCE} points into another repository's docs with {other.group(0)}; read it before the sync rewords it")
+    for pattern in OTHER_POINTERS:
+        other = pattern.search(text)
+        if other:
+            fail(f"{SOURCE} points into another repository's docs with {other.group(0)}; read it before the sync rewords it")
+    for pattern, replacement in SCRUBS:
+        text = pattern.sub(replacement, text)
+    for name in filter(None, (n.strip() for n in os.environ.get("SYNC_PRIVATE_NAMES", "").split(","))):
+        if name.lower() in text.lower():
+            fail(f"the page still holds the listed private name {name}; scrub it before the sync writes")
     return text
 
 
