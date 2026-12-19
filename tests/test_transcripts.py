@@ -233,6 +233,12 @@ class Fixtures(unittest.TestCase):
     def test_a_flag_whose_name_says_secret_in_any_case_is_found(self):
         self.one("bad-flag-secret-uppercase", "secret flag")
 
+    def test_a_single_dash_flag_whose_name_says_auth_is_found(self):
+        self.one("bad-flag-single-dash-auth", "secret flag")
+
+    def test_a_single_dash_flag_whose_name_says_token_is_found(self):
+        self.one("bad-flag-single-dash-token", "secret flag")
+
     def test_an_empty_directory_is_reported_empty(self):
         with tempfile.TemporaryDirectory() as d:
             self.assertEqual(check_dir(d), (0, []))
