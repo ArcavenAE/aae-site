@@ -223,6 +223,38 @@ class SourceCitationParsing(unittest.TestCase):
     def test_a_group_label_with_no_group_reads_as_absent(self):
         self.assertIsNone(sidebar_group("No such group"))
 
+    def group_in(self, config_text, label):
+        import sys
+        import tempfile
+        from unittest import mock
+
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "astro.config.mjs"
+            path.write_text(config_text)
+            with mock.patch.object(sys.modules[__name__], "CONFIG", path):
+                return sidebar_group(label)
+
+    def test_a_nested_group_before_a_page_does_not_hide_the_page(self):
+        config = (
+            "sidebar: [\n"
+            "  { label: 'Use cases', items: [\n"
+            "    { label: 'Nested', items: [{ slug: 'inner' }] },\n"
+            "    { slug: 'uncited' },\n"
+            "  ] },\n"
+            "  { label: 'director', items: [{ slug: 'director-shim' }] },\n"
+            "]\n"
+        )
+        self.assertEqual(self.group_in(config, "Use cases"), ["inner", "uncited"])
+
+    def test_a_group_after_a_nested_one_is_still_found(self):
+        config = (
+            "sidebar: [\n"
+            "  { label: 'Other', items: [{ label: 'Nested', items: [{ slug: 'x' }] }] },\n"
+            "  { label: 'director', items: [{ slug: 'director-shim' }] },\n"
+            "]\n"
+        )
+        self.assertEqual(self.group_in(config, "director"), ["director-shim"])
+
 
 class Helpers(unittest.TestCase):
     """The parsing is part of the gate, so it is checked on its own."""
