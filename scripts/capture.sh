@@ -10,7 +10,8 @@
 # transcript to those rules.
 #
 # A capture must not reach a live bus or daemon, so the script stops before it
-# runs anything when a MARVEL_, DIRECTOR_ or NATS_ variable is set, or when the
+# starts a daemon, a bus or a capture tool (only the shell, env, grep and cut
+# have run) when a MARVEL_, DIRECTOR_ or NATS_ variable is set, or when the
 # name is not a plain lowercase word. It looks the tools up on PATH only (no
 # absolute path), runs the shim under a scratch HOME and TMPDIR, and starts its
 # own bus on localhost with director-tape-bus. The workflow .github/workflows/
@@ -36,7 +37,7 @@ name=${1:-}
 [[ "$name" =~ ^[a-z0-9][a-z0-9-]*$ ]] || die "the name must be lowercase letters, digits and hyphens, and start with a letter or digit"
 
 # The tools the bus needs, looked up on PATH. Running --version is the first
-# thing the script starts.
+# bus or capture tool the script starts, after the checks above.
 for tool in nats-server nats; do
   command -v "$tool" >/dev/null || die "$tool is not on PATH"
   "$tool" --version >&2 || die "$tool --version failed"

@@ -40,13 +40,20 @@ HEADER = [
 NAME_SCHEMES = {"agent", "role", "broadcast", "global"}
 URL = re.compile(r"\b([A-Za-z][A-Za-z0-9+.-]*)://(?:[^/\s@]*@)?(\[[0-9a-fA-F:]+\]|[^/\s:?#]+)")
 IPV4 = re.compile(r"\b(?:\d{1,3}\.){3}\d{1,3}\b")
-ENV_VALUE = re.compile(r"\b(?:(?:MARVEL|DIRECTOR|NATS)_[A-Z0-9_]+|HOME|TMPDIR|TMUX_TMPDIR|USER|LOGNAME|PATH|SHELL)=\S")
+# Any NAME=value assignment, either case, with a value. A flag (--flag=value) and a
+# query string (?a=b&c=d) are not assignments, so a name after "-", "?", "&", "." or
+# "$" is left alone.
+ENV_VALUE = re.compile(r"(?<![\w$.\-?&])[A-Za-z_][A-Za-z0-9_]*=\S")
 HOST_PATH = re.compile(r"(?:/Users/|/home/|/private/tmp/|/var/folders/|/tmp/)")
 
 
-SOURCE_SUFFIXES = {"go", "py", "rs", "md", "sh", "toml", "json", "txt", "yaml", "yml", "js", "ts", "mjs", "html", "css"}
+# File suffixes that are not top-level domains, so "server.go:120" is a file and line.
+# sh, py, rs and md are country domains, so "box.sh:22" is a host and port.
+SOURCE_SUFFIXES = {"go", "js", "ts", "mjs", "toml", "json", "yaml", "yml", "html", "css", "txt"}
 BARE_V6 = re.compile(r"(?<![\w:.\[])[0-9A-Fa-f:]{3,45}(?![\w:])")
-HOST_PORT = re.compile(r"(?<![\w./:-])([A-Za-z0-9][A-Za-z0-9-]*(?:\.[A-Za-z0-9-]+)+):(\d{2,5})\b")
+HOST_PORT = re.compile(
+    r"(?<![\w./:-])((?:[A-Za-z0-9][A-Za-z0-9-]*(?:\.[A-Za-z0-9-]+)+|[A-Za-z][A-Za-z0-9-]*)):(\d{2,5})\b"
+)
 
 
 def host_allowed(host):
@@ -93,7 +100,8 @@ def problems_in(path):
                 if not ip.is_loopback:
                     report("address", token)
         for host, port in HOST_PORT.findall(line):
-            if not host_allowed(host) and not is_ipv4(host) and host.rsplit(".", 1)[1].lower() not in SOURCE_SUFFIXES:
+            suffix = host.rsplit(".", 1)[1].lower() if "." in host else ""
+            if not host_allowed(host) and not is_ipv4(host) and suffix not in SOURCE_SUFFIXES:
                 report("host and port", f"{host}:{port}")
         if ENV_VALUE.search(line):
             out.append(f"{path.name}:{n}: an environment value")
