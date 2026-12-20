@@ -1,0 +1,19 @@
+# command: marvel work examples/review-team.toml, then marvel get sessions, on a scratch marvel daemon running the marvel simulator
+# date: 2026-12-20
+# commit: 6480ccc0b61d2031475d5be1ae59a761ed692e72
+
+# apply the review team: three reviewers, an architect and a supervisor
+$ marvel work examples/review-team.toml
+workspace/review ready
+exit: 0
+
+# the sessions
+$ marvel get sessions --columns team,role,name,state,health
+TEAM         ROLE        AGENT NAME                   STATE    HEALTH
+code-review  architect   code-review-architect-g1-0   running  healthy
+code-review  reviewer    code-review-reviewer-g1-0    running  healthy
+code-review  reviewer    code-review-reviewer-g1-1    running  healthy
+code-review  reviewer    code-review-reviewer-g1-2    running  healthy
+code-review  supervisor  code-review-supervisor-g1-0  running  healthy
+exit: 0
+

@@ -1,0 +1,44 @@
+# command: marvel work examples/supervises.toml, run on a copy whose runtime image and command name the marvel simulator, on a scratch marvel daemon with a managed bus
+# date: 2026-12-20
+# commit: 6480ccc0b61d2031475d5be1ae59a761ed692e72
+
+# the manifest runs claude, which this machine does not have, so the run uses a copy: only each role's image and command lines differ
+$ diff orig/supervises.toml examples/supervises.toml
+33,34c33,34
+<     image = "claude"
+<     command = "claude"
+---
+>     image = "simulator"
+>     command = "../bin/simulator"
+44,45c44,45
+<     image = "claude"
+<     command = "claude"
+---
+>     image = "simulator"
+>     command = "../bin/simulator"
+55,56c55,56
+<     image = "claude"
+<     command = "claude"
+---
+>     image = "simulator"
+>     command = "../bin/simulator"
+
+# apply the three teams
+$ marvel work examples/supervises.toml
+workspace/ws1 ready
+exit: 0
+
+# the sessions of the three teams
+$ marvel get sessions --columns team,role,name,state
+TEAM   ROLE        AGENT NAME            STATE
+alpha  architect   alpha-architect-g1-0  running
+beta   lead        beta-lead-g1-0        running
+ops    supervisor  ops-supervisor-g1-0   running
+exit: 0
+
+# the role inboxes marvel put in the broker's config for the supervisor and the two teams it names
+$ grep -ho 'agent\.ws1\.[a-z]*\.role\.[a-z]*\.inbox' <broker-config>/*.conf | sort -u
+agent.ws1.alpha.role.architect.inbox
+agent.ws1.beta.role.lead.inbox
+agent.ws1.ops.role.supervisor.inbox
+

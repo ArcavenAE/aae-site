@@ -1,0 +1,26 @@
+# command: marvel work examples/mixed-adapters.toml, with claude, codex and opencode not installed, then marvel get sessions, on a scratch marvel daemon
+# date: 2026-12-20
+# commit: 6480ccc0b61d2031475d5be1ae59a761ed692e72
+
+# apply a manifest whose harnesses are not installed on this machine
+$ marvel work examples/mixed-adapters.toml
+Error: runtime pre-flight failed on 4 role(s):�  team[0=matrix].role[0=analyst-p]: command "claude": not on PATH: exec: "claude": executable file not found in $PATH�  team[0=matrix].role[1=builder-p]: command "codex": not on PATH: exec: "codex": executable file not found in $PATH�  team[0=matrix].role[2=scout-p]: command "opencode": not on PATH: exec: "opencode": executable file not found in $PATH�  team[0=matrix].role[3=analyst-t]: command "claude": not on PATH: exec: "claude": executable file not found in $PATH
+Usage:
+  marvel work <manifest.toml> [flags]
+
+Flags:
+  -h, --help    help for work
+      --prune   also remove the teams this file no longer names; marvel plan -f <manifest> --prune previews them
+
+Global Flags:
+      --cluster string       named cluster from ~/.marvel/config.yaml
+  -i, --identity string      private key file for SSH auth (overrides cluster identity)
+      --marvel-home string   marvel's state root, an absolute path (default ~/.marvel); sets $MARVEL_HOME, and the flag wins over the variable
+      --socket string        explicit daemon address (overrides --cluster)
+exit: 1
+
+# nothing was started
+$ marvel get sessions
+WORKSPACE  TEAM  ROLE  GEN  AGENT NAME  STATE  HEALTH  CTX%  ACTIVE%  LAST-ACTIVE  AGE  LLM
+exit: 0
+
