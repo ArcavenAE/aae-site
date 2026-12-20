@@ -34,7 +34,16 @@ EXPECTED = {
     "ask-ledger": ["director-mcp ask-reader --once", "director-mcp asks"],
     "mixed-fleet": ["list_roster"],
     "relay-refused": ["send_message", "ask I-", "audit_lookup"],
+    "manifest-refused": ["marvel work examples/mixed-adapters.toml"],
+    "auto-shift": ["marvel work examples/auto-shift.toml"],
+    "supervises": ["marvel work examples/supervises.toml"],
+    "review-team": ["marvel work examples/review-team.toml"],
 }
+
+# The captures that run a scratch marvel daemon and not a scratch bus. Each one
+# also names the marvel commit its binary was built from, which is a different
+# commit from the director commit of the others.
+MARVEL_CAPTURES = ["manifest-refused", "auto-shift", "supervises", "review-team"]
 
 # capture name -> regexes the transcript body must match. The command line is what the script
 # says it ran; these tie the page to what the run printed.
@@ -42,6 +51,22 @@ BODY_EVIDENCE = {
     "relay-refused": [
         (r"not recorded in asks\.jsonl", "the shim's refusal of an ask that is not on record"),
         (r'"outcome":\s*"refused"', "an audit_lookup result that reads refused"),
+    ],
+    "manifest-refused": [
+        (r"runtime pre-flight failed on \d+ role\(s\)", "marvel's pre-flight refusal, which counts the roles it refused"),
+    ],
+    "auto-shift": [
+        (r"team\.shift-handoff-requested", "the event that asks the seat for its handoff"),
+        (r"team\.shift-autotriggered", "the event that records the shift fired on pressure"),
+    ],
+    "supervises": [
+        (r"agent\.ws1\.alpha\.role\.architect\.inbox", "the role inbox of a team the supervisor names"),
+        (r"agent\.ws1\.beta\.role\.lead\.inbox", "the role inbox of the second team the supervisor names"),
+    ],
+    "review-team": [
+        (r"reviewer", "the reviewer role"),
+        (r"architect", "the architect role"),
+        (r"supervisor", "the supervisor role"),
     ],
 }
 
@@ -83,6 +108,17 @@ def body_problems(name, body):
     if not body.strip():
         return [f"{name}: the transcript has a header and no body"]
     return [f"{name}: the body has no match for {why}" for pattern, why in BODY_EVIDENCE.get(name, []) if not re.search(pattern, body)]
+
+
+def refusal_count_problems(body):
+    """The refusal prints "failed on N role(s)" and then one line per missing command. The two must agree."""
+    m = re.search(r"runtime pre-flight failed on (\d+) role\(s\)", body)
+    if not m:
+        return ["no refusal count to check"]
+    listed = len(re.findall(r'^\s+team\[\d+=[^\]]+\]\.role\[\d+=[^\]]+\]: command "[^"]+"', body, re.M))
+    if listed != int(m.group(1)):
+        return [f"the refusal counts {m.group(1)} role(s) and lists {listed} missing command(s): every missing binary must be named"]
+    return []
 
 
 def group_pages():
@@ -155,6 +191,52 @@ class CommittedCaptures(unittest.TestCase):
         self.assertEqual(problems, [], "\n".join(problems))
 
 
+class MarvelCaptures(unittest.TestCase):
+    def test_the_refusal_names_every_missing_binary_it_counts(self):
+        path = TRANSCRIPTS / "manifest-refused.txt"
+        self.assertTrue(path.is_file(), "no transcripts/manifest-refused.txt")
+        problems = refusal_count_problems(transcript_parts(path.read_text())[1])
+        self.assertEqual(problems, [], "\n".join(problems))
+
+    def test_the_refusal_page_shows_that_nothing_started(self):
+        path = TRANSCRIPTS / "manifest-refused.txt"
+        self.assertTrue(path.is_file(), "no transcripts/manifest-refused.txt")
+        body = transcript_parts(path.read_text())[1]
+        self.assertRegex(body, r"(?m)^\$ marvel get sessions", "the capture must list sessions after the refusal")
+        self.assertNotRegex(body, r"(?m)^\S+-g\d+-\d+\s", "a session row after the refusal means something started")
+
+    def test_the_workflow_pins_a_public_marvel_commit(self):
+        text = WORKFLOW.read_text()
+        self.assertIn("ArcavenAE/marvel", text, "capture.yml does not fetch or build marvel")
+        self.assertRegex(text, r"marvel_commit=[0-9a-f]{40}\b", "capture.yml must pin the marvel commit as marvel_commit=<40 hex>")
+
+    def test_a_marvel_transcript_names_a_marvel_commit_that_is_not_the_director_one(self):
+        problems = []
+        for name in MARVEL_CAPTURES:
+            path = TRANSCRIPTS / f"{name}.txt"
+            if not path.is_file():
+                problems.append(f"{name}: no transcripts/{name}.txt")
+                continue
+            head = transcript_parts(path.read_text())[0]
+            commit = head[2].split(": ", 1)[1] if len(head) > 2 else ""
+            if commit == "79f537e201afb0413730992c3b883365161db1e3":
+                problems.append(f"{name}: the header names the director commit, not the marvel commit its binary was built from")
+        self.assertEqual(problems, [], "\n".join(problems))
+
+    def test_each_marvel_transcript_has_a_page_in_the_use_cases_group_that_quotes_it(self):
+        pages = {slug: text for slug, text in group_pages().items() if slug in sidebar_group("Use cases")}
+        problems = []
+        for name in MARVEL_CAPTURES:
+            path = TRANSCRIPTS / f"{name}.txt"
+            if not path.is_file():
+                problems.append(f"{name}: no transcripts/{name}.txt")
+                continue
+            body = transcript_parts(path.read_text())[1]
+            if not any(page_quotes(text, body) for text in pages.values()):
+                problems.append(f"{name}: no page in the Use cases group quotes it")
+        self.assertEqual(problems, [], "\n".join(problems))
+
+
 class Parsing(unittest.TestCase):
     """The parsing is part of the gate, so it is checked on its own."""
 
@@ -210,6 +292,20 @@ class Parsing(unittest.TestCase):
 
     def test_a_page_that_quotes_only_part_does_not_quote_the_transcript(self):
         self.assertFalse(page_quotes("```text\n# beat\n$ x\n```\n", "# beat\n$ x\nout"))
+
+
+class RefusalParsing(unittest.TestCase):
+    REFUSAL = 'runtime pre-flight failed on 2 role(s):\n  team[0=matrix].role[0=analyst-p]: command "claude": not found\n  team[0=matrix].role[1=builder-p]: command "codex": not found\n'
+
+    def test_a_refusal_that_lists_what_it_counts_passes(self):
+        self.assertEqual(refusal_count_problems(self.REFUSAL), [])
+
+    def test_a_refusal_that_lists_fewer_than_it_counts_is_found(self):
+        short = self.REFUSAL.rsplit("  team[0=matrix].role[1", 1)[0]
+        self.assertEqual(len(refusal_count_problems(short)), 1)
+
+    def test_a_body_with_no_refusal_is_found(self):
+        self.assertEqual(refusal_count_problems("ok"), ["no refusal count to check"])
 
 
 if __name__ == "__main__":
