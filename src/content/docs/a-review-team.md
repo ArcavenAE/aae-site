@@ -3,7 +3,7 @@ title: "A review team in one manifest"
 description: "One manifest declares three reviewers, an architect and a supervisor, and marvel starts all five, from a recorded run on a scratch daemon with the simulator."
 ---
 
-A single agent has no second reader, so its blind spots go unchecked. This page reads one recorded run in which one manifest declared a review team in three roles, three reviewers, an architect and a supervisor, and marvel started the five sessions they make.
+A single agent has no second reader, so its blind spots go unchecked. This page reads one recorded run in which one manifest declared a review team in three roles (three reviewers, an architect and a supervisor), and marvel started the five sessions they make.
 
 Source: ArcavenAE/marvel, `examples/review-team.toml`, at commit `6480ccc0b61d2031475d5be1ae59a761ed692e72`, the commit the pinned marvel release was built from. Transcript: `transcripts/review-team.txt` in this repository, captured in CI by workflow run 50570971312 on a scratch marvel daemon, on 2026-12-20. The manifest is [`examples/review-team.toml`](https://github.com/ArcavenAE/marvel/blob/6480ccc0b61d2031475d5be1ae59a761ed692e72/examples/review-team.toml) at that commit, unchanged.
 
