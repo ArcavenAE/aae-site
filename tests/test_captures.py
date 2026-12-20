@@ -159,6 +159,66 @@ def refusal_count_problems(body):
     return []
 
 
+def session_rows(body):
+    """The lines after "$ marvel get sessions" that are neither its header nor an empty-table notice.
+
+    A row starts with its WORKSPACE column, for example
+    "demo  alpha  writer  1  alpha-writer-g1-0  pending". The block ends at the next
+    beat ("$" or "#"). None when the body has no such beat.
+    """
+    lines = body.splitlines()
+    for i, line in enumerate(lines):
+        if line.startswith("$ marvel get sessions"):
+            rows = []
+            for after in lines[i + 1 :]:
+                if after.startswith(("$", "#")):
+                    break
+                text = after.strip()
+                if not text or re.match(r"^WORKSPACE\b", text) or re.match(r"(?i)^no (sessions|resources)", text) or re.match(r"^exit: \d+$", text):
+                    continue
+                rows.append(text)
+            return rows
+    return None
+
+
+def load_swap():
+    """The swap module, or None when scripts/simulator_swap.py is absent."""
+    if not SWAP.is_file():
+        return None
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("simulator_swap", SWAP)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def differing_lines(old, new):
+    """(old line, new line) for each line that differs, and None when the line counts differ."""
+    a, b = old.splitlines(), new.splitlines()
+    if len(a) != len(b):
+        return None
+    return [(x, y) for x, y in zip(a, b) if x != y]
+
+
+def swap_problems(old, new):
+    """What a swapped copy changes beyond the runtime image and command lines, as sentences."""
+    pairs = differing_lines(old, new)
+    if pairs is None:
+        return ["the copy has a different number of lines from the manifest"]
+    out = []
+    for x, y in pairs:
+        keys = {x.split("=", 1)[0].strip(), y.split("=", 1)[0].strip()}
+        if len(keys) != 1 or keys.pop() not in {"image", "command"}:
+            out.append(f"the copy changes a line that is not an image or command line: {x.strip()!r} to {y.strip()!r}")
+    return out
+
+
+def use_case_pages():
+    """The text of every page in the Use cases group, by slug."""
+    return {slug: text for slug, text in group_pages().items() if slug in (sidebar_group("Use cases") or [])}
+
+
 def group_pages():
     """The text of every page in the cited sidebar groups, by slug."""
     out = {}
