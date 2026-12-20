@@ -4,6 +4,14 @@ name: Capture
 # and uploads the transcript as an artifact. It is started by hand only, holds
 # no secret and no fleet credential, and commits nothing: a person downloads the
 # artifact, checks it and commits it.
+#
+# Three captures (manifest-refused, supervises, review-team) run a scratch marvel
+# daemon. The marvel binary and the simulator come from the public release built
+# at marvel_commit, each checked against a sha256 written here, and the example
+# manifests and the one script come from that commit by raw URL, each checked the
+# same way. The commit is the one the marvel pages on this site already cite
+# (6480ccc0), and its release exists, so nothing is built in the runner and no
+# Go module is fetched.
 on:
   workflow_dispatch:
     inputs:
@@ -18,6 +26,9 @@ on:
           - ask-ledger
           - mixed-fleet
           - relay-refused
+          - manifest-refused
+          - supervises
+          - review-team
 
 permissions:
   contents: read
@@ -91,14 +102,50 @@ jobs:
           chmod 755 "$dest"/bin/*
           echo "$dest/bin" >> "$GITHUB_PATH"
 
+      # The marvel binary and the simulator from the release built at marvel_commit
+      # (a public ArcavenAE/marvel pre-release), and the files the three marvel
+      # captures read from that commit. Each is checked against its sha256 before
+      # anything from the download runs.
+      - name: Fetch the pinned marvel
+        run: |
+          set -euo pipefail
+          dest="$RUNNER_TEMP/marvel"
+          mkdir -p "$dest/bin" "$dest/examples" "$dest/scripts"
+          marvel_commit=6480ccc0b61d2031475d5be1ae59a761ed692e72
+          release=alpha-20261219-232051-6480ccc
+          marvel_sha=8a667ce8c787bd66d96296b12a085351bdcb30b1cbf73ed59d55f0013dc9858b
+          simulator_sha=a50befe16a0fa6ee32a9f40de68c769da45ebd44f6db14d91247d1459adb1d49
+          fetch() {
+            curl --fail --silent --show-error --location --retry 3 --output "$2" "$1"
+            echo "$3  $2" | sha256sum --check --status || { echo "$2 does not match its pinned sha256 $3" >&2; exit 1; }
+            echo "sha256 ${2##*/} $3"
+          }
+          fetch "https://github.com/ArcavenAE/marvel/releases/download/$release/marvel-linux-amd64" "$dest/bin/marvel" "$marvel_sha"
+          fetch "https://github.com/ArcavenAE/marvel/releases/download/$release/marvel-simulator-linux-amd64" "$dest/bin/simulator" "$simulator_sha"
+          raw="https://raw.githubusercontent.com/ArcavenAE/marvel/$marvel_commit"
+          fetch "$raw/examples/mixed-adapters.toml" "$dest/examples/mixed-adapters.toml" ac32878b2add8e751dc2862abae7a490451fe7e050c35deebedac0be99552e36
+          fetch "$raw/examples/supervises.toml" "$dest/examples/supervises.toml" fc89ef39d7ab4eb0510d419e71d2cab767828914cac40bf039922aaab01f2838
+          fetch "$raw/examples/review-team.toml" "$dest/examples/review-team.toml" 73456edfe0334c5ddfc0f2beebbc2113b792354c5387c692ceaa0a8be51c5309
+          fetch "$raw/scripts/scaler.lua" "$dest/scripts/scaler.lua" d11a0ae18613f3b2a511f04a19a8e4c5053e7fef6eb832435cd0a013f56f6364
+          chmod 755 "$dest/bin/marvel" "$dest/bin/simulator"
+          echo "CAPTURE_MARVEL_DIR=$dest" >> "$GITHUB_ENV"
+          echo "CAPTURE_MARVEL_COMMIT=$marvel_commit" >> "$GITHUB_ENV"
+
       # The runner sets no MARVEL_, DIRECTOR_ or NATS_ variable, and the harness
       # refuses to start if one is present. The source commit is the director
       # commit the release shim was built from (the 79f537e in its tag).
+      # The marvel captures name the marvel commit in their header instead.
       - name: Capture
         env:
-          CAPTURE_SOURCE_COMMIT: 79f537e201afb0413730992c3b883365161db1e3
           CAPTURE_NAME: ${{ inputs.name }}
-        run: scripts/capture.sh "$CAPTURE_NAME"
+        run: |
+          set -euo pipefail
+          case "$CAPTURE_NAME" in
+            manifest-refused|supervises|review-team) CAPTURE_SOURCE_COMMIT="$CAPTURE_MARVEL_COMMIT" ;;
+            *) CAPTURE_SOURCE_COMMIT=79f537e201afb0413730992c3b883365161db1e3 ;;
+          esac
+          export CAPTURE_SOURCE_COMMIT
+          scripts/capture.sh "$CAPTURE_NAME"
 
       # The committed checks, run on the fresh transcript before it is uploaded.
       - name: Check the transcript against the evidence rules

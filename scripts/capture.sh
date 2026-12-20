@@ -20,6 +20,14 @@
 #
 # CAPTURE_SOURCE_COMMIT names the commit of the code the tools were built from,
 # 40 lowercase hex, and goes into the header. Linux amd64 is where it runs.
+#
+# Three captures (manifest-refused, supervises, review-team) run a scratch marvel
+# daemon and not a scratch bus. They read the pinned marvel binary, the simulator
+# and the example manifests from the directory CAPTURE_MARVEL_DIR names, which the
+# workflow fills and checks by sha256; nothing here downloads. The daemon runs under
+# a scratch HOME and TMUX_TMPDIR with no login and no model call, and the roles run the
+# marvel simulator. supervises runs on a copy of its manifest whose runtime image and
+# command name the simulator, made by the swap script the supervises case calls.
 set -euo pipefail
 
 die() {
@@ -51,6 +59,7 @@ commit=${CAPTURE_SOURCE_COMMIT:-}
 
 # The names a capture can have. Each is also a choice of the workflow input in
 # .github/workflows/capture.yml, and tests/test_captures.py holds the two lists equal.
+kind=director
 case "$name" in
   two-seats) ;;
   blocked-on-me) ;;
@@ -58,6 +67,9 @@ case "$name" in
   ask-ledger) ;;
   mixed-fleet) ;;
   relay-refused) ;;
+  manifest-refused) kind=marvel ;;
+  supervises) kind=marvel ;;
+  review-team) kind=marvel ;;
   *) die "unknown capture: $name" ;;
 esac
 
@@ -75,6 +87,9 @@ cleanup() {
   for pid in ${hold_pids[@]+"${hold_pids[@]}"}; do
     kill -TERM "$pid" 2>/dev/null || true
   done
+  if declare -F marvel_cleanup >/dev/null; then
+    marvel_cleanup || rc=1
+  fi
   if [[ -n "$bus_started" ]]; then
     director-tape-bus stop "$bus_dir" >&2 || rc=1
   fi
@@ -91,11 +106,14 @@ cleanup() {
 }
 trap cleanup EXIT
 
-bus_out=$(env -i HOME="$scratch/h" TMPDIR="$scratch/tmp" TMUX_TMPDIR="$scratch/tmux" PATH="$PATH" \
-  director-tape-bus start --dir "$bus_dir") || die "the scratch bus did not start"
-bus_started=1
-nats_url=$(printf '%s\n' "$bus_out" | sed -n 's/^NATS_URL=//p')
-[[ "$nats_url" == nats://127.0.0.1:* ]] || die "the scratch bus is not on localhost: $nats_url"
+nats_url=""
+if [[ "$kind" == director ]]; then
+  bus_out=$(env -i HOME="$scratch/h" TMPDIR="$scratch/tmp" TMUX_TMPDIR="$scratch/tmux" PATH="$PATH" \
+    director-tape-bus start --dir "$bus_dir") || die "the scratch bus did not start"
+  bus_started=1
+  nats_url=$(printf '%s\n' "$bus_out" | sed -n 's/^NATS_URL=//p')
+  [[ "$nats_url" == nats://127.0.0.1:* ]] || die "the scratch bus is not on localhost: $nats_url"
+fi
 
 # mcp ID TOOL ARGS-JSON launches the shim once for one identity, sends one tool
 # call, and prints the reply text and "shim exit: N". The shim cancels a call
@@ -214,6 +232,175 @@ wait_live() {
     sleep 1
   done
   die "$1 never appeared on the roster"
+}
+
+
+# ---- the scratch marvel daemon (manifest-refused, supervises, review-team) ----
+
+daemon_pid=""
+tmux_server=""
+mw="$scratch/w"
+sock="$scratch/h/.marvel/run/marvel.sock"
+clean_env=()
+
+# bounded runs a command with a limit in seconds and stops it by pid at the
+# limit, so no step of a capture can hang.
+bounded() {
+  local limit=$1 pid end
+  shift
+  "$@" &
+  pid=$!
+  end=$((SECONDS + limit))
+  while kill -0 "$pid" 2>/dev/null; do
+    if ((SECONDS >= end)); then
+      kill -TERM "$pid" 2>/dev/null || true
+      wait "$pid" 2>/dev/null || true
+      echo "capture: no finish within ${limit}s: $*" >&2
+      return 124
+    fi
+    sleep 0.2
+  done
+  wait "$pid"
+}
+
+# m replaces the shell that calls it, so that a stop by pid reaches marvel itself.
+# Call it only through bounded, which gives it a shell of its own.
+m() {
+  cd "$mw" && exec "${clean_env[@]}" "$scratch/pbin/marvel" --socket "$sock" "$@"
+}
+
+daemon_alive() {
+  [[ -n "$daemon_pid" ]] && kill -0 "$daemon_pid" 2>/dev/null
+}
+
+marvel_cleanup() {
+  local end rc=0
+  if daemon_alive; then
+    echo "capture: marvel events:" >&2
+    bounded 15 m events -n 100 >&2 2>&1 || true
+    bounded 30 m stop --teardown >&2 || true
+    end=$((SECONDS + 15))
+    while daemon_alive && ((SECONDS < end)); do sleep 0.2; done
+    if daemon_alive; then
+      echo "capture: the daemon (pid $daemon_pid) did not stop; ending it by pid" >&2
+      kill -TERM "$daemon_pid" 2>/dev/null || true
+      rc=1
+    fi
+  fi
+  if [[ -n "$tmux_server" ]] && "${clean_env[@]}" "$tmux_bin" -L "$tmux_server" list-sessions >/dev/null 2>&1; then
+    echo "capture: tmux server $tmux_server still had sessions; ending it" >&2
+    "${clean_env[@]}" "$tmux_bin" -L "$tmux_server" kill-server >/dev/null 2>&1 || true
+    rc=1
+  fi
+  return "$rc"
+}
+
+# marvel_start lays out the scratch tree, optionally with a managed bus, and
+# starts the daemon on a socket under the scratch HOME.
+marvel_start() {
+  local with_bus=${1:-}
+  local src=${CAPTURE_MARVEL_DIR:-}
+  [[ -n "$src" && -d "$src" ]] || die "CAPTURE_MARVEL_DIR must name the directory the workflow fetched marvel into"
+  local f
+  for f in bin/marvel bin/simulator examples/mixed-adapters.toml examples/supervises.toml examples/review-team.toml scripts/scaler.lua; do
+    [[ -f "$src/$f" ]] || die "$src/$f is missing"
+  done
+  tmux_bin=$(command -v tmux) || die "tmux is not on PATH"
+  mkdir -p "$mw/bin" "$mw/examples" "$mw/scripts" "$mw/orig" "$scratch/pbin" "$scratch/t"
+  cp "$src/bin/marvel" "$scratch/pbin/marvel"
+  cp "$src/bin/simulator" "$mw/bin/simulator"
+  cp "$src/examples/"*.toml "$mw/examples/"
+  cp "$src/examples/"*.toml "$mw/orig/"
+  cp "$src/scripts/scaler.lua" "$mw/scripts/scaler.lua"
+  if [[ -n "$with_bus" ]]; then
+    cp "$(command -v nats-server)" "$scratch/pbin/nats-server"
+  fi
+  chmod 755 "$scratch/pbin/"* "$mw/bin/simulator"
+  mkdir -p "$(dirname "$sock")"
+  chmod 700 "$scratch/h/.marvel" "$(dirname "$sock")"
+  if [[ -n "$with_bus" ]]; then
+    {
+      echo "clusters:"
+      echo "  - name: local"
+      echo "    services:"
+      echo "      - name: bus"
+      echo "        class: message-bus"
+      echo "        provider: nats-server"
+      echo "        mode: managed"
+      echo "        listen: 127.0.0.1:47222"
+      echo "current_cluster: local"
+    } >"$scratch/h/.marvel/config.yaml"
+  fi
+  clean_env=(env -i
+    "HOME=$scratch/h"
+    "TMPDIR=$scratch/tmp"
+    "TMUX_TMPDIR=$scratch/t"
+    "LANG=C"
+    "TERM=xterm-256color"
+    "PATH=$scratch/pbin:$(dirname "$tmux_bin"):/usr/bin:/bin")
+  tmux_server=$(bounded 10 m config tmux-server) || die "cannot read the tmux server name"
+  [[ -n "$tmux_server" ]] || die "the tmux server name is empty"
+  [[ "$sock" == "$scratch"/* ]] || die "the socket $sock is not under $scratch"
+  [[ ! -e "$sock" ]] || die "the socket $sock already exists"
+  (cd "$mw" && exec "${clean_env[@]}" "$scratch/pbin/marvel" daemon --socket "$sock") >"$scratch/daemon.out" 2>&1 &
+  daemon_pid=$!
+  local end=$((SECONDS + 30))
+  until bounded 5 m reap >/dev/null 2>&1; do
+    daemon_alive || die "the daemon exited; see daemon.out: $(tail -n 5 "$scratch/daemon.out")"
+    ((SECONDS < end)) || die "the daemon was not up within 30s"
+    sleep 0.3
+  done
+}
+
+# mbeat prints one "$ marvel ..." line, what the command printed with the scratch
+# socket path written as a label, and its exit status.
+mbeat() {
+  local out rc=0
+  printf '$ marvel %s\n' "$*"
+  out=$(bounded 60 m "$@" 2>&1) || rc=$?
+  printf '%s\n' "${out//"$sock"/<scratch-socket>}"
+  echo "exit: $rc"
+  echo
+}
+
+capture_manifest_refused() {
+  marvel_start
+  echo "# apply a manifest whose harnesses are not installed on this machine"
+  mbeat work examples/mixed-adapters.toml
+  echo "# nothing was started"
+  mbeat get sessions
+}
+
+capture_supervises() {
+  marvel_start bus
+  echo "# the manifest runs claude, which this machine does not have, so the run uses a copy: only each role's image and command lines differ"
+  python3 -I "$repo/scripts/simulator_swap.py" "$mw/orig/supervises.toml" >"$mw/examples/supervises.toml.new"
+  mv "$mw/examples/supervises.toml.new" "$mw/examples/supervises.toml"
+  echo '$ diff orig/supervises.toml examples/supervises.toml'
+  (cd "$mw" && diff orig/supervises.toml examples/supervises.toml) || true
+  echo
+  echo "# apply the three teams"
+  mbeat work examples/supervises.toml
+  sleep 5
+  echo "# the sessions of the three teams"
+  mbeat get sessions --columns team,role,name,state
+  echo "# the role inboxes marvel put in the broker's config for the supervisor and the two teams it names"
+  echo "\$ grep -ho 'agent\\.ws1\\.[a-z]*\\.role\\.[a-z]*\\.inbox' <broker-config>/*.conf | sort -u"
+  local conf conf_dir
+  conf=$(find "$scratch/h/.marvel" -name authorization.conf -print -quit)
+  [[ -n "$conf" ]] || die "marvel rendered no authorization.conf under the scratch home"
+  conf_dir=$(dirname "$conf")
+  grep -ho 'agent\.ws1\.[a-z]*\.role\.[a-z]*\.inbox' "$conf_dir"/*.conf | sort -u
+  echo
+}
+
+capture_review_team() {
+  marvel_start
+  echo "# apply the review team: three reviewers, an architect and a supervisor"
+  mbeat work examples/review-team.toml
+  sleep 6
+  echo "# the sessions"
+  mbeat get sessions --columns team,role,name,state,health
 }
 
 body="$scratch/transcript.txt"
@@ -339,6 +526,15 @@ case "$name" in
   relay-refused)
     command_line="send_message with ask I-0, which is not recorded, then audit_lookup on the audit sequence of the refusal, on a scratch bus"
     run=capture_relay_refused ;;
+  manifest-refused)
+    command_line="marvel work examples/mixed-adapters.toml, with claude, codex and opencode not installed, then marvel get sessions, on a scratch marvel daemon"
+    run=capture_manifest_refused ;;
+  supervises)
+    command_line="marvel work examples/supervises.toml, run on a copy whose runtime image and command name the marvel simulator, on a scratch marvel daemon with a managed bus"
+    run=capture_supervises ;;
+  review-team)
+    command_line="marvel work examples/review-team.toml, then marvel get sessions, on a scratch marvel daemon running the marvel simulator"
+    run=capture_review_team ;;
 esac
 
 "$run" >"$body"
