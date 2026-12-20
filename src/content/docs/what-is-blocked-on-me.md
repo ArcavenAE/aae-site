@@ -68,7 +68,7 @@ exit: 0
 
 Two seats stay up and read nothing. Alice sends the reviewer one request and the builder two. `director-mcp unread` then prints one line per seat: the reviewer is `behind` with `pending 1`, the builder is `behind` with `pending 2`, each with the age of its oldest unread message and the sequence number of that message. A line for `alice` reads `no live session`, and the last line counts the `dead durables`, the inbox records of shims that have stopped.
 
-`director-mcp unread --by-role` prints one line per team and role: `demo/builder  holders 1  pending 2` and `demo/reviewer  holders 1  pending 1`. The role comes from the seat's id with its replica suffix and its team prefix removed, so `demo-builder-g1-0` in team `demo` is role `builder`. The roll-up counts live seats only (`rollupRoles` in `unread.go`), which is why this run keeps its two seats up. The [shim reference](/director-shim/) on this site describes both commands as reads that acknowledge nothing.
+`director-mcp unread --by-role` prints one line per team and role: `demo/builder  holders 1  pending 2` and `demo/reviewer  holders 1  pending 1`. The role comes from the seat's inbox filter when a filter names a role. A seat with no role filter takes its role from its id, with the replica suffix and a leading team prefix removed. The transcript does not print the filters, but the role names it printed match the id rule: `demo-builder-g1-0` in team `demo` reads as role `builder`. The roll-up counts live seats only (`rollupRoles` in `unread.go`), which is why this run keeps its two seats up. The [shim reference](/director-shim/) on this site describes both commands as reads that acknowledge nothing.
 
 ## What it does not show
 

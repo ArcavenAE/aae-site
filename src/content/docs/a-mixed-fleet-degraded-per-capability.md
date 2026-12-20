@@ -197,7 +197,7 @@ shim exit: 0
 
 ## What it shows
 
-Three seats stay up, and `list_roster` returns four rows, the three seats and the caller. Every row reads `"durable": "present"`. The capture then removes the courier's inbox record from the scratch bus with the `nats` command shown in the transcript, and calls `list_roster` again. The courier's row now reads `"durable": "missing"`, with a note that `AGENT_INBOX has no durable` for this live session, and the flag `no-durable`. The other rows are unchanged.
+Three seats stay up, and `list_roster` returns four rows, the three seats and the caller. Every row reads `"durable": "present"`. The capture then removes the courier's inbox record from the scratch bus with the `nats` command shown in the transcript, and calls `list_roster` again. The courier's row now reads `"durable": "missing"`, with a note that `AGENT_INBOX has no durable` for this live session, and the flag `no-durable`. Its unread counts are gone from the row. The scribe's and the writer's rows are unchanged. The caller's row differs only in `connected_at`, `instance`, `pid` and `ts`, because each `list_roster` call in the capture starts a new shim.
 
 The roster still lists the courier as live. The flag is what separates a seat that is up from a seat that can receive. [Real failures of director, as its own findings record them](/real-failures-and-fixes/) describes the same family of failure seen on a production bus.
 
