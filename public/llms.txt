@@ -22,6 +22,12 @@
 
 - [director-mcp shim reference](/director-shim/): the environment, tools, addresses and envelope of the director-mcp shim
 - [Real failures of director, as its own findings record them](/real-failures-and-fixes/): a deaf session, a result with no route back and an idle supervisor reading mail late
+- [What is blocked on me](/what-is-blocked-on-me/): the unread mail waiting for each seat, listed without touching it, and rolled up by role
+- [The ask that outlived its session](/the-ask-that-outlived-its-session/): a request is still on the ledger after both shims have stopped, and one command says whether it was read
+- [Who is waiting on whom: the ask ledger](/who-is-waiting-on-whom/): open and answered asks counted by the ledger, from a run with one of each
+- [A relay the shim refuses, and the record it leaves](/relay-without-borrowed-authority/): a send naming an unrecorded ask is refused, audited and read back
+- [Two seats on one bus](/two-seats-on-one-bus/): a preflight, a question and a read on a scratch bus
+- [A mixed fleet, degraded per capability](/a-mixed-fleet-degraded-per-capability/): the roster flags a live seat whose inbox record is gone
 
 ## marvel command reference
 
