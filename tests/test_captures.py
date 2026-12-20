@@ -33,6 +33,7 @@ EXPECTED = {
     "ask-outlived": ["director-mcp asks --id"],
     "ask-ledger": ["director-mcp ask-reader --once", "director-mcp asks"],
     "mixed-fleet": ["list_roster"],
+    "relay-refused": ["send_message", "ask I-", "audit_lookup"],
 }
 
 
