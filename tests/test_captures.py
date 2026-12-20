@@ -159,7 +159,7 @@ def session_rows(body):
     """The lines after "$ marvel get sessions" that are neither its header nor an empty-table notice.
 
     A row starts with its WORKSPACE column, for example
-    "secops  incident-response  scribe  1  incident-response-scribe-g1-0  pending". The block ends at the next
+    "demo  alpha  writer  1  alpha-writer-g1-0  pending". The block ends at the next
     beat ("$" or "#"). None when the body has no such beat.
     """
     lines = body.splitlines()
@@ -429,7 +429,7 @@ class NotCaptured(unittest.TestCase):
 
 class SessionRowParsing(unittest.TestCase):
     HEADER = "WORKSPACE  TEAM  ROLE  REPLICA  NAME  PHASE  HEALTH"
-    ROW = "secops     incident-response      scribe     1    incident-response-scribe-g1-0       pending  unknown"
+    ROW = "demo       alpha      writer     1    alpha-writer-g1-0       pending  unknown"
 
     def test_a_real_shaped_row_after_the_header_is_found(self):
         body = f"# after\n$ marvel get sessions\n{self.HEADER}\n{self.ROW}\n\n"
