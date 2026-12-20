@@ -155,6 +155,28 @@ def refusal_count_problems(body):
     return []
 
 
+def session_rows(body):
+    """The lines after "$ marvel get sessions" that are neither its header nor an empty-table notice.
+
+    A row starts with its WORKSPACE column, for example
+    "secops  incident-response  scribe  1  incident-response-scribe-g1-0  pending". The block ends at the next
+    beat ("$" or "#"). None when the body has no such beat.
+    """
+    lines = body.splitlines()
+    for i, line in enumerate(lines):
+        if line.startswith("$ marvel get sessions"):
+            rows = []
+            for after in lines[i + 1 :]:
+                if after.startswith(("$", "#")):
+                    break
+                text = after.strip()
+                if not text or re.match(r"^WORKSPACE\b", text) or re.match(r"(?i)^no (sessions|resources)", text) or re.match(r"^exit: \d+$", text):
+                    continue
+                rows.append(text)
+            return rows
+    return None
+
+
 def load_swap():
     """The swap module, or None when scripts/simulator_swap.py is absent."""
     if not SWAP.is_file():
@@ -273,9 +295,9 @@ class MarvelCaptures(unittest.TestCase):
     def test_the_refusal_page_shows_that_nothing_started(self):
         path = TRANSCRIPTS / "manifest-refused.txt"
         self.assertTrue(path.is_file(), "no transcripts/manifest-refused.txt")
-        body = transcript_parts(path.read_text())[1]
-        self.assertRegex(body, r"(?m)^\$ marvel get sessions", "the capture must list sessions after the refusal")
-        self.assertNotRegex(body, r"(?m)^\S+-g\d+-\d+\s", "a session row after the refusal means something started")
+        rows = session_rows(transcript_parts(path.read_text())[1])
+        self.assertIsNotNone(rows, "the capture must list sessions with $ marvel get sessions after the refusal")
+        self.assertEqual(rows, [], "a session row after the refusal means something started")
 
     def test_the_workflow_pins_a_public_marvel_commit(self):
         text = WORKFLOW.read_text()
@@ -347,10 +369,33 @@ class SimulatorSwap(unittest.TestCase):
             for slug, text in quoting.items():
                 if MARVEL_MAIN + manifest not in text:
                     problems.append(f"{slug}: no link to the original at {MARVEL_MAIN}{manifest}")
-                for line in ('image = "claude"', 'image = "simulator"', 'command = "claude"'):
+                lines = ['image = "claude"', 'image = "simulator"', 'command = "claude"']
+                module = load_swap()
+                if module is None:
+                    problems.append(f"{slug}: no scripts/simulator_swap.py to say what the command became")
+                else:
+                    lines += sorted({l.strip() for l in module.swap(SWAP_INPUT).splitlines() if l.strip().startswith("command =")})
+                for line in lines:
                     if line not in text:
                         problems.append(f"{slug}: does not show the changed line {line}")
         self.assertEqual(problems, [], "\n".join(problems))
+
+
+class SwapIsWired(unittest.TestCase):
+    def test_the_supervises_case_runs_the_swap_on_its_manifest(self):
+        text = SCRIPT.read_text()
+        m = re.search(r"^capture_supervises\(\)\s*\{(.*?)^\}", text, re.M | re.S)
+        self.assertIsNotNone(m, "capture.sh has no capture_supervises function")
+        body = m.group(1)
+        self.assertIn("simulator_swap.py", body, "the supervises case must edit its copy with scripts/simulator_swap.py")
+        self.assertIn("examples/supervises.toml", body, "the supervises case must start from examples/supervises.toml")
+        self.assertNotRegex(body, r"sed[^\n]*supervises", "the copy is made by simulator_swap.py, not by sed")
+
+    def test_no_other_case_runs_the_swap(self):
+        text = SCRIPT.read_text()
+        outside = re.sub(r"^capture_supervises\(\)\s*\{.*?^\}", "", text, flags=re.M | re.S)
+        self.assertNotIn("simulator_swap.py", outside.replace("scripts/simulator_swap.py is", ""), "only the supervises case swaps a manifest")
+        self.assertTrue(SWAP.is_file(), "no scripts/simulator_swap.py")
 
 
 class NotCaptured(unittest.TestCase):
@@ -364,6 +409,8 @@ class NotCaptured(unittest.TestCase):
                 problems.append(f"{slug}: does not say the manifest was not captured")
             if "token" not in text.lower():
                 problems.append(f"{slug}: does not say why (the simulator sends no token count)")
+            if "cmd/simulator/main.go" not in text:
+                problems.append(f"{slug}: does not cite cmd/simulator/main.go, where the simulator builds its heartbeat")
             if MARVEL_MAIN + NOT_CAPTURED_MANIFEST not in text:
                 problems.append(f"{slug}: no link to the manifest at {MARVEL_MAIN}{NOT_CAPTURED_MANIFEST}")
             paths, commits = source_citation(text)
@@ -378,6 +425,27 @@ class NotCaptured(unittest.TestCase):
         if (TRANSCRIPTS / f"{NOT_CAPTURED}.txt").exists():
             problems.append(f"transcripts/{NOT_CAPTURED}.txt exists")
         self.assertEqual(problems, [], "\n".join(problems))
+
+
+class SessionRowParsing(unittest.TestCase):
+    HEADER = "WORKSPACE  TEAM  ROLE  REPLICA  NAME  PHASE  HEALTH"
+    ROW = "secops     incident-response      scribe     1    incident-response-scribe-g1-0       pending  unknown"
+
+    def test_a_real_shaped_row_after_the_header_is_found(self):
+        body = f"# after\n$ marvel get sessions\n{self.HEADER}\n{self.ROW}\n\n"
+        self.assertEqual(session_rows(body), [self.ROW])
+
+    def test_the_header_alone_has_no_row(self):
+        self.assertEqual(session_rows(f"$ marvel get sessions\n{self.HEADER}\nexit: 0\n"), [])
+
+    def test_an_empty_table_notice_is_not_a_row(self):
+        self.assertEqual(session_rows("$ marvel get sessions\nNo sessions found\n"), [])
+
+    def test_a_row_after_the_next_beat_is_not_counted(self):
+        self.assertEqual(session_rows(f"$ marvel get sessions\n{self.HEADER}\n# later\n{self.ROW}\n"), [])
+
+    def test_a_body_without_the_beat_is_reported_as_none(self):
+        self.assertIsNone(session_rows("$ marvel work x\nok\n"))
 
 
 class SwapParsing(unittest.TestCase):
