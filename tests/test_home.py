@@ -23,7 +23,7 @@ def hero_links():
 
 
 PUBLIC = ROOT / "public"
-HOME_GROUPS = ("Use cases", "director")
+HOME_GROUPS = ("Start here", "Stories", "Use cases", "director")
 
 
 def home_text():
@@ -66,13 +66,15 @@ def unlinked_pages(links, groups):
 
 class HomePage(unittest.TestCase):
     def test_home_links_resolve(self):
-        """Every home link is a page that exists, and every page in the Use cases and director groups is linked."""
+        """Every home link is a page that exists, and every page in the sidebar groups is linked, the reference excepted."""
         links = home_links()
         self.assertTrue(links, "the home page has no links")
+        empty = [label for label in HOME_GROUPS if not sidebar_group(label)]
+        self.assertEqual(empty, [], "sidebar groups that are absent or empty, so nothing is held to a link: " + ", ".join(empty))
         broken = unresolved_links(links)
         missing = unlinked_pages(links, HOME_GROUPS)
         self.assertEqual(broken, [], "home links that name no page: " + ", ".join(broken))
-        self.assertEqual(missing, [], "pages in the Use cases or director sidebar group that the home page does not link: " + ", ".join(missing))
+        self.assertEqual(missing, [], "pages in a sidebar group that the home page does not link: " + ", ".join(missing))
 
 
     def test_the_hero_links_the_e1_tour(self):
@@ -117,6 +119,9 @@ class HomeParsing(unittest.TestCase):
     def test_a_group_page_the_home_does_not_link_is_found(self):
         missing = unlinked_pages(["/e1-tour/"], ("Use cases",))
         self.assertIn("/recover-a-lost-fleet/", missing)
+
+    def test_a_sidebar_label_that_is_not_there_has_no_group(self):
+        self.assertFalse(sidebar_group("No such group"))
 
     def test_a_group_page_the_home_links_is_not_missing(self):
         self.assertNotIn("/recover-a-lost-fleet/", unlinked_pages(["/recover-a-lost-fleet/"], ("Use cases",)))
