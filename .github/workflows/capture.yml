@@ -13,6 +13,11 @@ on:
         type: choice
         options:
           - two-seats
+          - blocked-on-me
+          - ask-outlived
+          - ask-ledger
+          - mixed-fleet
+          - relay-refused
 
 permissions:
   contents: read

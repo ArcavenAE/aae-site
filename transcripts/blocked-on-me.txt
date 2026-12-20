@@ -1,0 +1,55 @@
+# command: director-mcp unread, then director-mcp unread --by-role, after three send_message calls to two live seats on a scratch bus
+# date: 2026-12-20
+# commit: 79f537e201afb0413730992c3b883365161db1e3
+
+# a reviewer and a builder start and stay up, reading nothing
+# alice sends the reviewer one request and the builder two
+$ mcp alice send_message '{"to":"agent://demo/demo-reviewer-g1-0","workspace":"demo","cold":true,"performative":"REQUEST","text":"Review the staging change before the freeze."}'
+{
+  "message_id": "01MA8ER6024WWZ8H5W2ZZ4DT4S",
+  "note": "accepted is not delivered or read; the recipient reports those (R-08)",
+  "sequence": 1,
+  "status": "accepted for delivery",
+  "stream": "AGENT_INBOX",
+  "tier": "local"
+}
+shim exit: 0
+
+$ mcp alice send_message '{"to":"agent://demo/demo-builder-g1-0","workspace":"demo","cold":true,"performative":"REQUEST","text":"Rebuild the staging image."}'
+{
+  "message_id": "01MA8ER7691H87S8C5RM025HFJ",
+  "note": "accepted is not delivered or read; the recipient reports those (R-08)",
+  "sequence": 2,
+  "status": "accepted for delivery",
+  "stream": "AGENT_INBOX",
+  "tier": "local"
+}
+shim exit: 0
+
+$ mcp alice send_message '{"to":"agent://demo/demo-builder-g1-0","workspace":"demo","cold":true,"performative":"REQUEST","text":"Then tag it for the freeze."}'
+{
+  "message_id": "01MA8ER8CF79R741WFPP1TJBN6",
+  "note": "accepted is not delivered or read; the recipient reports those (R-08)",
+  "sequence": 3,
+  "status": "accepted for delivery",
+  "stream": "AGENT_INBOX",
+  "tier": "local"
+}
+shim exit: 0
+
+# what is waiting, per seat
+$ director-mcp unread
+AGENT_INBOX unread, read 2026-12-20T00:48:44Z
+mcp_demo-reviewer-g1-0_01MA8ER36T88C6T2315M4RNPEJ  behind  pending 1 ack_pending 0 floor 0  oldest 3s (seq 1, 2026-12-20T00:48:41Z)  catching-up at 2026-12-20T00:48:38Z rev 79f537e201afb0413730992c3b883365161db1e3
+mcp_demo-builder-g1-0_01MA8ER36XZ3YPSKJ69DK9S123  behind  pending 2 ack_pending 0 floor 0  oldest 2s (seq 2, 2026-12-20T00:48:42Z)  catching-up at 2026-12-20T00:48:38Z rev 79f537e201afb0413730992c3b883365161db1e3
+alice  no live session
+  dead durables: 5, pending 0 in total (--all to list)
+exit: 0
+
+# the same, one line per role
+$ director-mcp unread --by-role
+AGENT_INBOX unread, read 2026-12-20T00:48:44Z
+demo/builder  holders 1  pending 2  oldest 2s  (behind 1)
+demo/reviewer  holders 1  pending 1  oldest 3s  (behind 1)
+exit: 0
+

@@ -1,0 +1,186 @@
+# command: list_roster as alice, before and after one seat's inbox durable is removed, on a scratch bus
+# date: 2026-12-20
+# commit: 79f537e201afb0413730992c3b883365161db1e3
+
+# three seats start and stay up
+# the roster with every seat able to receive
+$ mcp alice list_roster '{}'
+{
+  "count": 4,
+  "present": [
+    {
+      "ack_pending": 0,
+      "agent_id": "alice",
+      "connected_at": "2026-12-20T00:53:53Z",
+      "durable": "present",
+      "instance": "01MA8F1PK2NYVXEDCD5QDN8FA5",
+      "oldest_pending_s": 0,
+      "pid": 3508,
+      "pidspace": "<pidspace>",
+      "rev": "79f537e201afb0413730992c3b883365161db1e3",
+      "state": "catching-up",
+      "team": "demo",
+      "tier": "local",
+      "ts": "2026-12-20T00:53:53Z",
+      "unread": 0,
+      "unread_raw": 0,
+      "unread_source": "broker-raw",
+      "waiting": 0,
+      "workspace": "demo"
+    },
+    {
+      "ack_pending": 0,
+      "agent_id": "demo-courier-g1-0",
+      "connected_at": "2026-12-20T00:53:49Z",
+      "durable": "present",
+      "instance": "01MA8F1JZ853WFMFSQT5WPVT4V",
+      "oldest_pending_s": 0,
+      "pid": 3388,
+      "pidspace": "<pidspace>",
+      "rev": "79f537e201afb0413730992c3b883365161db1e3",
+      "state": "catching-up",
+      "team": "demo",
+      "tier": "local",
+      "ts": "2026-12-20T00:53:49Z",
+      "unread": 0,
+      "unread_raw": 0,
+      "unread_source": "broker-raw",
+      "waiting": 0,
+      "workspace": "demo"
+    },
+    {
+      "ack_pending": 0,
+      "agent_id": "demo-scribe-g1-0",
+      "connected_at": "2026-12-20T00:53:49Z",
+      "durable": "present",
+      "instance": "01MA8F1JZ0YK2PXQTS7JP9X3DD",
+      "oldest_pending_s": 0,
+      "pid": 3379,
+      "pidspace": "<pidspace>",
+      "rev": "79f537e201afb0413730992c3b883365161db1e3",
+      "state": "catching-up",
+      "team": "demo",
+      "tier": "local",
+      "ts": "2026-12-20T00:53:49Z",
+      "unread": 0,
+      "unread_raw": 0,
+      "unread_source": "broker-raw",
+      "waiting": 0,
+      "workspace": "demo"
+    },
+    {
+      "ack_pending": 0,
+      "agent_id": "demo-writer-g1-0",
+      "connected_at": "2026-12-20T00:53:49Z",
+      "durable": "present",
+      "instance": "01MA8F1JYWGBMTH1BHBJ5CJKK2",
+      "oldest_pending_s": 0,
+      "pid": 3377,
+      "pidspace": "<pidspace>",
+      "rev": "79f537e201afb0413730992c3b883365161db1e3",
+      "state": "catching-up",
+      "team": "demo",
+      "tier": "local",
+      "ts": "2026-12-20T00:53:49Z",
+      "unread": 0,
+      "unread_raw": 0,
+      "unread_source": "broker-raw",
+      "waiting": 0,
+      "workspace": "demo"
+    }
+  ]
+}
+shim exit: 0
+
+# the courier's inbox durable is removed from the bus
+$ nats --server nats://127.0.0.1:53347 consumer rm AGENT_INBOX mcp_demo-courier-g1-0_01MA8F1JZ853WFMFSQT5WPVT4V --force
+
+# the roster again
+$ mcp alice list_roster '{}'
+{
+  "count": 4,
+  "present": [
+    {
+      "ack_pending": 0,
+      "agent_id": "alice",
+      "connected_at": "2026-12-20T00:53:54Z",
+      "durable": "present",
+      "instance": "01MA8F1QV47WQXKM862NT5G4VA",
+      "oldest_pending_s": 0,
+      "pid": 3558,
+      "pidspace": "<pidspace>",
+      "rev": "79f537e201afb0413730992c3b883365161db1e3",
+      "state": "catching-up",
+      "team": "demo",
+      "tier": "local",
+      "ts": "2026-12-20T00:53:54Z",
+      "unread": 0,
+      "unread_raw": 0,
+      "unread_source": "broker-raw",
+      "waiting": 0,
+      "workspace": "demo"
+    },
+    {
+      "agent_id": "demo-courier-g1-0",
+      "connected_at": "2026-12-20T00:53:49Z",
+      "durable": "missing",
+      "durable_note": "AGENT_INBOX has no durable mcp_demo-courier-g1-0_01MA8F1JZ853WFMFSQT5WPVT4V for this live session",
+      "flags": [
+        "no-durable"
+      ],
+      "instance": "01MA8F1JZ853WFMFSQT5WPVT4V",
+      "oldest_pending_s": 0,
+      "pid": 3388,
+      "pidspace": "<pidspace>",
+      "rev": "79f537e201afb0413730992c3b883365161db1e3",
+      "state": "catching-up",
+      "team": "demo",
+      "tier": "local",
+      "ts": "2026-12-20T00:53:49Z",
+      "waiting": 0,
+      "workspace": "demo"
+    },
+    {
+      "ack_pending": 0,
+      "agent_id": "demo-scribe-g1-0",
+      "connected_at": "2026-12-20T00:53:49Z",
+      "durable": "present",
+      "instance": "01MA8F1JZ0YK2PXQTS7JP9X3DD",
+      "oldest_pending_s": 0,
+      "pid": 3379,
+      "pidspace": "<pidspace>",
+      "rev": "79f537e201afb0413730992c3b883365161db1e3",
+      "state": "catching-up",
+      "team": "demo",
+      "tier": "local",
+      "ts": "2026-12-20T00:53:49Z",
+      "unread": 0,
+      "unread_raw": 0,
+      "unread_source": "broker-raw",
+      "waiting": 0,
+      "workspace": "demo"
+    },
+    {
+      "ack_pending": 0,
+      "agent_id": "demo-writer-g1-0",
+      "connected_at": "2026-12-20T00:53:49Z",
+      "durable": "present",
+      "instance": "01MA8F1JYWGBMTH1BHBJ5CJKK2",
+      "oldest_pending_s": 0,
+      "pid": 3377,
+      "pidspace": "<pidspace>",
+      "rev": "79f537e201afb0413730992c3b883365161db1e3",
+      "state": "catching-up",
+      "team": "demo",
+      "tier": "local",
+      "ts": "2026-12-20T00:53:49Z",
+      "unread": 0,
+      "unread_raw": 0,
+      "unread_source": "broker-raw",
+      "waiting": 0,
+      "workspace": "demo"
+    }
+  ]
+}
+shim exit: 0
+
