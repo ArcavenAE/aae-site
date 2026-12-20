@@ -5,7 +5,7 @@ description: "marvel checks every role's command before it starts a session, and
 
 A team manifest that names a harness the machine does not have should fail before the first seat starts, so half a fleet is never left running. This page reads one recorded run in which marvel refused such a manifest, named each command it could not find, and left no session behind.
 
-Source: ArcavenAE/marvel, `examples/mixed-adapters.toml` and `internal/api/manifest.go` (`ValidateRuntimes`), at commit `6480ccc0b61d2031475d5be1ae59a761ed692e72`, the commit the pinned marvel release was built from. Transcript: `transcripts/manifest-refused.txt` in this repository, captured in CI by workflow run 50570764959 on a scratch marvel daemon, on 2026-12-20. The manifest is [`examples/mixed-adapters.toml`](https://github.com/ArcavenAE/marvel/blob/main/examples/mixed-adapters.toml) at that commit, unchanged.
+Source: ArcavenAE/marvel, `examples/mixed-adapters.toml` and `internal/api/manifest.go` (`ValidateRuntimes`), at commit `6480ccc0b61d2031475d5be1ae59a761ed692e72`, the commit the pinned marvel release was built from. Transcript: `transcripts/manifest-refused.txt` in this repository, captured in CI by workflow run 50570764959 on a scratch marvel daemon, on 2026-12-20. The manifest is [`examples/mixed-adapters.toml`](https://github.com/ArcavenAE/marvel/blob/6480ccc0b61d2031475d5be1ae59a761ed692e72/examples/mixed-adapters.toml) at that commit, unchanged.
 
 ## The transcript
 

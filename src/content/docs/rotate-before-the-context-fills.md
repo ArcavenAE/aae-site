@@ -5,7 +5,7 @@ description: "How a manifest asks a seat for its handoff when its context nears 
 
 A seat that works until its context is full gets compacted by the harness, and a handoff written after that is a worse one. This page describes the manifest setting that asks a seat for its handoff first and shifts it once the handoff is written. It was not captured: there is no transcript here, and the section below says why.
 
-Source: ArcavenAE/marvel, `examples/auto-shift.toml`, `cmd/simulator/main.go`, `internal/api/store.go` and `internal/team/controller.go`, at commit `6480ccc0b61d2031475d5be1ae59a761ed692e72`. The manifest is [`examples/auto-shift.toml`](https://github.com/ArcavenAE/marvel/blob/main/examples/auto-shift.toml). Everything below is read from that commit; none of it was run for this page.
+Source: ArcavenAE/marvel, `examples/auto-shift.toml`, `cmd/simulator/main.go`, `internal/api/store.go` and `internal/team/controller.go`, at commit `6480ccc0b61d2031475d5be1ae59a761ed692e72`. The manifest is [`examples/auto-shift.toml`](https://github.com/ArcavenAE/marvel/blob/6480ccc0b61d2031475d5be1ae59a761ed692e72/examples/auto-shift.toml) ([current version on main](https://github.com/ArcavenAE/marvel/blob/main/examples/auto-shift.toml)). Everything below is read from that commit; none of it was run for this page.
 
 ## The setting
 

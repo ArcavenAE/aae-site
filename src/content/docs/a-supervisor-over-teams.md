@@ -5,7 +5,7 @@ description: "A supervisor role names the teams it supervises, and marvel puts t
 
 A supervisor is only useful if it can reach the teams it watches, and they can reach it, without every seat being able to message every other. This page reads one recorded run in which a manifest names the teams a supervisor supervises, and shows the role inboxes marvel wrote into the broker's config for it.
 
-Source: ArcavenAE/marvel, `examples/supervises.toml`, `internal/bus/supervises.go` (`SupervisedGrants`) and `internal/bus/manager.go`, at commit `6480ccc0b61d2031475d5be1ae59a761ed692e72`, the commit the pinned marvel release was built from. Transcript: `transcripts/supervises.txt` in this repository, captured in CI by workflow run 50571294092 on a scratch marvel daemon, on 2026-12-20. The original manifest is [`examples/supervises.toml`](https://github.com/ArcavenAE/marvel/blob/main/examples/supervises.toml) at that commit.
+Source: ArcavenAE/marvel, `examples/supervises.toml`, `internal/bus/supervises.go` (`SupervisedGrants`) and `internal/bus/manager.go`, at commit `6480ccc0b61d2031475d5be1ae59a761ed692e72`, the commit the pinned marvel release was built from. Transcript: `transcripts/supervises.txt` in this repository, captured in CI by workflow run 50571294092 on a scratch marvel daemon, on 2026-12-20. The original manifest is [`examples/supervises.toml`](https://github.com/ArcavenAE/marvel/blob/6480ccc0b61d2031475d5be1ae59a761ed692e72/examples/supervises.toml) ([current version on main](https://github.com/ArcavenAE/marvel/blob/main/examples/supervises.toml)) at that commit.
 
 ## The manifest, and the lines the run changed
 
