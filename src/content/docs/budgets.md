@@ -97,6 +97,22 @@ marvel events --kind admission.refused
 
 The scale asks for 40 replicas under a ceiling of 6, so marvel refuses it, names the arithmetic and leaves the team as it was.
 
+### What the refusal says
+
+A refusal you can read tells you which number to change before you retry. This is the error the scale prints, as marvel's demo runbook records it, wrapped as it is there:
+
+```text
+Error: fanout/crew: refused 37 of 37 spawn(s) for role crew: 3 live +
+37 requested sessions exceeds max_sessions=6 (trigger=scale). Nothing
+changed; raise the budget in the manifest or free headroom first
+```
+
+marvel exits 1. The usage block that cobra prints under it appears for any failed verb, so the first line is the message. "Nothing changed" is checkable: `marvel get teams` still shows 3 replicas and `marvel get sessions` still shows three sessions, with no partial fan-out. The refusal is all-or-nothing because all 37 spawns fail the same clause.
+
+The arithmetic reaches the event ring once, at warning severity, as one `admission.refused` event whose `trigger=scale` names what asked. `marvel get budgets` shows the meter with a limit of 6, 3 observed and 3 headroom before the scale.
+
+Source: ArcavenAE/marvel, `docs/demo.md` (Act 4, beats 4a to 4c), at commit `6480ccc0b61d2031475d5be1ae59a761ed692e72`. The runbook records this act as verified end to end on 2026-09-04.
+
 Two ceilings are enforced:
 
 - `max_sessions` counts every live session of the team, including ones started with `marvel run`. A manifest that declares more replicas than the ceiling is refused when it is read. A shift is exempt, so a role can run up to twice its replicas while the new generation starts.

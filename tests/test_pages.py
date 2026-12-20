@@ -138,6 +138,128 @@ class PagesAgainstTheSite(unittest.TestCase):
                         bad.append(f"{path.relative_to(ROOT)}: tool {m.group(1)}")
         self.assertEqual(bad, [], "director commands or tools not in the command list:\n" + "\n".join(bad))
 
+# The two sidebar groups the use-case pages live in. The shim page is synced
+# from director's docs and already carries its source line; the others are
+# written by hand and cite the commit they were read at.
+CITED_GROUPS = ("Use cases", "director")
+SOURCE_PARAGRAPH = re.compile(r"^Sources?:.*?(?:\n\s*\n|\Z)", re.M | re.S)
+BACKTICKED = re.compile(r"`([^`\n]+)`")
+HEX_COMMIT = re.compile(r"^[0-9a-f]{7,40}$")
+
+
+def sidebar_group(label):
+    """The slugs listed under a top-level sidebar group, nested groups included, or None when the group is absent."""
+    text = CONFIG.read_text()
+    m = re.search(r"label:\s*['\"]" + re.escape(label) + r"['\"]\s*,\s*items:\s*\[", text)
+    if not m:
+        return None
+    depth, start = 1, m.end()
+    for i in range(start, len(text)):
+        if text[i] == "[":
+            depth += 1
+        elif text[i] == "]":
+            depth -= 1
+            if depth == 0:
+                return re.findall(r"\bslug:\s*['\"]([^'\"]+)['\"]", text[start:i])
+    return None
+
+
+def source_citation(text):
+    """What the page's Source paragraph names: (paths, commits). Both are empty when there is none."""
+    paths, commits = [], []
+    for para in SOURCE_PARAGRAPH.findall(text):
+        for tick in BACKTICKED.findall(para):
+            if HEX_COMMIT.match(tick):
+                commits.append(tick)
+            elif "/" in tick or re.search(r"\.[a-z]{2,5}$", tick):
+                paths.append(tick)
+    return paths, commits
+
+
+class PagesCiteTheirSource(unittest.TestCase):
+    def test_pages_cite_source(self):
+        """Every page in the Use cases and director groups names a source path and the commit it was read at."""
+        missing, uncited = [], []
+        for label in CITED_GROUPS:
+            slugs = sidebar_group(label)
+            if not slugs:
+                missing.append(label)
+                continue
+            for slug in slugs:
+                matches = list(DOCS.glob(slug + ".md*"))
+                if not matches:
+                    uncited.append(f"{label}/{slug}: no page file")
+                    continue
+                paths, commits = source_citation(matches[0].read_text())
+                if not paths:
+                    uncited.append(f"{label}/{slug}: no source path in a Source: paragraph")
+                if not commits:
+                    uncited.append(f"{label}/{slug}: no 7 to 40 hex commit in a Source: paragraph")
+        self.assertEqual(missing, [], f"sidebar groups absent or empty in astro.config.mjs: {missing}")
+        self.assertEqual(uncited, [], "pages that do not cite a source path and commit:\n" + "\n".join(uncited))
+
+
+class SourceCitationParsing(unittest.TestCase):
+    """The citation check is part of the gate, so its parsing is checked on its own."""
+
+    def test_the_shim_page_line_reads_as_cited(self):
+        text = "Source: ArcavenAE/director, `docs/shim-reference.md`, at commit `3a32e34be1570529c00419c34d6ecc6cfcb0805a`.\n"
+        self.assertEqual(
+            source_citation(text),
+            (["docs/shim-reference.md"], ["3a32e34be1570529c00419c34d6ecc6cfcb0805a"]),
+        )
+
+    def test_a_short_commit_of_seven_hex_digits_counts(self):
+        self.assertEqual(source_citation("Source: `docs/demo.md` at `abcdef0`\n")[1], ["abcdef0"])
+
+    def test_a_commit_of_six_digits_does_not_count(self):
+        self.assertEqual(source_citation("Source: `docs/demo.md` at `abcdef`\n")[1], [])
+
+    def test_a_commit_longer_than_forty_digits_does_not_count(self):
+        self.assertEqual(source_citation("Source: `docs/demo.md` at `" + "a" * 41 + "`\n")[1], [])
+
+    def test_a_path_with_no_source_paragraph_is_not_a_citation(self):
+        self.assertEqual(source_citation("See `docs/demo.md` at `abcdef0`.\n"), ([], []))
+
+    def test_a_source_paragraph_may_span_lines(self):
+        text = "Sources: `docs/demo.md`,\n`examples/demo-act1-a.toml`, at `abcdef0`\n\nProse follows.\n"
+        self.assertEqual(source_citation(text), (["docs/demo.md", "examples/demo-act1-a.toml"], ["abcdef0"]))
+
+    def test_a_group_label_with_no_group_reads_as_absent(self):
+        self.assertIsNone(sidebar_group("No such group"))
+
+    def group_in(self, config_text, label):
+        import sys
+        import tempfile
+        from unittest import mock
+
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "astro.config.mjs"
+            path.write_text(config_text)
+            with mock.patch.object(sys.modules[__name__], "CONFIG", path):
+                return sidebar_group(label)
+
+    def test_a_nested_group_before_a_page_does_not_hide_the_page(self):
+        config = (
+            "sidebar: [\n"
+            "  { label: 'Use cases', items: [\n"
+            "    { label: 'Nested', items: [{ slug: 'inner' }] },\n"
+            "    { slug: 'uncited' },\n"
+            "  ] },\n"
+            "  { label: 'director', items: [{ slug: 'director-shim' }] },\n"
+            "]\n"
+        )
+        self.assertEqual(self.group_in(config, "Use cases"), ["inner", "uncited"])
+
+    def test_a_group_after_a_nested_one_is_still_found(self):
+        config = (
+            "sidebar: [\n"
+            "  { label: 'Other', items: [{ label: 'Nested', items: [{ slug: 'x' }] }] },\n"
+            "  { label: 'director', items: [{ slug: 'director-shim' }] },\n"
+            "]\n"
+        )
+        self.assertEqual(self.group_in(config, "director"), ["director-shim"])
+
 
 class Helpers(unittest.TestCase):
     """The parsing is part of the gate, so it is checked on its own."""
