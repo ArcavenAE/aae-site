@@ -1,0 +1,49 @@
+# command: send_message with ask I-0, which is not recorded, then audit_lookup on the audit sequence of the refusal, on a scratch bus
+# date: 2026-12-20
+# commit: 79f537e201afb0413730992c3b883365161db1e3
+
+# the scratch asks.jsonl is absent
+# alice sends bob a relay that names an ask the shim has no record of (I-0 is a placeholder in the shim's required format, not a real ask)
+$ mcp alice send_message '{"to":"agent://demo/bob","workspace":"demo","cold":true,"performative":"REQUEST","text":"Relay the freeze notice to bob.","ask":"I-0"}'
+send_message: ask "I-0" is not recorded in asks.jsonl; nothing sent; audit: recorded agent.audit seq 1 on cluster scratch
+tool result: error
+shim exit: 0
+
+# the audit record of that refusal, by the sequence the refusal printed
+$ mcp alice audit_lookup '{"cluster":"scratch","seq":1}'
+{
+  "cluster": "scratch",
+  "envelope": {
+    "schema_version": 1,
+    "message_id": "01MA8EX5EM1KBYA8R82DVYZYNN",
+    "conversation_id": "cid-01MA8EX5EM1KBYA8R82DVYZYNN",
+    "sender": {
+      "agent_id": "alice",
+      "workspace": "demo",
+      "instance": "01MA8EX521XDN6SGCTMAWH0T3W",
+      "principal": null
+    },
+    "recipient": {
+      "address": "agent://demo/bob"
+    },
+    "performative": "REQUEST",
+    "content": {
+      "type": "text",
+      "data": "Relay the freeze notice to bob."
+    },
+    "sent_at": "2026-12-20T00:51:24Z",
+    "trace": {
+      "otel_traceparent": null
+    }
+  },
+  "msg_id": "01MA8EX5EM1KBYA8R82DVYZYNN-refused",
+  "outcome": "refused",
+  "refusal": "send_message: ask \\"I-0\\" is not recorded in asks.jsonl; nothing sent",
+  "seq": 1,
+  "stage": "validate",
+  "stream_created": "2026-12-20T00:51:24.326718032Z",
+  "subject": "agent.audit",
+  "time": "2026-12-20T00:51:24.757300334Z"
+}
+shim exit: 0
+
