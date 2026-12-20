@@ -36,6 +36,15 @@ EXPECTED = {
     "relay-refused": ["send_message", "ask I-", "audit_lookup"],
 }
 
+# capture name -> regexes the transcript body must match. The command line is what the script
+# says it ran; these tie the page to what the run printed.
+BODY_EVIDENCE = {
+    "relay-refused": [
+        (r"not recorded in asks\.jsonl", "the shim's refusal of an ask that is not on record"),
+        (r'"outcome":\s*"refused"', "an audit_lookup result that reads refused"),
+    ],
+}
+
 
 def script_names(text):
     """The names in the first case block of capture.sh, the one that accepts a name."""
@@ -62,8 +71,18 @@ def transcript_parts(text):
 
 
 def page_quotes(page_text, body):
-    """True when the page holds the transcript body line for line, as committed."""
-    return body in page_text
+    """True when the page holds the transcript body line for line, as committed.
+
+    An empty body is a substring of every page, so it quotes nothing.
+    """
+    return bool(body.strip()) and body in page_text
+
+
+def body_problems(name, body):
+    """What the body of a named transcript lacks, as sentences. Names with no evidence rule have none."""
+    if not body.strip():
+        return [f"{name}: the transcript has a header and no body"]
+    return [f"{name}: the body has no match for {why}" for pattern, why in BODY_EVIDENCE.get(name, []) if not re.search(pattern, body)]
 
 
 def group_pages():
@@ -106,6 +125,16 @@ class CommittedCaptures(unittest.TestCase):
             problems += [f"{name}: the command line does not hold {w!r}" for w in words if w not in command]
         self.assertEqual(problems, [], "\n".join(problems))
 
+    def test_each_transcript_body_holds_the_evidence_its_page_needs(self):
+        problems = []
+        for name in sorted(EXPECTED):
+            path = TRANSCRIPTS / f"{name}.txt"
+            if not path.is_file():
+                problems.append(f"{name}: no transcripts/{name}.txt")
+                continue
+            problems += body_problems(name, transcript_parts(path.read_text())[1])
+        self.assertEqual(problems, [], "\n".join(problems))
+
     def test_each_transcript_is_quoted_by_a_page_that_names_its_commit(self):
         pages = group_pages()
         problems = []
@@ -113,6 +142,9 @@ class CommittedCaptures(unittest.TestCase):
         self.assertTrue(files, "no transcript is committed: a check over nothing is not a pass")
         for path in files:
             head, body = transcript_parts(path.read_text())
+            if not body.strip():
+                problems.append(f"{path.name}: the transcript has a header and no body")
+                continue
             commit = head[2].split(": ", 1)[1] if len(head) > 2 else ""
             quoting = [slug for slug, text in pages.items() if page_quotes(text, body)]
             if not quoting:
@@ -147,6 +179,34 @@ class Parsing(unittest.TestCase):
         body = "# beat\n$ x\nout"
         self.assertTrue(page_quotes("before\n```text\n# beat\n$ x\nout\n```\n", body))
         self.assertFalse(page_quotes("before\n```text\n# beat\n$ x\nOut\n```\n", body))
+
+    def test_an_empty_body_is_quoted_by_no_page(self):
+        self.assertFalse(page_quotes("any page at all\n", ""))
+        self.assertFalse(page_quotes("any page at all\n", "\n"))
+
+    def test_a_header_only_transcript_has_no_body(self):
+        head, body = transcript_parts("# command: c\n# date: 2026-01-01\n# commit: " + "a" * 40 + "\n")
+        self.assertEqual(len(head), 3)
+        self.assertEqual(body_problems("relay-refused", body), ["relay-refused: the transcript has a header and no body"])
+
+    def test_a_relay_transcript_with_a_right_header_and_no_refusal_in_the_body_is_found(self):
+        problems = body_problems("relay-refused", "# beat\n$ x\nok\nshim exit: 0")
+        self.assertEqual(len(problems), 2)
+        self.assertIn("not on record", problems[0])
+        self.assertIn("reads refused", problems[1])
+
+    def test_a_relay_transcript_with_one_of_the_two_is_found(self):
+        refusal = 'ask "I-0" is not recorded in asks.jsonl; nothing sent'
+        problems = body_problems("relay-refused", refusal)
+        self.assertEqual(len(problems), 1)
+        self.assertIn("reads refused", problems[0])
+
+    def test_a_relay_transcript_with_both_passes(self):
+        body = 'ask "I-0" is not recorded in asks.jsonl; nothing sent\n  "outcome": "refused",\n'
+        self.assertEqual(body_problems("relay-refused", body), [])
+
+    def test_a_capture_with_no_evidence_rule_needs_only_a_body(self):
+        self.assertEqual(body_problems("two-seats", "# beat\n$ x\nout"), [])
 
     def test_a_page_that_quotes_only_part_does_not_quote_the_transcript(self):
         self.assertFalse(page_quotes("```text\n# beat\n$ x\n```\n", "# beat\n$ x\nout"))
