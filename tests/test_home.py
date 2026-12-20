@@ -1,4 +1,4 @@
-"""Tests for the home page's links to the two tour pages.
+"""Tests for the home page: its links resolve, every sidebar page is linked, and the first-slice note is gone.
 
 Needs the Python standard library only.
 
