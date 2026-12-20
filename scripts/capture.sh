@@ -345,6 +345,8 @@ esac
 
 # Nothing from the recording host may stay in the transcript.
 sed -i "s|$scratch|<scratch>|g" "$body"
+# A roster row names the machine it runs on (runner name and machine id) in its pidspace value.
+sed -i 's/"pidspace": "[^"]*"/"pidspace": "<pidspace>"/' "$body"
 
 mkdir -p "$repo/transcripts"
 {
