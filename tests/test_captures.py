@@ -35,7 +35,6 @@ EXPECTED = {
     "mixed-fleet": ["list_roster"],
     "relay-refused": ["send_message", "ask I-", "audit_lookup"],
     "manifest-refused": ["marvel work examples/mixed-adapters.toml"],
-    "auto-shift": ["marvel work examples/auto-shift.toml"],
     "supervises": ["marvel work examples/supervises.toml"],
     "review-team": ["marvel work examples/review-team.toml"],
 }
@@ -43,7 +42,46 @@ EXPECTED = {
 # The captures that run a scratch marvel daemon and not a scratch bus. Each one
 # also names the marvel commit its binary was built from, which is a different
 # commit from the director commit of the others.
-MARVEL_CAPTURES = ["manifest-refused", "auto-shift", "supervises", "review-team"]
+MARVEL_CAPTURES = ["manifest-refused", "supervises", "review-team"]
+
+# auto-shift is drawn from marvel's docs and not captured: the simulator sends a context
+# percentage and no token count (cmd/simulator/main.go, internal/api/store.go at marvel
+# 6480ccc0), and the shift trigger acts on tokens, so a simulator run cannot show it fire.
+NOT_CAPTURED = "auto-shift"
+NOT_CAPTURED_MANIFEST = "examples/auto-shift.toml"
+
+# A claude manifest is captured on a scratch copy whose runtime image and command name the
+# simulator. scripts/simulator_swap.py is the one place that edit is made.
+SWAP = ROOT / "scripts" / "simulator_swap.py"
+SWAPPED = {"supervises": "examples/supervises.toml"}
+MARVEL_MAIN = "https://github.com/ArcavenAE/marvel/blob/main/"
+SWAP_INPUT = """[workspace]
+name = "ws1"
+
+[[team]]
+name = "ops"
+
+  [[team.role]]
+  name = "supervisor"
+  replicas = 1
+  supervises = ["alpha", "beta"]
+
+    [team.role.runtime]
+    image = "claude"
+    command = "claude"
+    args = ["--model", "haiku"]
+
+[[team]]
+name = "alpha"
+
+  [[team.role]]
+  name = "architect"
+  replicas = 1
+
+    [team.role.runtime]
+    image = "claude"
+    command = "claude"
+"""
 
 # capture name -> regexes the transcript body must match. The command line is what the script
 # says it ran; these tie the page to what the run printed.
@@ -54,10 +92,6 @@ BODY_EVIDENCE = {
     ],
     "manifest-refused": [
         (r"runtime pre-flight failed on \d+ role\(s\)", "marvel's pre-flight refusal, which counts the roles it refused"),
-    ],
-    "auto-shift": [
-        (r"team\.shift-handoff-requested", "the event that asks the seat for its handoff"),
-        (r"team\.shift-autotriggered", "the event that records the shift fired on pressure"),
     ],
     "supervises": [
         (r"agent\.ws1\.alpha\.role\.architect\.inbox", "the role inbox of a team the supervisor names"),
@@ -119,6 +153,44 @@ def refusal_count_problems(body):
     if listed != int(m.group(1)):
         return [f"the refusal counts {m.group(1)} role(s) and lists {listed} missing command(s): every missing binary must be named"]
     return []
+
+
+def load_swap():
+    """The swap module, or None when scripts/simulator_swap.py is absent."""
+    if not SWAP.is_file():
+        return None
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("simulator_swap", SWAP)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def differing_lines(old, new):
+    """(old line, new line) for each line that differs, and None when the line counts differ."""
+    a, b = old.splitlines(), new.splitlines()
+    if len(a) != len(b):
+        return None
+    return [(x, y) for x, y in zip(a, b) if x != y]
+
+
+def swap_problems(old, new):
+    """What a swapped copy changes beyond the runtime image and command lines, as sentences."""
+    pairs = differing_lines(old, new)
+    if pairs is None:
+        return ["the copy has a different number of lines from the manifest"]
+    out = []
+    for x, y in pairs:
+        keys = {x.split("=", 1)[0].strip(), y.split("=", 1)[0].strip()}
+        if len(keys) != 1 or keys.pop() not in {"image", "command"}:
+            out.append(f"the copy changes a line that is not an image or command line: {x.strip()!r} to {y.strip()!r}")
+    return out
+
+
+def use_case_pages():
+    """The text of every page in the Use cases group, by slug."""
+    return {slug: text for slug, text in group_pages().items() if slug in (sidebar_group("Use cases") or [])}
 
 
 def group_pages():
@@ -235,6 +307,94 @@ class MarvelCaptures(unittest.TestCase):
             if not any(page_quotes(text, body) for text in pages.values()):
                 problems.append(f"{name}: no page in the Use cases group quotes it")
         self.assertEqual(problems, [], "\n".join(problems))
+
+
+class SimulatorSwap(unittest.TestCase):
+    def swapped(self):
+        module = load_swap()
+        self.assertIsNotNone(module, "no scripts/simulator_swap.py")
+        self.assertTrue(hasattr(module, "swap"), "scripts/simulator_swap.py has no swap(text) function")
+        return module.swap(SWAP_INPUT)
+
+    def test_the_swap_names_the_simulator_in_every_role(self):
+        new = self.swapped()
+        self.assertEqual(new.count('image = "simulator"'), 2, "each of the two roles gets the simulator image")
+        self.assertNotIn('image = "claude"', new)
+        self.assertNotIn('command = "claude"', new)
+
+    def test_the_swap_touches_only_image_and_command_lines(self):
+        problems = swap_problems(SWAP_INPUT, self.swapped())
+        self.assertEqual(problems, [], "\n".join(problems))
+
+    def test_the_swap_changes_exactly_four_lines_for_two_roles(self):
+        pairs = differing_lines(SWAP_INPUT, self.swapped())
+        self.assertIsNotNone(pairs)
+        self.assertEqual(len(pairs), 4)
+
+    def test_the_swap_keeps_the_supervises_grant_and_the_role_args(self):
+        new = self.swapped()
+        self.assertIn('supervises = ["alpha", "beta"]', new)
+        self.assertIn('args = ["--model", "haiku"]', new)
+
+    def test_each_swapped_page_names_its_manifest_the_lines_it_changed_and_links_the_original(self):
+        pages = use_case_pages()
+        problems = []
+        for name, manifest in sorted(SWAPPED.items()):
+            quoting = {slug: t for slug, t in pages.items() if manifest in t}
+            if not quoting:
+                problems.append(f"{name}: no page in the Use cases group names {manifest}")
+                continue
+            for slug, text in quoting.items():
+                if MARVEL_MAIN + manifest not in text:
+                    problems.append(f"{slug}: no link to the original at {MARVEL_MAIN}{manifest}")
+                for line in ('image = "claude"', 'image = "simulator"', 'command = "claude"'):
+                    if line not in text:
+                        problems.append(f"{slug}: does not show the changed line {line}")
+        self.assertEqual(problems, [], "\n".join(problems))
+
+
+class NotCaptured(unittest.TestCase):
+    def test_auto_shift_has_a_page_that_says_why_it_was_not_captured_and_no_capture(self):
+        pages = {slug: t for slug, t in use_case_pages().items() if NOT_CAPTURED_MANIFEST in t}
+        problems = []
+        if not pages:
+            problems.append(f"no page in the Use cases group names {NOT_CAPTURED_MANIFEST}")
+        for slug, text in pages.items():
+            if not re.search(r"(?i)not captured|no capture", text):
+                problems.append(f"{slug}: does not say the manifest was not captured")
+            if "token" not in text.lower():
+                problems.append(f"{slug}: does not say why (the simulator sends no token count)")
+            if MARVEL_MAIN + NOT_CAPTURED_MANIFEST not in text:
+                problems.append(f"{slug}: no link to the manifest at {MARVEL_MAIN}{NOT_CAPTURED_MANIFEST}")
+            paths, commits = source_citation(text)
+            if not commits:
+                problems.append(f"{slug}: its Source line names no marvel commit")
+            if NOT_CAPTURED_MANIFEST not in paths:
+                problems.append(f"{slug}: its Source line does not name {NOT_CAPTURED_MANIFEST}")
+        if NOT_CAPTURED in script_names(SCRIPT.read_text()):
+            problems.append(f"scripts/capture.sh has a case for {NOT_CAPTURED}")
+        if NOT_CAPTURED in workflow_choices(WORKFLOW.read_text()):
+            problems.append(f"capture.yml offers {NOT_CAPTURED}")
+        if (TRANSCRIPTS / f"{NOT_CAPTURED}.txt").exists():
+            problems.append(f"transcripts/{NOT_CAPTURED}.txt exists")
+        self.assertEqual(problems, [], "\n".join(problems))
+
+
+class SwapParsing(unittest.TestCase):
+    def test_a_copy_that_changes_an_args_line_is_found(self):
+        new = SWAP_INPUT.replace('args = ["--model", "haiku"]', 'args = []')
+        self.assertEqual(len(swap_problems(SWAP_INPUT, new)), 1)
+
+    def test_a_copy_that_changes_only_image_and_command_passes(self):
+        new = SWAP_INPUT.replace('image = "claude"', 'image = "simulator"').replace('command = "claude"', 'command = "../bin/simulator"')
+        self.assertEqual(swap_problems(SWAP_INPUT, new), [])
+
+    def test_a_copy_with_a_line_added_is_found(self):
+        self.assertEqual(len(swap_problems(SWAP_INPUT, SWAP_INPUT + "x = 1\n")), 1)
+
+    def test_a_line_that_trades_one_key_for_another_is_found(self):
+        new = SWAP_INPUT.replace('image = "claude"', 'command = "claude"', 1)
+        self.assertEqual(len(swap_problems(SWAP_INPUT, new)), 1)
 
 
 class Parsing(unittest.TestCase):
