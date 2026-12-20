@@ -97,10 +97,9 @@ class HomePage(unittest.TestCase):
                 with self.subTest(link=link):
                     self.assertTrue((DOCS / f"{link.strip('/')}.md").exists())
 
-    def test_the_intro_counts_the_three_step_through_pages(self):
+    def test_the_home_body_does_not_call_the_site_a_first_slice(self):
         body = HOME.read_text().split("\n---\n", 1)[1]
-        self.assertNotIn("two step-through pages", body)
-        self.assertIn("three step-through pages", body)
+        self.assertNotIn("This site is a first slice", body)
 
 
 class HomeParsing(unittest.TestCase):
