@@ -36,6 +36,9 @@ export default defineConfig({
             { slug: 'agents-ask-instead-of-stalling' },
             { slug: 'first-run' },
             { slug: 'honest-limits-max-age-handoff' },
+            { slug: 'a-manifest-refused-before-anything-starts' },
+            { slug: 'rotate-before-the-context-fills' },
+            { slug: 'a-review-team' },
           ],
         },
         {
