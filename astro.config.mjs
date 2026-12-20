@@ -38,6 +38,7 @@ export default defineConfig({
             { slug: 'honest-limits-max-age-handoff' },
             { slug: 'a-manifest-refused-before-anything-starts' },
             { slug: 'rotate-before-the-context-fills' },
+            { slug: 'a-supervisor-over-teams' },
             { slug: 'a-review-team' },
           ],
         },

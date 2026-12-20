@@ -19,6 +19,7 @@
 - [Honest limits: rotating a seat on age](/honest-limits-max-age-handoff/): where max-age rotation is partial and why
 - [A manifest refused before anything starts](/a-manifest-refused-before-anything-starts/): marvel names every command it cannot find and starts no session, from a run on a scratch daemon
 - [Rotate before the context fills](/rotate-before-the-context-fills/): the manifest setting that asks a seat for its handoff when its context nears the limit, read from the source and not captured
+- [A supervisor over teams](/a-supervisor-over-teams/): a supervisor role names the teams it supervises and marvel writes the matching role inboxes into the broker's config, from a run on a scratch daemon
 - [A review team in one manifest](/a-review-team/): three reviewers, an architect and a supervisor started from one manifest, from a run on a scratch daemon with the simulator
 
 ## director
