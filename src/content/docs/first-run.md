@@ -24,7 +24,7 @@ The demo is two shell loops in two tmux panes. The proof is that `marvel get ses
 
 ## Watch the sessions on the simulator
 
-The recording below is not a recording of stage 0, which uses the demo manifest. It runs on the tour's own simulator team, which the tour starts off screen, and shows `marvel get sessions`, `marvel get sessions -w`, `marvel run marvel-simulator` and `marvel attach --print`.
+The recording below is not stage 0, which is `demo.toml` with two shell loops. It is the core-loop simulator tour: `examples/tour.toml` with one supervisor and three workers, applied off screen, then a separate one-off session. It shows `marvel get sessions`, `marvel get sessions -w`, `marvel run marvel-simulator` and `marvel attach --print`.
 
 <video controls preload="none" width="100%" src="/media/marvel/alpha-20261129-085748-b5560a7/e1.mp4"></video>
 

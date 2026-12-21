@@ -55,7 +55,7 @@ The manifest declares one scribe and two workers, and `marvel work` makes that t
 
 ## Watch the pane commands
 
-The recording below does the capture and inject steps on the simulator. The [page for it](/m3-tour/) shows the output of each step, and adds the same two reads and writes done through tmux.
+The recording below does the capture and inject steps on the simulator. [Read and type into an agent's pane](/m3-tour/) shows the output of each step, and adds the same two reads and writes done through tmux.
 
 <video controls preload="none" width="100%" src="/media/marvel/alpha-20261130-043244-98aeef4/m3.mp4"></video>
 
