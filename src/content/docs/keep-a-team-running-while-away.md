@@ -7,7 +7,7 @@ A crash at 3 a.m. matters only if the team is still whole when you look. This pa
 
 Source: ArcavenAE/marvel, `docs/media/e2.tape` and `docs/media/e2.txt`, at commit `6480ccc0b61d2031475d5be1ae59a761ed692e72`. The text below is `e2.txt` as committed there.
 
-The tape starts a real daemon under a scratch home and tmux directory, two simulator workers and a scribe that echoes what is typed into it. It stops before starting anything if a `MARVEL_` variable is set, so it cannot reach another daemon. marvel's own test fails if the tape and the transcript differ.
+The tape starts a real daemon under a scratch home and tmux directory, two simulator workers and a scribe that echoes what is typed into it. It stops before starting anything if a `MARVEL_` variable is set, so it cannot reach another daemon. marvel's own test fails if the tape and the transcript differ. [Replace a killed worker and type into a scribe](/e2-tour/) shows the same tape as a recording.
 
 ## The transcript
 

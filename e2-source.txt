@@ -1,0 +1,4 @@
+repository: ArcavenAE/marvel
+commit: 887d3b59db122605c9529dcac02ef282411268c6
+path: docs/media/e2.txt
+media_tag: alpha-20261220-040405-887d3b5

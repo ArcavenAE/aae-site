@@ -23,6 +23,12 @@ Bob then reads it with a wait, which returns the message with its sender, recipi
 
 Alice's wait returns that answer, from `bob` to `agent://demo/alice`.
 
+## Watch the exchange
+
+The recording below runs the same five calls on a scratch bus. [Ask an agent a question over director and read the answer](/c1-tour/) shows the output of each step.
+
+<video controls preload="none" width="100%" src="/media/marvel/alpha-20261220-040405-887d3b5/c1.mp4"></video>
+
 ## What to take from it
 
 The question and the answer are both stored messages with ids, not text lost in a pane. The asker's send is only accepted, and the transcript says so in the response itself, so a sender that wants to know the question was read has to look at the recipient's side.

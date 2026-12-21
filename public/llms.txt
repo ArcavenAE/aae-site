@@ -7,6 +7,8 @@
 - [marvel in two minutes](/e1-tour/): the core loop, step by step
 - [Read and type into an agent's pane](/m3-tour/): read a running agent's pane and type into it, with marvel and with tmux
 - [Keep a Mac awake with a session marvel runs](/c3-tour/): run a caffeinate session and read pmset through a kill, a suspend and a scale to zero
+- [Ask an agent a question over director and read the answer](/c1-tour/): two identities on a scratch bus, one sends a question, the other reads it and replies
+- [Replace a killed worker and type into a scribe](/e2-tour/): kill a worker, see marvel replace it, then read and type into the scribe's pane
 - [claude, codex and opencode as managed services](/harnesses/): one team manifest names a harness per role, and marvel starts, replaces and scales them with the same commands
 
 ## Use cases
