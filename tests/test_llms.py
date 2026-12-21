@@ -43,7 +43,7 @@ class GeneratedLlms(unittest.TestCase):
         self.text = (site / "public" / "llms.txt").read_text()
 
     def test_the_guides_list_the_guides_in_order(self):
-        self.assertEqual(guides(self.text), ["/e1-tour/", "/m3-tour/", "/c3-tour/", "/harnesses/"])
+        self.assertEqual(guides(self.text), ["/e1-tour/", "/m3-tour/", "/c3-tour/", "/c1-tour/", "/e2-tour/", "/harnesses/"])
 
     def test_each_tour_line_says_what_the_page_shows(self):
         for stem in ("m3-tour", "c3-tour"):
@@ -55,7 +55,7 @@ class GeneratedLlms(unittest.TestCase):
 
 class CommittedLlms(unittest.TestCase):
     def test_the_committed_file_lists_the_guides_in_order(self):
-        self.assertEqual(guides(LLMS.read_text()), ["/e1-tour/", "/m3-tour/", "/c3-tour/", "/harnesses/"])
+        self.assertEqual(guides(LLMS.read_text()), ["/e1-tour/", "/m3-tour/", "/c3-tour/", "/c1-tour/", "/e2-tour/", "/harnesses/"])
 
     def test_the_listed_tours_have_pages(self):
         for link in guides(LLMS.read_text()):

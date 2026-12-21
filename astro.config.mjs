@@ -25,7 +25,7 @@ export default defineConfig({
         Footer: './src/components/Footer.astro',
       },
       sidebar: [
-        { label: 'Start here', items: [{ slug: 'e1-tour' }, { slug: 'm3-tour' }, { slug: 'c3-tour' }, { slug: 'about' }] },
+        { label: 'Start here', items: [{ slug: 'e1-tour' }, { slug: 'm3-tour' }, { slug: 'c3-tour' }, { slug: 'c1-tour' }, { slug: 'e2-tour' }, { slug: 'about' }] },
         { label: 'Stories', items: [{ slug: 'handoff' }, { slug: 'budgets' }, { slug: 'fleet-view' }, { slug: 'harnesses' }] },
         {
           label: 'Use cases',
