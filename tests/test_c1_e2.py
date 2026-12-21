@@ -107,6 +107,19 @@ def read(path):
     return path.read_text() if path.exists() else ""
 
 
+FIXTURES = ROOT / "tests" / "fixtures"
+NOT_SHOWN = re.compile(r"(?ms)^## What the recording does not show\n\n(?P<text>\S.*?)\n\n## Exit$")
+
+
+def transcript_blocks(text):
+    """One block per beat: the command and its output, without the '# beat' line."""
+    return ["\n".join(b.splitlines()[1:]).rstrip("\n") for b in text.split("\n# ")]
+
+
+def page_blocks(page):
+    return re.findall(r"```text\n(.*?)\n```", page, re.DOTALL)
+
+
 class Spec:
     """What differs between the two tours."""
 
@@ -183,8 +196,7 @@ def make_sync_tests(spec):
         def test_copies_each_command_and_its_output_verbatim_in_order(self):
             page = self.sync_ok()
             blocks = re.findall(r"```text\n(.*?)\n```", page, re.DOTALL)
-            want = ["\n".join(b.splitlines()[1:]).rstrip("\n") for b in spec.transcript.split("\n# ")]
-            self.assertEqual(blocks, want)
+            self.assertEqual(blocks, transcript_blocks(spec.transcript))
 
         def test_numbers_the_steps_in_transcript_order(self):
             page = self.sync_ok()
@@ -218,6 +230,21 @@ def make_sync_tests(spec):
         def test_the_fallback_sentence_says_the_steps_show_the_transcript_output(self):
             page = self.sync_ok()
             self.assertIn("the steps below show the same commands, with the output of the recorded transcript", page)
+
+        def test_the_page_says_what_the_recording_does_not_show_in_a_paragraph_before_the_exit(self):
+            page = self.sync_ok()
+            self.assertRegex(page, NOT_SHOWN, "the script must write the section, with text, just before the exit")
+
+        def test_a_new_media_tag_replaces_the_recorded_one(self):
+            self.sync_ok()
+            other = "alpha-20261202-000000-1234567"
+            page = self.sync_ok("--media-tag", other)
+            self.assertIn(f"/media/marvel/{other}/{spec.name}.mp4", page)
+            self.assertNotIn(TAG, page)
+
+        def test_the_key_scheme_is_the_one_media_sh_writes(self):
+            self.assertIn('key="media/marvel/${tag}/${name}"', read(MEDIA_SCRIPT))
+            self.assertIn(f"/media/marvel/{TAG}/{spec.name}.mp4", self.sync_ok())
 
         def test_the_page_names_the_marvel_commit_it_was_copied_from(self):
             self.assertIn(COMMIT[:8], self.sync_ok())
@@ -308,6 +335,18 @@ def make_sync_tests(spec):
         def test_the_media_tag_is_the_release_that_carries_the_tape(self):
             self.assertEqual(self.record().get("media_tag"), "alpha-20261220-040405-887d3b5")
 
+        def test_the_page_is_the_step_through_of_the_real_transcript(self):
+            real = (FIXTURES / f"marvel-887d3b59-{spec.name}.txt").read_text()
+            self.assertEqual(page_blocks(read(page_file)), transcript_blocks(real),
+                             "the steps must be marvel's transcript at 887d3b59, command and output, in order")
+
+        def test_the_committed_page_uses_the_transcript_wording(self):
+            page = read(page_file)
+            self.assertIn("the steps below show the same commands, with the output of the recorded transcript", page)
+
+        def test_the_not_shown_section_has_text_before_the_exit(self):
+            self.assertRegex(read(page_file), NOT_SHOWN)
+
         def test_the_page_has_its_steps_and_an_exit(self):
             page = read(page_file)
             self.assertEqual(len(re.findall(r"(?m)^## Step \d+: ", page)), spec.steps)
@@ -326,9 +365,6 @@ def make_sync_tests(spec):
             self.assertTrue(set(spec.commands) <= links)
             for stem in links:
                 self.assertTrue((REFERENCE / f"{stem}.md").exists(), stem)
-
-        def test_the_page_says_what_the_recording_does_not_show(self):
-            self.assertRegex(read(page_file), r"(?m)^## What the recording does not show$")
 
         def test_no_em_dash_and_no_banned_word(self):
             for path in (page_file, script):
