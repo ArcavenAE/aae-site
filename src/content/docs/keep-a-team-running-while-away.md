@@ -53,6 +53,14 @@ The manifest declares one scribe and two workers, and `marvel work` makes that t
 
 `marvel capture` reads a pane and `marvel inject` types into it. The first capture is empty, and after the inject the pane holds the typed line, which the scribe echoes, so it prints twice. See [marvel capture](/reference/marvel_capture/) and [marvel inject](/reference/marvel_inject/).
 
+## Watch the pane commands
+
+The recording below does the capture and inject steps on the simulator. The [page for it](/m3-tour/) shows the output of each step, and adds the same two reads and writes done through tmux.
+
+<video controls preload="none" width="100%" src="/media/marvel/alpha-20261130-043244-98aeef4/m3.mp4"></video>
+
+The kill and the replacement are also recorded, on macOS, in [Keep a Mac awake with a session marvel runs](/c3-tour/).
+
 ## What it does not show
 
 The kill here is marvel's own command, which the demo runbook treats as an operator-initiated delete with a prompt replacement. A pane that vanishes on its own is a crash, and marvel waits out a backoff before it replaces the session. [Recover a session that died while nobody watched](/recover-a-lost-fleet/) covers that case. The transcript has no step that reaps stray tmux state.

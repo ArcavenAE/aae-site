@@ -26,6 +26,12 @@ The demo is two shell loops in two tmux panes. The proof is that `marvel get ses
 
 After stage 0 the guide points to marvel's tour, which runs the simulator that ships beside marvel: kill a session, scale a role, shift a team, with no model. The tour tape records those beats as `marvel kill`, `marvel scale`, `marvel shift` and `marvel events`, followed by a one-off `marvel run claude` that needs the claude CLI logged in. [marvel in two minutes](/e1-tour/) on this site walks a recorded run of the core loop.
 
+## Watch the core loop
+
+The recording below runs stage 0 on the simulator: it lists the sessions, watches them, starts a one-off session and prints the command that opens its pane. The [page for it](/e1-tour/) shows the output of each step.
+
+<video controls preload="none" width="100%" src="/media/marvel/alpha-20261129-085748-b5560a7/e1.mp4"></video>
+
 ## Stage 1: one real harness
 
 You need a harness on your PATH and logged in, for example Claude Code. The guide gives a one-seat manifest, and then:
@@ -35,7 +41,7 @@ marvel doctor first-seat.toml
 marvel work first-seat.toml
 ```
 
-The guide says this stage has not been run end to end: the `marvel doctor` step and the `marvel inject` reply were not run against a real harness. It also says Claude Code may stop at a menu on first start, that marvel never answers such a menu for you, and that on macOS the daemon should start from your own login terminal, so seats can reach the keychain. The proof is a reply to `marvel inject`, read with `marvel capture`.
+The guide says this stage has not been run end to end: the `marvel doctor` step and the `marvel inject` reply were not run against a real harness. It also says Claude Code may stop at a menu on first start, that marvel never answers such a menu for you, and that on macOS the daemon should start from your own login terminal, so seats can reach the keychain. The proof is a reply to `marvel inject`, read with `marvel capture`. [Read and type into an agent's pane](/m3-tour/) runs both commands on the simulator, with a recording.
 
 ## Stage 2: the managed bus
 
