@@ -34,7 +34,7 @@ The manifest declares one team, `code-review`, in a workspace named `review`. It
 
 `marvel get sessions` then listed five sessions: three reviewers, the architect and the supervisor. All five read `running` and `healthy` when the command ran, a few seconds after the apply.
 
-The same two commands, on a team of one supervisor and three workers, are recorded in [marvel in two minutes](/e1-tour/).
+`marvel get sessions` on a team of one supervisor and three workers is recorded in [marvel in two minutes](/e1-tour/), where the apply runs off screen.
 
 ## What it does not show
 

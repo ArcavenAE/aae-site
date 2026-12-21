@@ -22,15 +22,15 @@ marvel get sessions
 
 The demo is two shell loops in two tmux panes. The proof is that `marvel get sessions` lists both seats as `running`. Clean up with `marvel stop --teardown`.
 
+## Watch the sessions on the simulator
+
+The recording below is not a recording of stage 0, which uses the demo manifest. It runs on the tour's own simulator team, which the tour starts off screen, and shows `marvel get sessions`, `marvel get sessions -w`, `marvel run marvel-simulator` and `marvel attach --print`.
+
+<video controls preload="none" width="100%" src="/media/marvel/alpha-20261129-085748-b5560a7/e1.mp4"></video>
+
 ## The tour
 
 After stage 0 the guide points to marvel's tour, which runs the simulator that ships beside marvel: kill a session, scale a role, shift a team, with no model. The tour tape records those beats as `marvel kill`, `marvel scale`, `marvel shift` and `marvel events`, followed by a one-off `marvel run claude` that needs the claude CLI logged in. [marvel in two minutes](/e1-tour/) on this site walks a recorded run of the core loop.
-
-## Watch the core loop
-
-The recording below runs stage 0 on the simulator: it lists the sessions, watches them, starts a one-off session and prints the command that opens its pane. The [page for it](/e1-tour/) shows the output of each step.
-
-<video controls preload="none" width="100%" src="/media/marvel/alpha-20261129-085748-b5560a7/e1.mp4"></video>
 
 ## Stage 1: one real harness
 
