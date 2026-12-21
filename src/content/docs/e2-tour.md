@@ -72,7 +72,7 @@ injected 15 bytes and Enter into away/crew-scribe-g1-0
 
 ## Step 7: Read the pane again
 
-The pane holds the typed line twice, because the scribe echoes what it receives. See [marvel capture](/reference/marvel_capture/).
+The pane holds the typed line twice. The scribe runs `/bin/cat`, which prints back each line it receives. See [marvel capture](/reference/marvel_capture/).
 
 ```text
 $ marvel capture away/crew-scribe-g1-0
@@ -84,9 +84,9 @@ back from lunch
 
 The kill here is marvel's own command, which the demo runbook treats as an operator-initiated delete with a prompt replacement. A pane that vanishes on its own is a crash, and marvel waits out a backoff before it replaces the session; [Recover a session that died while nobody watched](/recover-a-lost-fleet/) covers that case.
 
-The workers and the scribe are simulator processes and a scribe that echoes its input, so the recording shows no agent doing work and no model call. The manifest, `examples/e2.toml`, is applied on screen but its text is not, so the recording does not show why the team has two workers and one scribe.
+The two workers run `marvel-simulator` and the scribe runs `/bin/cat`, so the recording shows no agent doing work and no model call. The manifest, `examples/e2.toml`, is applied on screen but its text is not, so the recording does not show why the team has two workers and one scribe.
 
-The tape lists the sessions once after the kill, a few seconds later, so it does not show how long a replacement takes or whether the team stays whole afterwards. It runs one kill, once.
+The tape lists the sessions once after the kill, ten seconds later, so it does not show how long a replacement takes or whether the team stays whole afterwards. It runs one kill, once.
 
 ## Exit
 

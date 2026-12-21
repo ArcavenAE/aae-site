@@ -70,7 +70,7 @@ BEATS = {
 # What the recording does not show, one paragraph each.
 NOT_SHOWN = [
     "The recording is two shim identities on a scratch bus. It starts no marvel daemon, so it shows no marvel seat, no supervisor and no agent that thinks: alice and bob are names the shim is run as, one call at a time.",
-    "Both sends set `cold`, and the first reply says no seat's durable consumer filters the subject yet, so the message is stored and stays unread until a seat reads it. The recording shows the question waiting, but not a recipient that is slow, gone or never started, and no send that is refused. [Real failures of director, as its own findings record them](/real-failures-and-fixes/) covers how delivery goes wrong.",
+    "Both sends set `cold`, and the reply to the first carries the note \"no consumer filters this subject yet: the message is stored and stays unread until a seat's durable filters it\". The recording shows the question waiting before bob starts, but not a recipient that stays unavailable, a send that is refused or a delivery that fails. [Real failures of director, as its own findings record them](/real-failures-and-fixes/) covers how delivery goes wrong.",
     "The tape runs once, on linux amd64 with pinned tools, so the message ids and timestamps in the steps change on every run, and nothing here says how the bus behaves under load.",
 ]
 
