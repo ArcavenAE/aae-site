@@ -34,6 +34,8 @@ The manifest declares one team, `code-review`, in a workspace named `review`. It
 
 `marvel get sessions` then listed five sessions: three reviewers, the architect and the supervisor. All five read `running` and `healthy` when the command ran, a few seconds after the apply.
 
+`marvel get sessions` on a team of one supervisor and three workers is recorded in [marvel in two minutes](/e1-tour/), where the apply runs off screen.
+
 ## What it does not show
 
 The simulator prints status lines and sends heartbeats. It does not review anything, so the run shows the shape of a review team and that marvel starts it, and nothing about the quality of reviews. The supervisor role names a script in the manifest; the run does not show what that script did. The manifest also declares an endpoint, which the run does not exercise. The sessions were read once, so the run says nothing about how long they stay healthy.

@@ -60,6 +60,12 @@ marvel events --kind session.deleted
 marvel events --kind session.created
 ```
 
+### Watch a kill and a restart
+
+The recording below kills a session with the same command and lists it again, running with a short age. This recording has no `events` step. [Keep a Mac awake with a session marvel runs](/c3-tour/) shows each step.
+
+<video controls preload="none" width="100%" src="/media/marvel/alpha-20261130-043244-98aeef4/c3.mp4"></video>
+
 ## A role leaves the manifest
 
 Applying a manifest that drops a role drains that role's sessions. With `demo-act1-roles-removed`, which is the roles team without its `helper`:
