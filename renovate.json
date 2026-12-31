@@ -2,5 +2,12 @@
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
     "local>ArcavenAE/renovate-config"
+  ],
+  "packageRules": [
+    {
+      "description": "wrangler is pinned in package.json and in wranglerVersion in site.yml, and the deploy runs npm offline, so both move in one pull request.",
+      "matchPackageNames": ["wrangler"],
+      "groupName": "wrangler"
+    }
   ]
 }
