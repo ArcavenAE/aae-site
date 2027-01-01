@@ -48,5 +48,21 @@ class BuiltPages(unittest.TestCase):
         self.assertEqual(missing, [], f"pages with no dist/<slug>/index.html: {missing}")
 
 
+class BuiltFrontPage(unittest.TestCase):
+    """The published build must not carry door two until it has run with real accounts."""
+
+    def front(self):
+        self.assertTrue((DIST / "index.html").is_file(), "dist/index.html is absent: run npm run build first")
+        return (DIST / "index.html").read_text()
+
+    def test_door_one_is_on_the_front_page(self):
+        self.assertIn("See every agent on one screen", self.front())
+
+    def test_door_two_is_not_published(self):
+        page = self.front()
+        self.assertNotIn("Hit your limit", page)
+        self.assertNotIn("your own subscription is used up", page)
+
+
 if __name__ == "__main__":
     unittest.main()

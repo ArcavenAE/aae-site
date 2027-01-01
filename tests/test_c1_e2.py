@@ -405,8 +405,10 @@ class Placement(unittest.TestCase):
     def test_the_sidebar_lists_both_pages_after_c3_under_start_here(self):
         self.assertIn("{ slug: 'c3-tour' }, { slug: 'c1-tour' }, { slug: 'e2-tour' }", read(ASTRO_CONFIG))
 
-    def test_the_home_page_links_both_pages_after_c3(self):
-        body = read(DOCS / "index.mdx").split("\n---\n", 1)[-1]
+    def test_the_what_else_page_links_both_pages_after_c3(self):
+        page = DOCS / "what-else.md"
+        self.assertTrue(page.is_file(), "/what-else/ is absent")
+        body = read(page).split("\n---\n", 1)[-1]
         links = re.findall(r"\]\((/[^)#\s]*)", body)
         for slug in ("/c1-tour/", "/e2-tour/"):
             self.assertIn(slug, links)
