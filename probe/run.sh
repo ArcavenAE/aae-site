@@ -127,21 +127,25 @@ command -v strace || echo "NO STRACE"
 m strace -f -qq -e trace=connect -o "$root/connects.txt" marvel daemon >"$root/w/marvel.log" 2>&1 &
 sleep 5
 
-say "frozen marks: before"
+# tmux resumes a stopped pane process, so the freeze comes from inside: after ten
+# ticks the hook blocks the simulator's loop, for at most 150 seconds.
+cat >"$root/w/freeze.lua" <<'LUA'
+function on_tick(pct, tick)
+  if tick >= 10 then
+    local t = os.time()
+    while os.time() - t < 150 do end
+  end
+end
+LUA
+sed -i "s|\"--name\", \"to-freeze\"|\"--name\", \"to-freeze\", \"--script\", \"$root/w/freeze.lua\"|" "$root/w/stall.toml"
 (cd "$root/w" && m marvel work stall.toml)
-sleep 30
-m marvel get sessions 2>&1 | redact
-say "simulator processes"
-ps -eo pid,ppid,stat,args | grep '[m]arvel-simulator' | redact
-frozen=$(ps -eo pid=,args= | awk '$2 ~ /(^|\/)marvel-simulator$/ && /(crew-frozen|--role frozen|to-freeze)/ {print $1}')
-say "stop the frozen role's simulator: pid(s) ${frozen:-none}"
-[[ -n "$frozen" ]] && kill -STOP $frozen
-sleep 60
-ps -eo pid,ppid,stat,args | grep '[m]arvel-simulator' | redact
-m marvel get sessions 2>&1 | redact
+for wait in 8 42 30; do
+  sleep "$wait"
+  say "after another ${wait}s"
+  m marvel get sessions 2>&1 | redact
+done
 say "events"
-m marvel events 2>&1 | redact | grep stall | tail -10
-[[ -n "$frozen" ]] && kill -CONT $frozen 2>/dev/null
+m marvel events 2>&1 | redact | grep stall | grep -vE 'session\.(created|first-prompt)' | tail -10
 
 say "connects to a network address"
 grep -E 'sa_family=AF_INET6?' "$root/connects.txt" | sed -E 's/^[0-9]+ +//' | sort | uniq -c | head -40
