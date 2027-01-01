@@ -207,9 +207,20 @@
   50%, 100% { visibility: hidden; }
 }
 
+.aae-pause {
+  display: block;
+  cursor: pointer;
+}
+
+.aae-picture:has(.aae-pause input:checked) .aae-frames > pre {
+  animation-play-state: paused;
+}
+
+/* Less motion asked for: one still list, so there is nothing to pause. */
 @media (prefers-reduced-motion: reduce) {
   .aae-frame-before { animation: none; visibility: hidden; }
   .aae-frame-after { animation: none; }
+  .aae-pause { display: none; }
 }
 
 .aae-steps button {

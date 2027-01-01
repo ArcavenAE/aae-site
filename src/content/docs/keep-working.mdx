@@ -27,7 +27,9 @@ An agent whose settings point somewhere other than you declared is marked. This 
 
 These are your own accounts, for example your personal plan, your work's enterprise account and Bedrock, each used through that vendor's own sign-in. Check your provider's terms.
 
-Sign in to each with its own tool first. An AWS profile name picks a login, it doesn't make one.
+Sign in to each with its own tool first. An AWS profile name picks a login, it doesn't make one. The work login belongs to the folder in `CLAUDE_CONFIG_DIR`.
+
+Save this as `my-accounts.toml`.
 
 ```toml wrap
 # One agent for each of your accounts.
@@ -40,16 +42,16 @@ name = "desk"
   [[team.role]]
   name = "personal"
   replicas = 1
-  account_label = "personal"
   [team.role.runtime]
+  account_label = "personal"
   image = "claude"
   command = "claude"
 
   [[team.role]]
   name = "work"
   replicas = 1
-  account_label = "work"
   [team.role.runtime]
+  account_label = "work"
   image = "claude"
   command = "claude"
   env = { CLAUDE_CONFIG_DIR = "/path/to/your/work-config" }
@@ -57,8 +59,8 @@ name = "desk"
   [[team.role]]
   name = "bedrock"
   replicas = 1
-  account_label = "bedrock"
   [team.role.runtime]
+  account_label = "bedrock"
   image = "claude"
   command = "claude"
   backend = "bedrock"
@@ -72,6 +74,13 @@ name = "desk"
   command = "codex"
 ```
 
-Each agent signs in with its vendor's own tool, and that tool keeps the login. Marvel saves how your agents are started, so keep passwords and keys out of the file, the command and the first message. If the shell you start Marvel from has a key set, Marvel has it in memory while it runs, and so do the agents it starts.
+With Marvel started as in [See every agent on one screen](/one-screen/), start them and watch the list:
+
+```sh wrap
+marvel work my-accounts.toml
+marvel get sessions -w --columns name,state,health,backend
+```
+
+Each agent signs in with its vendor's own tool, and that tool keeps the login. Marvel saves how your agents are started, so keep passwords and keys out of the file, the command and the first message. If the shell you start Marvel from has a key set, Marvel has it in memory while it runs, tmux keeps it as well, and the agents it starts can have it too.
 
 [What else can it do?](/what-else/)

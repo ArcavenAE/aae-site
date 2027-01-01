@@ -28,7 +28,7 @@ const agents = rows.map((row) => {
     <div class="aae-steps-screen" data-screen={i}>
       <p>Inside desk-{a.role}:</p>
       <pre>{a.screen}</pre>
-      <button type="button" class="aae-steps-back" hidden>Ctrl-B d (moves this recording)</button>
+      <button type="button" class="aae-steps-back" hidden>Back to the list</button>
     </div>
   ))}
   <p class="aae-caption">Recorded output from a real run of {version.trim()}. The agents are plain shell programs.</p>
@@ -42,7 +42,10 @@ const agents = rows.map((row) => {
     let at = 0;
     const pick = (i) => {
       at = (i + rows.length) % rows.length;
-      rows.forEach((row, n) => row.toggleAttribute('aria-current', n === at));
+      rows.forEach((row, n) => {
+        if (n === at) row.setAttribute('aria-current', 'true');
+        else row.removeAttribute('aria-current');
+      });
     };
     const open = (i) => {
       pick(i);
