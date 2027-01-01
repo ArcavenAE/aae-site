@@ -57,8 +57,10 @@ fresh() {
   root=$(mktemp -d "$top/s.XXXXXX")
   w="$root/w"
   mkdir -p "$root/h" "$root/t" "$root/x" "$w"
+  : >"$root/h/.zshrc"
   block one-screen 'name = "demo-desk"' >"$w/marvel-demo.toml"
   block keep-working 'name = "my-accounts"' >"$w/my-accounts.toml"
+  sed -i 's/^name = "desk"$/name = "accounts"/' "$w/my-accounts.toml"
   reader -f /dev/null new-session -d -s w -x 120 -y 30 -c "$w" zsh -f
   sleep 1
   send 'unset TMUX TMUX_PANE' 1
@@ -152,6 +154,8 @@ show "work my-accounts.toml"
 result "refused: team desk already applied" 'already applied'
 send 'clear; marvel get sessions --columns name,state,health,backend' 3
 show "list"
+result "the four agents are listed beside the demo" 'accounts-codex-g1-0 +running'
+result "the demo is still listed" 'desk-writer-g1-0 +running'
 done_
 
 say "door two after the page's Remove the demo step"
@@ -164,26 +168,22 @@ show "work my-accounts.toml"
 result "refused: team desk already applied" 'already applied'
 send 'clear; marvel get sessions --columns name,state,health,backend' 3
 show "list"
-result "the four agents are listed" 'desk-codex-g1-0 +running'
+result "the four agents are listed" 'accounts-codex-g1-0 +running'
 done_
 
 say "how wide before -w shows more than name, state, health"
 fresh today
 demo
 watch_
-columns() { reader resize-window -t w -x "$1" -y 30; sleep 2.5; seen=$(reader capture-pane -p -t w); grep -m1 '^AGENT NAME' <<<"$seen" | awk -F'  +' '{print NF}'; }
-for width in 120 140 160 180 200 220 240 260 300; do
-  n=$(columns "$width")
-  echo "width $width: $n columns; $(grep -m1 'columns hidden' <<<"$(reader capture-pane -p -t w)")"
-  if ((n > 3)); then
-    for ((x = width - 19; x <= width; x++)); do
-      n=$(columns "$x")
-      if ((n > 3)); then echo "FIRST WIDTH with a fourth column: $x"; break; fi
-    done
-    columns "$x" >/dev/null
-    show "at $x"
-    break
-  fi
+header() { reader resize-window -t w -x "$1" -y 30; sleep 3; seen=$(reader capture-pane -p -t w | redact); grep -m1 'AGENT NAME' <<<"$seen"; }
+count() { header "$1" | awk -F'  +' '{print NF}'; }
+for width in 80 100 120 180 200 240; do
+  h=$(header "$width")
+  echo "width $width header: $h"
+done
+for ((x = 181; x <= 240; x++)); do
+  n=$(count "$x")
+  if ((n > 3)); then echo "FIRST WIDTH with a fourth column: $x"; header "$x"; break; fi
 done
 done_
 say done
