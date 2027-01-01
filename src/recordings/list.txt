@@ -1,0 +1,4 @@
+AGENT NAME        STATE    HEALTH
+desk-shell-g1-0   running  unknown
+desk-tester-g1-0  running  unknown
+desk-writer-g1-0  running  unknown

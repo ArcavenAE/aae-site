@@ -1,0 +1,21 @@
+---
+// A recording when its media is uploaded, with its caption. The slot holds saved
+// output from a real run, shown as plain text with or without the video. With
+// neither, nothing is drawn: no empty place and no caption with nothing above it.
+import { FRONT_DOOR_MEDIA_TAG } from '../media-tag.js';
+const { name, caption } = Astro.props;
+const shown = FRONT_DOOR_MEDIA_TAG !== '' || Astro.slots.has('default');
+const base = `/media/marvel/${FRONT_DOOR_MEDIA_TAG}/${name}`;
+---
+
+{shown && (
+  <figure class="aae-recording not-content">
+    {FRONT_DOOR_MEDIA_TAG && (
+      <>
+        <video controls muted playsinline preload="metadata" width="100%" src={`${base}.mp4`}></video>
+        <p class="aae-caption">{caption} <a href={`${base}.gif`}>The same recording as a GIF</a></p>
+      </>
+    )}
+    <slot />
+  </figure>
+)}

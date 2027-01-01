@@ -1,0 +1,15 @@
+---
+// The door one card's small moving picture: two lists from one real run, before
+// and after one stand-in agent went quiet, shown in turn.
+import before from '../recordings/quiet-before.txt?raw';
+import after from '../recordings/quiet-after.txt?raw';
+---
+
+<figure class="aae-picture">
+  <div class="aae-frames">
+    <pre class="aae-frame-before" aria-hidden="true">{before.trimEnd()}</pre>
+    <pre class="aae-frame-after">{after.trimEnd()}</pre>
+  </div>
+  <figcaption class="aae-caption">A real list. Stand-in agents, 10 second limit.</figcaption>
+  <label class="aae-pause aae-caption"><input type="checkbox" /> Pause the picture</label>
+</figure>

@@ -1,4 +1,4 @@
-"""Tests for the home page: its links resolve, every sidebar page is linked, and the first-slice note is gone.
+"""Tests for the front page and for /what-else/, which holds the list the front page used to carry.
 
 Needs the Python standard library only.
 
@@ -14,12 +14,8 @@ from test_pages import sidebar_group
 ROOT = Path(__file__).resolve().parent.parent
 HOME = ROOT / "src" / "content" / "docs" / "index.mdx"
 DOCS = ROOT / "src" / "content" / "docs"
-
-
-def hero_links():
-    text = HOME.read_text()
-    front = text.split("\n---\n", 1)[0]
-    return re.findall(r"^\s+link: (\S+)$", front, re.MULTILINE)
+WHAT_ELSE = DOCS / "what-else.md"
+DOORS = ROOT / "src" / "components" / "Doors.astro"
 
 
 PUBLIC = ROOT / "public"
@@ -28,6 +24,15 @@ HOME_GROUPS = ("Start here", "Stories", "Use cases", "director")
 
 def home_text():
     return HOME.read_text()
+
+
+def what_else_text():
+    return WHAT_ELSE.read_text() if WHAT_ELSE.is_file() else ""
+
+
+def front_page_text():
+    """The front page's own words: its MDX and the door cards it draws."""
+    return home_text() + (DOORS.read_text() if DOORS.is_file() else "")
 
 
 def home_links(text=None):
@@ -64,44 +69,59 @@ def unlinked_pages(links, groups):
     return missing
 
 
-class HomePage(unittest.TestCase):
-    def test_home_links_resolve(self):
-        """Every home link is a page that exists, and every page in the sidebar groups is linked, the reference excepted."""
-        links = home_links()
-        self.assertTrue(links, "the home page has no links")
+class WhatElsePage(unittest.TestCase):
+    def test_the_list_links_resolve_and_cover_the_sidebar(self):
+        """Every link is a page that exists, and every page in the sidebar groups is linked, the reference excepted."""
+        links = home_links(what_else_text())
+        self.assertTrue(links, "/what-else/ is absent or has no links")
         empty = [label for label in HOME_GROUPS if not sidebar_group(label)]
         self.assertEqual(empty, [], "sidebar groups that are absent or empty, so nothing is held to a link: " + ", ".join(empty))
         broken = unresolved_links(links)
         missing = unlinked_pages(links, HOME_GROUPS)
-        self.assertEqual(broken, [], "home links that name no page: " + ", ".join(broken))
-        self.assertEqual(missing, [], "pages in a sidebar group that the home page does not link: " + ", ".join(missing))
+        self.assertEqual(broken, [], "links that name no page: " + ", ".join(broken))
+        self.assertEqual(missing, [], "pages in a sidebar group that /what-else/ does not link: " + ", ".join(missing))
 
-
-    def test_the_hero_links_the_e1_tour(self):
-        self.assertIn("/e1-tour/", hero_links())
-
-    def test_the_hero_links_the_m3_tour(self):
-        self.assertIn("/m3-tour/", hero_links(), "the home page must link the M3 tour like the E1 one")
-
-    def test_the_m3_link_follows_the_e1_link(self):
-        links = hero_links()
-        self.assertIn("/m3-tour/", links)
+    def test_the_tours_keep_their_order(self):
+        links = home_links(what_else_text())
+        for slug in ("/e1-tour/", "/m3-tour/", "/c3-tour/"):
+            self.assertIn(slug, links)
         self.assertEqual(links.index("/m3-tour/"), links.index("/e1-tour/") + 1)
-
-    def test_the_hero_links_the_c3_tour_after_the_m3_one(self):
-        links = hero_links()
-        self.assertIn("/c3-tour/", links, "the home page must link the C3 tour")
         self.assertEqual(links.index("/c3-tour/"), links.index("/m3-tour/") + 1)
 
-    def test_every_hero_tour_link_has_a_page(self):
-        for link in hero_links():
-            if link.endswith("-tour/"):
-                with self.subTest(link=link):
-                    self.assertTrue((DOCS / f"{link.strip('/')}.md").exists())
 
-    def test_the_home_body_does_not_call_the_site_a_first_slice(self):
-        body = HOME.read_text().split("\n---\n", 1)[1]
-        self.assertNotIn("This site is a first slice", body)
+class FrontPage(unittest.TestCase):
+    def test_the_headline_and_the_line_under_it(self):
+        text = home_text()
+        self.assertIn("Bring your own tools.", text)
+        self.assertIn("If it runs in a terminal, Marvel runs it.", text)
+
+    def test_the_two_doors(self):
+        text = front_page_text()
+        for words in (
+            "See every agent on one screen, and spot the frozen ones.",
+            "Start your next agent through Marvel and it's on the list.",
+            "Hit your limit, keep working.",
+            "Marvel doesn't move the stopped agent's work for you.",
+        ):
+            with self.subTest(words=words):
+                self.assertIn(words, text)
+
+    def test_door_two_is_off_unless_the_build_switches_it_on(self):
+        self.assertTrue(DOORS.is_file(), "the door cards component is absent")
+        source = DOORS.read_text()
+        self.assertIn("import.meta.env.PUBLIC_DOOR_TWO === 'on'", source)
+        self.assertRegex(source, r"\{doorTwo && \(")
+
+    def test_every_link_resolves_and_the_rest_of_the_site_is_one_away(self):
+        links = home_links()
+        self.assertIn("/what-else/", links)
+        self.assertEqual(unresolved_links(links), [])
+
+    def test_no_word_the_reader_has_not_met_yet(self):
+        text = front_page_text()
+        self.assertTrue(DOORS.is_file(), "the door cards component is absent")
+        found = re.findall(r"\b(manifests?|seats?|workspaces?|clusters?|coming soon)\b", text, re.IGNORECASE)
+        self.assertEqual(found, [])
 
 
 class HomeParsing(unittest.TestCase):

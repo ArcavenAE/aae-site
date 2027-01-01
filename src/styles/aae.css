@@ -63,7 +63,7 @@
   color: var(--aae-steel-hi);
 }
 
-.sidebar-content .large {
+.sidebar-content .group-label .large {
   font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.12em;
@@ -88,6 +88,27 @@
   box-shadow: 0 0 6px 1px rgba(30, 139, 255, 0.7);
 }
 
+/* Starlight sets a heading and its link icon on one line. The divider belongs
+   under both, so on a linked heading it hangs from their wrapper. */
+.sl-markdown-content .sl-heading-wrapper > h2::after {
+  content: none;
+}
+
+.sl-markdown-content .sl-heading-wrapper.level-h2::after {
+  content: '';
+  display: block;
+  margin-top: 0.4rem;
+  width: min(100%, 12rem);
+  height: 1.4px;
+  background: var(--aae-accent);
+  box-shadow: 0 0 6px 1px rgba(30, 139, 255, 0.7);
+}
+
+/* A wrapped code block stops short of the copy button in its corner. */
+.expressive-code pre.wrap .ec-line .code {
+  padding-inline-end: 3.5rem;
+}
+
 :focus-visible {
   outline: 2px solid var(--aae-accent);
   outline-offset: 2px;
@@ -95,6 +116,146 @@
 
 .aae-org-line {
   margin-top: 1rem;
+  font-size: var(--sl-text-sm);
+  color: var(--aae-text-muted);
+}
+
+/* The front page's doors: side by side on a wide screen, stacked on a phone. */
+.aae-doors {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+}
+
+.aae-door {
+  border: 1px solid var(--aae-bevel);
+  border-radius: 0.5rem;
+  background: linear-gradient(to bottom, var(--aae-panel-a), var(--aae-panel-b));
+  padding: 1.25rem;
+}
+
+.aae-door h2 {
+  font-size: var(--sl-text-xl);
+  line-height: 1.25;
+  color: var(--sl-color-white);
+}
+
+.aae-door p {
+  margin-top: 0.75rem;
+}
+
+.aae-door a {
+  color: var(--aae-accent-soft);
+}
+
+/* Saved terminal output: never wrapped, scrolled when it is wider than its box. */
+.aae-picture pre,
+.aae-steps pre,
+.aae-recording pre {
+  overflow-x: auto;
+  white-space: pre;
+  font-family: var(--sl-font-mono, var(--sl-font-system-mono));
+  font-size: 0.7rem;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.aae-picture,
+.aae-recording,
+.aae-steps {
+  margin-top: 1rem;
+}
+
+.aae-picture .aae-frames,
+.aae-recording > pre,
+.aae-steps-list,
+.aae-steps-screen {
+  background: var(--aae-bg);
+  border: 1px solid var(--aae-bevel);
+  border-radius: 0.35rem;
+  padding: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.aae-caption {
+  font-size: var(--sl-text-xs);
+  color: var(--aae-text-muted);
+  margin-top: 0.4rem;
+}
+
+/* The two frames share one cell and take turns. */
+.aae-frames {
+  display: grid;
+  overflow-x: auto;
+}
+
+.aae-frames > pre {
+  grid-area: 1 / 1;
+  overflow: visible;
+}
+
+.aae-frame-before {
+  animation: aae-turn 6s steps(1, end) infinite;
+}
+
+.aae-frame-after {
+  animation: aae-turn 6s steps(1, end) infinite reverse;
+}
+
+@keyframes aae-turn {
+  0% { visibility: visible; }
+  50%, 100% { visibility: hidden; }
+}
+
+.aae-pause {
+  display: block;
+  cursor: pointer;
+}
+
+.aae-picture:has(.aae-pause input:checked) .aae-frames > pre {
+  animation-play-state: paused;
+}
+
+/* Less motion asked for: one still list, so there is nothing to pause. */
+@media (prefers-reduced-motion: reduce) {
+  .aae-frame-before { animation: none; visibility: hidden; }
+  .aae-frame-after { animation: none; }
+  .aae-pause { display: none; }
+}
+
+.aae-steps button {
+  display: block;
+  width: 100%;
+  background: none;
+  border: 0;
+  padding: 0.15rem 0.35rem;
+  color: var(--aae-text);
+  text-align: start;
+  cursor: pointer;
+}
+
+.aae-steps-list > pre {
+  padding: 0.15rem 0.35rem;
+}
+
+.aae-steps button[aria-current] {
+  background: var(--aae-chip-bg);
+  outline: 1px solid var(--aae-accent);
+}
+
+.aae-steps .aae-steps-back {
+  width: auto;
+  margin-top: 0.75rem;
+  border: 1px solid var(--aae-bevel);
+  border-radius: 0.35rem;
+  padding: 0.35rem 0.75rem;
+}
+
+.aae-steps [hidden] {
+  display: none;
+}
+
+.aae-small-print {
   font-size: var(--sl-text-sm);
   color: var(--aae-text-muted);
 }

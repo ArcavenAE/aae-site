@@ -1,0 +1,133 @@
+---
+title: See every agent on one screen, and spot the frozen ones.
+description: Start agents through Marvel, see them in one list, open one, and see which has gone quiet.
+---
+
+import Recording from '../../components/Recording.astro';
+import Steps from '../../components/Steps.astro';
+import quietAfter from '../../recordings/quiet-after.txt?raw';
+
+You have a dozen terminal windows open, one of the agents stopped twenty minutes ago, and you don't know which.
+
+Start your next agent through Marvel and it's on the list.
+
+## See it
+
+Move down the list and open an agent, as you would in your terminal.
+
+<Steps />
+
+<Recording name="onescreen1" caption="Three agents start and appear in the list. The typed | cat leaves out the lines above the list, which name the computer." />
+
+A quiet agent is marked `(stalled)`.
+
+<Recording name="onescreen2" caption="One stand-in agent goes quiet and is marked. The typed | cat leaves out the lines above the list, which name the computer.">
+  <pre>{quietAfter.trimEnd()}</pre>
+  <p class="aae-caption">Stand-in agents with a 10 second limit. One stopped reporting.</p>
+</Recording>
+
+An agent is marked when its file sets a time limit and its tool reports activity. A plain program is not marked. `(stalled)` means no activity was seen for that long: the agent may be stuck, or waiting for you.
+
+<Recording name="onescreen3" caption="Down, Enter, inside an agent, then Ctrl-B d back to the list. The lines above the list name the computer and are cropped from this recording." />
+
+<Recording name="onescreen4" caption="A window closes, and a new one lists the same agents, still running. The typed | cat leaves out the lines above the list, which name the computer." />
+
+## Try it
+
+No sign-in and no cost.
+
+```sh wrap
+brew install tmux
+brew tap arcavenae/tap && brew trust --tap arcavenae/tap
+brew install arcavenae/tap/marvel
+```
+
+This file starts three agents. The first name is the group's, so you can remove them all later. Save it as `marvel-demo.toml`.
+
+```toml wrap
+# This file starts three agents. Each one is a plain shell program.
+[workspace]
+name = "demo-desk"
+
+[[team]]
+name = "desk"
+
+  [[team.role]]
+  name = "writer"
+  replicas = 1
+  [team.role.runtime]
+  command = "sh"
+  args = ['-c', 'while true; do echo "writer working $(date +%T)"; sleep 2; done']
+
+  [[team.role]]
+  name = "tester"
+  replicas = 1
+  [team.role.runtime]
+  command = "sh"
+  args = ['-c', 'while true; do echo "tester working $(date +%T)"; sleep 2; done']
+
+  [[team.role]]
+  name = "shell"
+  replicas = 1
+  [team.role.runtime]
+  command = "sh"
+```
+
+Start Marvel. Skip this if you already run it; a second one is refused. `nohup` keeps it running after you close the window.
+
+```sh wrap
+nohup marvel daemon >>marvel.log 2>&1 &
+```
+
+Then, as a separate step:
+
+```sh
+marvel work marvel-demo.toml
+marvel get sessions -w
+```
+
+If it can't connect, wait a second and try again. If it still can't, look in `marvel.log`. The lines above the list are about Marvel; you can ignore them. At an ordinary window width you see the same three columns as the saved lists on this page, with a note of how many are hidden. A window about 200 wide shows more.
+
+Press the down arrow to pick an agent, then Enter to open it. To get back, press Ctrl-B, let go, then press d; the agent keeps running. Ctrl-B is tmux's usual key and yours may differ. If you're already in tmux, open a new terminal window outside it first.
+
+## End it
+
+- **Back to the list:** Ctrl-B, then d. Close the list: q. Nothing stops.
+- **End one program:** type `exit` in the `shell` agent. You drop into an ordinary shell, and the list shows `crashed`. After about a minute Marvel starts the program again.
+- **Remove the demo:** this ends its three agents and no others.
+
+```sh
+marvel delete workspace demo-desk
+```
+
+## Your first real agent
+
+Save this as `my-agent.toml`. It signs in with Claude Code's own login. It has been run only with a stand-in for `claude`, not with a real sign-in.
+
+```toml wrap
+# Your first real agent. Marvel marks it (stalled) after 10 minutes with no activity.
+[workspace]
+name = "my-agents"
+
+[[team]]
+name = "first"
+
+  [[team.role]]
+  name = "helper"
+  replicas = 1
+  activity_timeout = "10m"
+  [team.role.runtime]
+  image = "claude"
+  command = "claude"
+  context_feed = "statusline"
+  prompt = "Say hello, then wait for me."
+```
+
+```sh wrap
+marvel work my-agent.toml
+marvel get sessions -w --columns name,state,health,context,llm,account,tout,cost
+```
+
+Make the window about 120 wide for these columns. Some columns show `-` until there is a reading.
+
+[What else can it do?](/what-else/)

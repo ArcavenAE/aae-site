@@ -9,6 +9,7 @@ missing build passes on the one run where nothing was built.
 Run after a build: python3 -m unittest tests/test_built.py -v
 """
 
+import gzip
 import unittest
 from pathlib import Path
 
@@ -17,10 +18,23 @@ DOCS = ROOT / "src" / "content" / "docs"
 DIST = ROOT / "dist"
 
 
+def switched_on():
+    """Door two is on once its page is no longer a draft. Every check of it follows this."""
+    front = (DOCS / "keep-working.mdx").read_text().split("\n---\n", 1)[0]
+    return "draft: true" not in front.splitlines()
+
+
+def search_index():
+    """The text of the search index's page records, which the build writes gzipped."""
+    return [gzip.decompress(p.read_bytes()) for p in sorted(DIST.glob("pagefind/fragment/*.pf_fragment"))]
+
+
 def page_slugs():
     slugs = []
     for path in sorted(DOCS.rglob("*")):
         if path.suffix not in (".md", ".mdx"):
+            continue
+        if "draft: true" in path.read_text().split("\n---\n", 1)[0].splitlines():
             continue
         rel = path.relative_to(DOCS).with_suffix("").as_posix()
         slugs.append("" if rel == "index" else rel)
@@ -46,6 +60,35 @@ class BuiltPages(unittest.TestCase):
             if not (DIST / s / "index.html" if s else DIST / "index.html").is_file()
         ]
         self.assertEqual(missing, [], f"pages with no dist/<slug>/index.html: {missing}")
+
+
+class BuiltFrontPage(unittest.TestCase):
+    """The published build carries door two only once it is switched on."""
+
+    def front(self):
+        self.assertTrue((DIST / "index.html").is_file(), "dist/index.html is absent: run npm run build first")
+        return (DIST / "index.html").read_text()
+
+    def test_door_one_is_on_the_front_page(self):
+        self.assertIn("See every agent on one screen", self.front())
+
+    def test_the_door_two_page_is_built_and_listed_only_when_switched_on(self):
+        on = switched_on()
+        self.assertEqual((DIST / "keep-working" / "index.html").is_file(), on)
+        listed = any("/keep-working/" in p.read_text() for p in DIST.glob("sitemap*.xml"))
+        self.assertEqual(listed, on)
+        self.assertEqual("/keep-working/" in self.front(), on)
+
+    def test_door_two_is_on_the_front_page_only_when_switched_on(self):
+        page = self.front()
+        self.assertEqual("Hit your limit" in page, switched_on())
+        self.assertEqual("your own subscription is used up" in page, switched_on())
+
+    def test_search_holds_door_two_only_when_switched_on(self):
+        records = search_index()
+        # The control: the records are readable, and hold a page that is published.
+        self.assertTrue(any(b'"url":"/one-screen/"' in r for r in records), "no search record for /one-screen/")
+        self.assertEqual(any(b'"url":"/keep-working/"' in r for r in records), switched_on())
 
 
 if __name__ == "__main__":
