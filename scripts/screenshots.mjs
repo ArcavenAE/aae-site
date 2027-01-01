@@ -31,7 +31,8 @@ const chrome = spawn(process.env.CHROME || 'google-chrome', [
 ], { stdio: 'ignore' });
 
 async function debuggerUrl() {
-  for (let i = 0; i < 100; i += 1) {
+  // 30 seconds: a busy CI runner has taken more than 10 to start Chrome.
+  for (let i = 0; i < 300; i += 1) {
     try {
       const [port] = readFileSync(join(profile, 'DevToolsActivePort'), 'utf8').split('\n');
       const pages = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
