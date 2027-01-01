@@ -98,3 +98,36 @@
   font-size: var(--sl-text-sm);
   color: var(--aae-text-muted);
 }
+
+/* The front page's doors: side by side on a wide screen, stacked on a phone. */
+.aae-doors {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+}
+
+.aae-door {
+  border: 1px solid var(--aae-bevel);
+  border-radius: 0.5rem;
+  background: linear-gradient(to bottom, var(--aae-panel-a), var(--aae-panel-b));
+  padding: 1.25rem;
+}
+
+.aae-door h2 {
+  font-size: var(--sl-text-xl);
+  line-height: 1.25;
+  color: var(--sl-color-white);
+}
+
+.aae-door p {
+  margin-top: 0.75rem;
+}
+
+.aae-door .aae-pain {
+  color: var(--aae-text-muted);
+}
+
+.aae-small-print {
+  font-size: var(--sl-text-sm);
+  color: var(--aae-text-muted);
+}

@@ -122,6 +122,31 @@ jobs:
           path: dist
           if-no-files-found: error
 
+      # For a pull request's reader: the front page at phone and desktop width,
+      # as published and with door two switched on. The second build goes to its
+      # own directory, so dist/ is unchanged. Runs the runner's own Chrome.
+      - name: Screenshots
+        if: github.event_name == 'pull_request'
+        env:
+          ASTRO_TELEMETRY_DISABLED: '1'
+        run: |
+          set -euo pipefail
+          PUBLIC_DOOR_TWO=on npm run build -- --outDir dist-door-two
+          grep -q 'Hit your limit' dist-door-two/index.html
+          python3 -m http.server 8001 --bind 127.0.0.1 -d dist >/dev/null 2>&1 & published=$!
+          python3 -m http.server 8002 --bind 127.0.0.1 -d dist-door-two >/dev/null 2>&1 & switched=$!
+          trap 'kill "$published" "$switched"' EXIT
+          sleep 2
+          node scripts/screenshots.mjs http://127.0.0.1:8001 screenshots published / /what-else/
+          node scripts/screenshots.mjs http://127.0.0.1:8002 screenshots door-two-on /
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: github.event_name == 'pull_request'
+        with:
+          name: screenshots
+          path: screenshots
+          if-no-files-found: error
+
       # The 404 page's canonical link names /404/, which is built as 404.html.
       # Pages link media by root-relative paths under /media/. The Worker serves
       # those from R2, so dist holds no file for them and the offline check skips them.
