@@ -30,7 +30,7 @@ A window list tells you a program is there. This list also tells you how full ea
 - The reader: read an 8,000-line ledger 500 lines at a time and say one thing after each part.
 - The helper: say hello in one line, then wait.
 
-The run cost $1.03 by marvel's estimate at list price: $0.62 for the reader, $0.40 for the writer and under a cent for the helper. By the end all three have stopped working, and LAST-TURN shows how long each has been quiet.
+The run cost $1.03 by Claude Code's own estimate at list price, as the list showed it: $0.62 for the reader, $0.40 for the writer and under a cent for the helper. By the end all three have stopped working, and LAST-TURN shows how long each has been quiet.
 
 ### What the columns say
 
@@ -39,7 +39,7 @@ The run cost $1.03 by marvel's estimate at list price: $0.62 for the reader, $0.
 - **CTX%**: the share of the model's whole context window in use. It is not the room left. These agents were set to make room near 500,000 tokens, half of a 1,000,000 window.
 - **LLM**: the model.
 - **TOUT**: tokens the agent has written. marvel reads this number only every 30 seconds, so it shows `-` at first, and later it can jump for two agents at once while nothing else moves.
-- **COST**: Claude Code's own running total at list price. It is not a bill.
+- **COST**: Claude Code's own estimate at list price, added up as the agent runs. It is not a bill.
 - **LAST-TURN**: how long since the agent's cost or model time last changed.
 
 `~` marks an estimate and `-` means no reading yet.
@@ -143,12 +143,6 @@ An agent is marked when its file sets a time limit and its tool reports activity
 
 No sign-in and no cost.
 
-Already running Claude Code agents through Marvel, with `context_feed = "statusline"` in their file? This shows the columns from the video:
-
-```sh wrap
-marvel get sessions -w --columns name,state,context,llm,tout,cost,last-turn
-```
-
 ```sh wrap
 brew install tmux
 brew tap arcavenae/tap && brew trust --tap arcavenae/tap
@@ -242,5 +236,11 @@ marvel get sessions -w --columns name,state,health,context,llm,account,tout,cost
 ```
 
 Make the window about 120 wide for these columns. Some columns show `-` until there is a reading.
+
+To see the same columns as the video:
+
+```sh wrap
+marvel get sessions -w --columns name,state,context,llm,tout,cost,last-turn
+```
 
 [What else can it do?](/what-else/)
