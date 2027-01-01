@@ -1,0 +1,47 @@
+# A throwaway proof for ArcavenAE/marvel#1926, never merged: does a job that
+# sets continue-on-error, and then fails or times out in a step, still let a
+# job that needs it run? The control has no continue-on-error.
+name: needs-proof
+
+on:
+  push:
+    branches: [build/aae-site/i1357-needs-proof]
+
+permissions:
+  contents: read
+
+jobs:
+  fails:
+    runs-on: ubuntu-26.04
+    continue-on-error: true
+    timeout-minutes: 5
+    steps:
+      - run: exit 1
+
+  times-out:
+    runs-on: ubuntu-26.04
+    continue-on-error: true
+    timeout-minutes: 5
+    steps:
+      - run: sleep 180
+        timeout-minutes: 1
+
+  after:
+    needs: [fails, times-out]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - run: echo "ran. fails=${{ needs.fails.result }} times-out=${{ needs.times-out.result }}"
+
+  control-fails:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - run: exit 1
+
+  control-after:
+    needs: [control-fails]
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    steps:
+      - run: echo "ran"
