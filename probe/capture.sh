@@ -62,51 +62,17 @@ up() { (cd "$w" && m marvel daemon >marvel.log 2>&1 &) ; sleep 5; }
 down() { m marvel stop --teardown; sleep 4; }
 cols=name,state,health
 
-say "door one: the demo file"
+say "backend mismatch, on a stand-in for claude"
+printf '%s\n' '# One agent declared for your normal sign-in, whose settings point at Bedrock.' \
+  '[workspace]' 'name = "demo-desk"' '' '[[team]]' 'name = "desk"' '' '  [[team.role]]' '  name = "helper"' \
+  '  replicas = 1' '  backend = "default"' '  env = { CLAUDE_CODE_USE_BEDROCK = "1" }' '  [team.role.runtime]' \
+  '  image = "claude"' '  command = "claude"' >"$w/mismatch.toml"
 up
-(cd "$w" && m marvel work marvel-demo.toml)
-sleep 7
-m marvel get sessions --columns $cols | tee "$out/list.txt"
-for a in shell tester writer; do
-  say "screen of desk-$a"
-  m marvel capture "demo-desk/desk-$a-g1-0" | tee "$out/screen-$a.txt" | tail -6
-done
-
-say "ending one program: exit in the shell agent"
-m marvel inject demo-desk/desk-shell-g1-0 exit --key Enter
-sleep 3
-m marvel get sessions --columns $cols
-sleep 45
-say "45 seconds later"
-m marvel get sessions --columns $cols,age
-
-say "the first real agent file, with a stand-in for claude"
-(cd "$w" && m marvel work my-agent.toml)
+(cd "$w" && m marvel work mismatch.toml)
 sleep 6
-m marvel get sessions --columns name,state,health,context,llm,account,tout,cost
-
-say "removing the demo leaves the other group"
-m marvel delete workspace demo-desk
-sleep 6
-m marvel get sessions --columns $cols
-down
-
-say "the quiet agent"
-up
-(cd "$w" && m marvel work stall.toml)
-sleep 6
-m marvel get sessions --columns $cols | tee "$out/quiet-before.txt"
-sleep 30
-m marvel get sessions --columns $cols | tee "$out/quiet-after.txt"
+m marvel get sessions --columns $cols,llm | tee "$out/mismatch-list.txt"
+m marvel backend verify 2>&1 | tee "$out/mismatch-verify.txt"
 down
 m marvel version | head -1 >"$out/version.txt"
 
-say "computer name in a saved file?"
-grep -l -- "$host" "$out"/* || echo "none"
-
-say "the Homebrew lines"
-export PATH="/home/linuxbrew/.linuxbrew/bin:$PATH"
-export HOMEBREW_NO_AUTO_UPDATE=1
-brew tap arcavenae/tap && brew trust --tap arcavenae/tap && brew install arcavenae/tap/marvel && "$(brew --prefix)/bin/marvel" version
-echo "brew rc=$?"
 exit 0
