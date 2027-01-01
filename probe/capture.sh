@@ -65,8 +65,8 @@ cols=name,state,health
 say "backend mismatch, on a stand-in for claude"
 printf '%s\n' '# One agent declared for your normal sign-in, whose settings point at Bedrock.' \
   '[workspace]' 'name = "demo-desk"' '' '[[team]]' 'name = "desk"' '' '  [[team.role]]' '  name = "helper"' \
-  '  replicas = 1' '  backend = "default"' '  env = { CLAUDE_CODE_USE_BEDROCK = "1" }' '  [team.role.runtime]' \
-  '  image = "claude"' '  command = "claude"' >"$w/mismatch.toml"
+  '  replicas = 1' '  [team.role.runtime]' '  image = "claude"' '  command = "claude"' \
+  '  backend = "default"' '  env = { CLAUDE_CODE_USE_BEDROCK = "1" }' >"$w/mismatch.toml"
 up
 (cd "$w" && m marvel work mismatch.toml)
 sleep 6
