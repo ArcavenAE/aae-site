@@ -37,7 +37,7 @@ Save this as `my-accounts.toml`.
 name = "my-accounts"
 
 [[team]]
-name = "desk"
+name = "accounts"
 
   [[team.role]]
   name = "personal"
@@ -81,6 +81,6 @@ marvel work my-accounts.toml
 marvel get sessions -w --columns name,state,health,backend
 ```
 
-Each agent signs in with its vendor's own tool, and that tool keeps the login. Marvel saves how your agents are started, so keep passwords and keys out of the file, the command and the first message. If the shell you start Marvel from has a key set, Marvel has it in memory while it runs, tmux keeps it as well, and the agents it starts can have it too.
+Each agent signs in with its vendor's own tool, and that tool keeps the login. Marvel saves how your agents are started, so keep passwords and keys out of the file, the command and the first message. If the shell you start Marvel from has a key set, Marvel has it in memory while it runs. tmux and the agents it starts may have it too, depending on your secret settings.
 
 [What else can it do?](/what-else/)

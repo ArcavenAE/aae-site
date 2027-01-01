@@ -2,9 +2,10 @@
 // The two doors on the front page. A card gets its link when its page exists.
 //
 // Door two stays out of the published site until its file has been run with real
-// accounts. To switch it on, build with PUBLIC_DOOR_TWO=on, which CI does for
-// one set of screenshots only; to publish it, set that on the Build step in
-// .github/workflows/site.yml.
+// accounts. Switching it on takes two edits: remove `draft: true` from
+// src/content/docs/keep-working.mdx, and set PUBLIC_DOOR_TWO: 'on' on the Build
+// step in .github/workflows/site.yml. CI also sets the variable for one set of
+// screenshots.
 import CardPicture from './CardPicture.astro';
 const doorTwo = import.meta.env.PUBLIC_DOOR_TWO === 'on';
 ---
