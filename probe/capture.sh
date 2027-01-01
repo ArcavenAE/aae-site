@@ -70,7 +70,7 @@ printf '%s\n' '# One agent declared for your normal sign-in, whose settings poin
 up
 (cd "$w" && m marvel work mismatch.toml)
 sleep 6
-m marvel get sessions --columns $cols,llm | tee "$out/mismatch-list.txt"
+m marvel get sessions --columns $cols,backend | tee "$out/mismatch-list.txt"
 m marvel backend verify 2>&1 | tee "$out/mismatch-verify.txt"
 down
 m marvel version | head -1 >"$out/version.txt"
