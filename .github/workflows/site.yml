@@ -131,14 +131,17 @@ jobs:
           ASTRO_TELEMETRY_DISABLED: '1'
         run: |
           set -euo pipefail
+          # In the runner's copy only: the draft line is what keeps the page out.
+          sed -i '/^draft: true$/d' src/content/docs/keep-working.mdx
           PUBLIC_DOOR_TWO=on npm run build -- --outDir dist-door-two
           grep -q 'Hit your limit' dist-door-two/index.html
+          test -f dist-door-two/keep-working/index.html
           python3 -m http.server 8001 --bind 127.0.0.1 -d dist >/dev/null 2>&1 & published=$!
           python3 -m http.server 8002 --bind 127.0.0.1 -d dist-door-two >/dev/null 2>&1 & switched=$!
           trap 'kill "$published" "$switched"' EXIT
           sleep 2
-          node scripts/screenshots.mjs http://127.0.0.1:8001 screenshots published / /what-else/
-          node scripts/screenshots.mjs http://127.0.0.1:8002 screenshots door-two-on /
+          node scripts/screenshots.mjs http://127.0.0.1:8001 screenshots published / /what-else/ /one-screen/
+          node scripts/screenshots.mjs http://127.0.0.1:8002 screenshots door-two-on / /keep-working/
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: github.event_name == 'pull_request'

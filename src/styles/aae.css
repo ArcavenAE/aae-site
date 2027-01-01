@@ -63,7 +63,7 @@
   color: var(--aae-steel-hi);
 }
 
-.sidebar-content .large {
+.sidebar-content .large:not([aria-current='page']) {
   font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.12em;
@@ -123,8 +123,104 @@
   margin-top: 0.75rem;
 }
 
-.aae-door .aae-pain {
+.aae-door a {
+  color: var(--aae-accent-soft);
+}
+
+/* Saved terminal output: never wrapped, scrolled when it is wider than its box. */
+.aae-picture pre,
+.aae-steps pre,
+.aae-recording pre {
+  overflow-x: auto;
+  white-space: pre;
+  font-family: var(--sl-font-mono);
+  font-size: 0.7rem;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.aae-picture,
+.aae-recording,
+.aae-steps {
+  margin-top: 1rem;
+}
+
+.aae-picture .aae-frames,
+.aae-recording > pre,
+.aae-steps-list,
+.aae-steps-screen {
+  background: var(--aae-bg);
+  border: 1px solid var(--aae-bevel);
+  border-radius: 0.35rem;
+  padding: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.aae-caption {
+  font-size: var(--sl-text-xs);
   color: var(--aae-text-muted);
+  margin-top: 0.4rem;
+}
+
+/* The two frames share one cell and take turns. */
+.aae-frames {
+  display: grid;
+  overflow-x: auto;
+}
+
+.aae-frames > pre {
+  grid-area: 1 / 1;
+  overflow: visible;
+}
+
+.aae-frame-before {
+  animation: aae-turn 6s steps(1, end) infinite;
+}
+
+.aae-frame-after {
+  animation: aae-turn 6s steps(1, end) infinite reverse;
+}
+
+@keyframes aae-turn {
+  0% { visibility: visible; }
+  50%, 100% { visibility: hidden; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aae-frame-before { animation: none; visibility: hidden; }
+  .aae-frame-after { animation: none; }
+}
+
+.aae-steps button {
+  display: block;
+  width: 100%;
+  background: none;
+  border: 0;
+  padding: 0.15rem 0.35rem;
+  color: var(--aae-text);
+  text-align: start;
+  cursor: pointer;
+}
+
+.aae-steps-list > pre {
+  padding: 0.15rem 0.35rem;
+}
+
+.aae-steps button[aria-current] {
+  background: var(--aae-chip-bg);
+  outline: 1px solid var(--aae-accent);
+}
+
+.aae-steps .aae-steps-back {
+  width: auto;
+  margin-top: 0.75rem;
+  border: 1px solid var(--aae-bevel);
+  border-radius: 0.35rem;
+  padding: 0.35rem 0.75rem;
+}
+
+.aae-steps [hidden] {
+  display: none;
 }
 
 .aae-small-print {

@@ -1,0 +1,77 @@
+---
+title: Hit your limit, keep working.
+description: One list for agents on your own accounts, so the others carry on when one is used up.
+# Not published until the file below has been run with real accounts.
+draft: true
+---
+
+import Recording from '../../components/Recording.astro';
+import list from '../../recordings/mismatch-list.txt?raw';
+import verify from '../../recordings/mismatch-verify.txt?raw';
+
+It's 2:40, your own subscription is used up until 5, and your work's enterprise account is sitting in another window.
+
+Agents on your other accounts keep going. Marvel doesn't move the stopped agent's work for you.
+
+## See it
+
+An agent whose settings point somewhere other than you declared is marked. This checks the backend, not who is signed in.
+
+<Recording name="mismatch">
+  <pre>{list.trimEnd()}</pre>
+  <pre>{verify.trimEnd()}</pre>
+  <p class="aae-caption">A real run with a stand-in for Claude Code: no sign-in and no model.</p>
+</Recording>
+
+## Try it
+
+These are your own accounts, for example your personal plan, your work's enterprise account and Bedrock, each used through that vendor's own sign-in. Check your provider's terms.
+
+Sign in to each with its own tool first. An AWS profile name picks a login, it doesn't make one.
+
+```toml
+# One agent for each of your accounts.
+[workspace]
+name = "my-accounts"
+
+[[team]]
+name = "desk"
+
+  [[team.role]]
+  name = "personal"
+  replicas = 1
+  account_label = "personal"
+  [team.role.runtime]
+  image = "claude"
+  command = "claude"
+
+  [[team.role]]
+  name = "work"
+  replicas = 1
+  account_label = "work"
+  [team.role.runtime]
+  image = "claude"
+  command = "claude"
+  env = { CLAUDE_CONFIG_DIR = "/path/to/your/work-config" }
+
+  [[team.role]]
+  name = "bedrock"
+  replicas = 1
+  account_label = "bedrock"
+  [team.role.runtime]
+  image = "claude"
+  command = "claude"
+  backend = "bedrock"
+  env = { CLAUDE_CODE_USE_BEDROCK = "1", AWS_PROFILE = "your-profile" }
+
+  [[team.role]]
+  name = "codex"
+  replicas = 1
+  [team.role.runtime]
+  image = "codex"
+  command = "codex"
+```
+
+Each agent signs in with its vendor's own tool, and that tool keeps the login. Marvel saves how your agents are started, so keep passwords and keys out of the file, the command and the first message. If the shell you start Marvel from has a key set, Marvel has it in memory while it runs, and so do the agents it starts.
+
+[What else can it do?](/what-else/)

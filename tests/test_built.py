@@ -22,6 +22,8 @@ def page_slugs():
     for path in sorted(DOCS.rglob("*")):
         if path.suffix not in (".md", ".mdx"):
             continue
+        if "\ndraft: true\n" in path.read_text().split("\n---\n", 1)[0]:
+            continue
         rel = path.relative_to(DOCS).with_suffix("").as_posix()
         slugs.append("" if rel == "index" else rel)
     return slugs
@@ -57,6 +59,12 @@ class BuiltFrontPage(unittest.TestCase):
 
     def test_door_one_is_on_the_front_page(self):
         self.assertIn("See every agent on one screen", self.front())
+
+    def test_the_door_two_page_is_not_built_or_listed(self):
+        self.assertFalse((DIST / "keep-working").exists())
+        listed = [p.name for p in sorted(DIST.glob("sitemap*.xml")) if "keep-working" in p.read_text()]
+        self.assertEqual(listed, [])
+        self.assertNotIn("keep-working", self.front())
 
     def test_door_two_is_not_published(self):
         page = self.front()

@@ -5,20 +5,24 @@
 // accounts. To switch it on, build with PUBLIC_DOOR_TWO=on, which CI does for
 // one set of screenshots only; to publish it, set that on the Build step in
 // .github/workflows/site.yml.
+import CardPicture from './CardPicture.astro';
 const doorTwo = import.meta.env.PUBLIC_DOOR_TWO === 'on';
 ---
 
 <div class="aae-doors not-content">
   <section class="aae-door">
     <h2>See every agent on one screen, and spot the frozen ones.</h2>
+    <p>You have a dozen terminal windows open, one of the agents stopped twenty minutes ago, and you don't know which.</p>
     <p>Start your next agent through Marvel and it's on the list.</p>
-    <p class="aae-pain">You have a dozen terminal windows open, one of the agents stopped twenty minutes ago, and you don't know which.</p>
+    <CardPicture />
+    <p><a href="/one-screen/">See how it works</a></p>
   </section>
   {doorTwo && (
     <section class="aae-door">
       <h2>Hit your limit, keep working.</h2>
+      <p>It's 2:40, your own subscription is used up until 5, and your work's enterprise account is sitting in another window.</p>
       <p>Agents on your other accounts keep going. Marvel doesn't move the stopped agent's work for you.</p>
-      <p class="aae-pain">It's 2:40, your own subscription is used up until 5, and your work's enterprise account is sitting in another window.</p>
+      <p><a href="/keep-working/">See how it works</a></p>
     </section>
   )}
 </div>

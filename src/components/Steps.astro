@@ -1,0 +1,75 @@
+---
+// Step through the list with the keys a reader will use. Every screen is saved
+// output from one real run. Without scripts all of it is on the page as text.
+import list from '../recordings/list.txt?raw';
+import shell from '../recordings/screen-shell.txt?raw';
+import tester from '../recordings/screen-tester.txt?raw';
+import writer from '../recordings/screen-writer.txt?raw';
+import version from '../recordings/version.txt?raw';
+
+const [header, ...rows] = list.trimEnd().split('\n');
+const screens = { shell, tester, writer };
+const agents = rows.map((row) => {
+  const role = row.split(/\s+/)[0].split('-')[1];
+  const lines = screens[role].trimEnd().split('\n').slice(-8);
+  return { row, role, screen: lines.join('\n') };
+});
+---
+
+<div class="aae-steps not-content">
+  <div class="aae-steps-list">
+    <pre>{header}</pre>
+    {agents.map((a, i) => (
+      <button type="button" data-agent={i} aria-current={i === 0 ? 'true' : undefined}><pre>{a.row}</pre></button>
+    ))}
+    <p class="aae-steps-help" hidden>Tap an agent to open it, or use the arrow keys and Enter.</p>
+  </div>
+  {agents.map((a, i) => (
+    <div class="aae-steps-screen" data-screen={i}>
+      <p>Inside desk-{a.role}:</p>
+      <pre>{a.screen}</pre>
+      <button type="button" class="aae-steps-back" hidden>Ctrl-B d (moves this recording)</button>
+    </div>
+  ))}
+  <p class="aae-caption">Recorded output from a real run of {version.trim()}. The agents are plain shell programs.</p>
+</div>
+
+<script>
+  for (const root of document.querySelectorAll('.aae-steps')) {
+    const list = root.querySelector('.aae-steps-list');
+    const rows = [...list.querySelectorAll('button')];
+    const screens = [...root.querySelectorAll('.aae-steps-screen')];
+    let at = 0;
+    const pick = (i) => {
+      at = (i + rows.length) % rows.length;
+      rows.forEach((row, n) => row.toggleAttribute('aria-current', n === at));
+    };
+    const open = (i) => {
+      pick(i);
+      list.hidden = true;
+      screens.forEach((screen, n) => { screen.hidden = n !== at; });
+      screens[at].querySelector('button').focus();
+    };
+    const back = () => {
+      list.hidden = false;
+      screens.forEach((screen) => { screen.hidden = true; });
+      rows[at].focus();
+    };
+    screens.forEach((screen) => {
+      screen.hidden = true;
+      const button = screen.querySelector('button');
+      button.hidden = false;
+      button.addEventListener('click', back);
+    });
+    list.querySelector('.aae-steps-help').hidden = false;
+    rows.forEach((row, i) => {
+      row.addEventListener('click', () => open(i));
+      row.addEventListener('keydown', (event) => {
+        if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
+        event.preventDefault();
+        pick(at + (event.key === 'ArrowDown' ? 1 : -1));
+        rows[at].focus();
+      });
+    });
+  }
+</script>

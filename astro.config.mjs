@@ -25,6 +25,8 @@ export default defineConfig({
         Footer: './src/components/Footer.astro',
       },
       sidebar: [
+        { slug: 'one-screen' },
+        ...(process.env.PUBLIC_DOOR_TWO === 'on' ? [{ slug: 'keep-working' }] : []),
         { slug: 'what-else' },
         { label: 'Start here', items: [{ slug: 'e1-tour' }, { slug: 'm3-tour' }, { slug: 'c3-tour' }, { slug: 'c1-tour' }, { slug: 'e2-tour' }, { slug: 'about' }] },
         { label: 'Stories', items: [{ slug: 'handoff' }, { slug: 'budgets' }, { slug: 'fleet-view' }, { slug: 'harnesses' }] },

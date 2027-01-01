@@ -91,6 +91,20 @@ try {
       const file = join(out, `${slug}-${w.name}-${label}.png`);
       writeFileSync(file, Buffer.from(data, 'base64'));
       console.log(`wrote ${file}`);
+      // A narrow screen hides the sidebar behind a button: show it open too.
+      if (w.mobile && path !== '/') {
+        const { result } = await send('Runtime.evaluate', {
+          expression: "(() => { const b = document.querySelector('starlight-menu-button button'); if (b) b.click(); return !!b; })()",
+          returnByValue: true,
+        });
+        if (result.value) {
+          await sleep(400);
+          const menu = await send('Page.captureScreenshot', { format: 'png' });
+          const open = join(out, `${slug}-${w.name}-menu-${label}.png`);
+          writeFileSync(open, Buffer.from(menu.data, 'base64'));
+          console.log(`wrote ${open}`);
+        }
+      }
     }
   }
   socket.close();
