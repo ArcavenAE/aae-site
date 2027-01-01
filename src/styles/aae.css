@@ -88,6 +88,27 @@
   box-shadow: 0 0 6px 1px rgba(30, 139, 255, 0.7);
 }
 
+/* Starlight sets a heading and its link icon on one line. The divider belongs
+   under both, so on a linked heading it hangs from their wrapper. */
+.sl-markdown-content .sl-heading-wrapper > h2::after {
+  content: none;
+}
+
+.sl-markdown-content .sl-heading-wrapper.level-h2::after {
+  content: '';
+  display: block;
+  margin-top: 0.4rem;
+  width: min(100%, 12rem);
+  height: 1.4px;
+  background: var(--aae-accent);
+  box-shadow: 0 0 6px 1px rgba(30, 139, 255, 0.7);
+}
+
+/* A wrapped code block stops short of the copy button in its corner. */
+.expressive-code pre.wrap .ec-line .code {
+  padding-inline-end: 3.5rem;
+}
+
 :focus-visible {
   outline: 2px solid var(--aae-accent);
   outline-offset: 2px;

@@ -104,7 +104,7 @@ marvel delete workspace demo-desk
 
 Save this as `my-agent.toml`. It signs in with Claude Code's own login. It has been run only with a stand-in for `claude`, not with a real sign-in.
 
-```toml
+```toml wrap
 # Your first real agent. Marvel marks it (stalled) after 10 minutes with no activity.
 [workspace]
 name = "my-agents"
@@ -123,7 +123,7 @@ name = "first"
   prompt = "Say hello, then wait for me."
 ```
 
-```sh
+```sh wrap
 marvel work my-agent.toml
 marvel get sessions -w --columns name,state,health,context,llm,account,tout,cost
 ```
