@@ -1,0 +1,30 @@
+name: Window probe
+
+# On this probe branch only; the branch gets no pull request.
+on:
+  push:
+    branches: [build/aae-site/i1357-claims-probe]
+
+permissions:
+  contents: read
+
+jobs:
+  window:
+    name: The daemon and a closed window, under zsh
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Tools
+        run: |
+          if ! command -v tmux || ! command -v zsh; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq tmux zsh
+          fi
+          tmux -V
+          zsh --version
+
+      - name: Run
+        run: bash probe/window.sh
