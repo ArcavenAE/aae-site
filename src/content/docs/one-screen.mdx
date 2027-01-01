@@ -18,8 +18,15 @@ A window list tells you a program is there. This list also tells you how full ea
 {/* How this recording was made: one real run of three Claude Code agents, signed in, on a private marvel daemon built from marvel's main at 20f0c60a, recorded with asciinema and rendered with agg and ffmpeg. The automatic build cannot sign in, so it does not re-record it. Nothing was cut from the run. The lines above the list are cropped because they name the computer. The agents' footer prints nothing, so no account or path detail shows. Fallback fonts for two of Claude Code's symbols were added at render time. The files are committed under public/recordings/. */}
 
 <figure class="aae-recording not-content">
-  <video controls muted playsinline preload="none" width="100%" poster="/recordings/onescreen-real.png" src="/recordings/onescreen-real.mp4"></video>
+  <video aria-describedby="onescreen-real-steps" controls muted playsinline preload="none" width="100%" poster="/recordings/onescreen-real.png" src="/recordings/onescreen-real.mp4"></video>
   <p class="aae-caption">Three real Claude Code agents start, one is opened, and the list comes back. One real run with nothing cut. The lines above the list name the computer and are cropped. <a href="/recordings/onescreen-real.gif">The same recording as a GIF</a></p>
+  <ol id="onescreen-real-steps" class="aae-caption">
+    <li>A shell starts the three agents from their file, then opens the list.</li>
+    <li>The helper, reader and writer appear. Their numbers move: the reader's CTX% climbs to 45, drops to 0 and reads 5, and TOUT appears after about 30 seconds.</li>
+    <li>Once the agents have stopped, the highlight moves down to the writer and Enter opens it.</li>
+    <li>The writer's screen shows the heading "Shelf notes: done" and three lines.</li>
+    <li>The list comes back and is closed.</li>
+  </ol>
 </figure>
 
 **The keys.** The down arrow moves the highlight, Enter opens the highlighted agent, and Ctrl-B then d goes back to the list. The screen opened in the video is the writer's, which was asked for the shelf notes and the archive.
@@ -30,7 +37,7 @@ A window list tells you a program is there. This list also tells you how full ea
 - The reader: read an 8,000-line ledger 500 lines at a time and say one thing after each part.
 - The helper: say hello in one line, then wait.
 
-The run cost $1.03 by Claude Code's own estimate at list price, as the list showed it: $0.62 for the reader, $0.40 for the writer and under a cent for the helper. By the end all three have stopped working, and LAST-TURN shows how long each has been quiet.
+The run cost about $1.02 by Claude Code's own estimate at list price, added up from the list: $0.62 for the reader, $0.40 for the writer and under a cent for the helper. By the end all three have stopped working, and LAST-TURN shows how long each has been quiet.
 
 ### What the columns say
 
@@ -38,19 +45,20 @@ The run cost $1.03 by Claude Code's own estimate at list price, as the list show
 - **STATE**: whether the program is running.
 - **CTX%**: the share of the model's whole context window in use. It is not the room left. These agents were set to make room near 500,000 tokens, half of a 1,000,000 window.
 - **LLM**: the model.
-- **TOUT**: tokens the agent has written. marvel reads this number only every 30 seconds, so it shows `-` at first, and later it can jump for two agents at once while nothing else moves.
+- **TOUT**: tokens the agent has written. marvel reads this number only every 30 seconds, so it shows `-` at first, and later two agents' numbers can jump on the same refresh.
 - **COST**: Claude Code's own estimate at list price, added up as the agent runs. It is not a bill.
 - **LAST-TURN**: how long since the agent's cost or model time last changed.
 
 `~` marks an estimate and `-` means no reading yet.
 
-**The reader's 45, then 0, then 5 percent** is the agent summarising its own history to free space. The list shows 0 for a moment, then 5. That is normal.
+**The reader's 45, then 0, then 5 percent** is the agent summarising its own history to free space. The list shows 0 for a moment, then 5. That is expected when an agent makes room.
 
 <details>
 <summary>The team file for this run, shortened (not run in this shortened form)</summary>
 
 ```toml wrap
 # Shortened: settings that are paths, or belong to one computer, are left out.
+# The prompts need the demo text files, which are not included here.
 [workspace]
 name = "bookshop"
 
@@ -209,7 +217,7 @@ marvel delete workspace demo-desk
 
 ## Your first real agent
 
-Save this as `my-agent.toml`. It signs in with Claude Code's own login. It has been run only with a stand-in for `claude`, not with a real sign-in.
+Save this as `my-agent.toml`. It signs in with Claude Code's own login, and the agent runs on that login until you end it (see below). It has been started once with a real sign-in, as far as Claude Code's folder trust question, and then removed. It has not been run past that question.
 
 ```toml wrap
 # Your first real agent. Marvel marks it (stalled) after 10 minutes with no activity.
@@ -223,6 +231,8 @@ name = "first"
   name = "helper"
   replicas = 1
   activity_timeout = "10m"
+  # The folder the agent works in. Write the full path; ~ is not expanded.
+  workdir = "/full/path/to/your/project"
   [team.role.runtime]
   image = "claude"
   command = "claude"
@@ -230,17 +240,23 @@ name = "first"
   prompt = "Say hello, then wait for me."
 ```
 
+If a list is still open, press q to close it. Then:
+
 ```sh wrap
 marvel work my-agent.toml
 marvel get sessions -w --columns name,state,health,context,llm,account,tout,cost
 ```
 
-Make the window about 120 wide for these columns. Some columns show `-` until there is a reading.
+The first time, open the agent with Enter: Claude Code may ask you to sign in or to trust the folder. The trust question can start with "No, exit" highlighted, so move down to "Yes, I trust this folder" before you press Enter. Ctrl-B then d brings you back.
 
-To see the same columns as the video:
+Make the window about 120 wide for these columns. Some columns show `-` until there is a reading, which needs those questions answered.
+
+For the video's columns, and HEALTH, where `(stalled)` shows, press q to close the list, then:
 
 ```sh wrap
-marvel get sessions -w --columns name,state,context,llm,tout,cost,last-turn
+marvel get sessions -w --columns name,state,health,context,llm,tout,cost,last-turn
 ```
+
+To end it, press q to close the list, then run `marvel delete workspace my-agents`. Until you do, the agent runs on your own login.
 
 [What else can it do?](/what-else/)
