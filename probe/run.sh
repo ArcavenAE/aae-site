@@ -127,42 +127,21 @@ command -v strace || echo "NO STRACE"
 m strace -f -qq -e trace=connect -o "$root/connects.txt" marvel daemon >"$root/w/marvel.log" 2>&1 &
 sleep 5
 
-say "door one file and list, as soon as the daemon is up"
-(cd "$root/w" && m marvel work marvel-demo.toml)
-sleep 6
-m marvel get sessions 2>&1 | redact
-
-say "the list in a 100 column window (get sessions -w)"
-m tmux -L probe new-session -d -x 100 -y 30 "marvel get sessions -w"
-sleep 5
-m tmux -L probe capture-pane -p | redact
-say "does the captured window name the computer?"
-m tmux -L probe capture-pane -p | grep -c -- "$host" || true
-m tmux -L probe kill-server
-
-say "anything that runs in a terminal"
-(cd "$root/w" && m marvel work any.toml)
-sleep 6
-m marvel get sessions 2>&1 | redact
-for role in py unreleased; do
-  key=$(m marvel get sessions 2>/dev/null | grep -o "any-tool/[a-z0-9-]*$role[a-z0-9-]*" | head -1)
-  say "capture $key"
-  [[ -n "$key" ]] && m marvel capture "$key" 2>&1 | grep -v '^$' | head -5
-done
-
 say "frozen marks: before"
 (cd "$root/w" && m marvel work stall.toml)
 sleep 30
 m marvel get sessions 2>&1 | redact
-say "stop one simulator and wait 60s"
-frozen=$(pgrep -f 'marvel-simulator .*to-freeze' | head -1)
-echo "stopping pid ${frozen:-none}"
-[[ -n "$frozen" ]] && kill -STOP "$frozen"
+say "simulator processes"
+ps -eo pid,ppid,stat,args | grep '[m]arvel-simulator' | redact
+frozen=$(ps -eo pid=,args= | awk '$2 ~ /(^|\/)marvel-simulator$/ && /(crew-frozen|--role frozen|to-freeze)/ {print $1}')
+say "stop the frozen role's simulator: pid(s) ${frozen:-none}"
+[[ -n "$frozen" ]] && kill -STOP $frozen
 sleep 60
+ps -eo pid,ppid,stat,args | grep '[m]arvel-simulator' | redact
 m marvel get sessions 2>&1 | redact
 say "events"
-m marvel events 2>&1 | redact | tail -20
-[[ -n "$frozen" ]] && kill -CONT "$frozen" 2>/dev/null
+m marvel events 2>&1 | redact | grep stall | tail -10
+[[ -n "$frozen" ]] && kill -CONT $frozen 2>/dev/null
 
 say "connects to a network address"
 grep -E 'sa_family=AF_INET6?' "$root/connects.txt" | sed -E 's/^[0-9]+ +//' | sort | uniq -c | head -40
