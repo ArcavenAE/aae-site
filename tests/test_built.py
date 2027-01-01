@@ -22,7 +22,7 @@ def page_slugs():
     for path in sorted(DOCS.rglob("*")):
         if path.suffix not in (".md", ".mdx"):
             continue
-        if "\ndraft: true\n" in path.read_text().split("\n---\n", 1)[0]:
+        if "draft: true" in path.read_text().split("\n---\n", 1)[0].splitlines():
             continue
         rel = path.relative_to(DOCS).with_suffix("").as_posix()
         slugs.append("" if rel == "index" else rel)
