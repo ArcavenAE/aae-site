@@ -1,0 +1,5 @@
+SESSION                     INTENDED  RESOLVED              OVERLAY  CREDENTIALS  VERDICT
+demo-desk/desk-helper-g1-0  default   bedrock (static key)  none     ambient      PROBLEM
+
+demo-desk/desk-helper-g1-0: declared default but the spawn environment resolves to bedrock
+Error: 1 of 1 sessions failed backend verification
