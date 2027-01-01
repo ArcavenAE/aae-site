@@ -64,9 +64,10 @@ class SavedOutput(unittest.TestCase):
 
 
 class Looks(unittest.TestCase):
-    def test_the_selected_sidebar_entry_keeps_its_own_colour(self):
+    def test_the_heading_style_is_kept_off_the_sidebar_links(self):
         css = text(ROOT / "src" / "styles" / "aae.css")
-        self.assertIn(".sidebar-content .large:not([aria-current='page'])", css)
+        self.assertIn(".sidebar-content .group-label .large {", css)
+        self.assertNotRegex(css, r"(?m)^\.sidebar-content \.large\b")
 
     def test_the_pain_line_sits_under_the_title(self):
         doors = text(ROOT / "src" / "components" / "Doors.astro")

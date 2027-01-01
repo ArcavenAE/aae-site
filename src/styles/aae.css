@@ -63,7 +63,7 @@
   color: var(--aae-steel-hi);
 }
 
-.sidebar-content .large:not([aria-current='page']) {
+.sidebar-content .group-label .large {
   font-size: 0.75rem;
   text-transform: uppercase;
   letter-spacing: 0.12em;

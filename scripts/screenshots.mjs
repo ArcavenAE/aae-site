@@ -94,7 +94,7 @@ try {
       // A narrow screen hides the sidebar behind a button: show it open too.
       if (w.mobile && path !== '/') {
         const { result } = await send('Runtime.evaluate', {
-          expression: "(() => { const b = document.querySelector('starlight-menu-button button'); if (b) b.click(); return !!b; })()",
+          expression: "(() => { const b = document.querySelector('button.sl-menu-button'); if (b) b.click(); return !!b; })()",
           returnByValue: true,
         });
         if (result.value) {
