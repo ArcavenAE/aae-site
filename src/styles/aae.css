@@ -133,7 +133,7 @@
 .aae-recording pre {
   overflow-x: auto;
   white-space: pre;
-  font-family: var(--sl-font-mono);
+  font-family: var(--sl-font-mono, var(--sl-font-system-mono));
   font-size: 0.7rem;
   line-height: 1.5;
   margin: 0;
