@@ -18,6 +18,11 @@ def text(path):
     return path.read_text() if path.is_file() else ""
 
 
+def switched_on():
+    """Door two is on once its page is no longer a draft. Every check of it follows this."""
+    return "draft: true" not in text(TWO).split("\n---\n", 1)[0].splitlines()
+
+
 class DoorOne(unittest.TestCase):
     def test_pain_then_proof_then_command(self):
         page = text(ONE)
@@ -34,9 +39,10 @@ class DoorOne(unittest.TestCase):
 
 
 class DoorTwo(unittest.TestCase):
-    def test_the_page_is_a_draft_so_the_published_build_leaves_it_out(self):
-        front = text(TWO).split("\n---\n", 1)[0]
-        self.assertIn("\ndraft: true", front)
+    def test_the_build_step_and_the_page_switch_together(self):
+        workflow = text(ROOT / ".github" / "workflows" / "site.yml")
+        step = workflow.split("\n      - name: Build\n", 1)[1].split("\n      - ", 1)[0]
+        self.assertEqual("PUBLIC_DOOR_TWO: 'on'" in step, switched_on(), "the Build step and the draft line disagree")
 
     def test_the_sidebar_lists_it_only_when_switched_on(self):
         config = text(ROOT / "astro.config.mjs")
