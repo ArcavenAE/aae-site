@@ -139,7 +139,8 @@ marvel attach desk-writer-g1-0</pre>
         <p class="aae-caption">Put any command in place of <code>top</code>. It joins the list as one more agent.</p>
         <p><a class="aae-more" href="/first-run/">Install it and stop at the stage that suits you</a></p>
       </div>
-      <div class="aae-idea-look">
+      <div class="aae-idea-look aae-pair">
+        <div>
         <h3>What you can swap or leave out</h3>
         <ul>
           <li><strong>The agent.</strong> <a href="/harnesses/">Claude Code, Codex, opencode, or any other command</a>.</li>
@@ -150,6 +151,7 @@ marvel attach desk-writer-g1-0</pre>
           <li><strong>Marvel.</strong> <a href="/harnesses/#your-exit">Your agents are the ones you installed, each in a plain tmux window</a>.</li>
         </ul>
         <p>What you can't leave out is <a href="/first-run/">tmux</a>, the free program that holds the windows.</p>
+        </div>
         <figure>
           <pre class="aae-output">{caffeinate.trimEnd()}</pre>
           <figcaption class="aae-caption">From a real run on a Mac. The program is caffeinate, which comes with macOS and is no AI agent. It was killed, and Marvel started it again. Some lines and columns are left out. <a href="/c3-tour/">The whole run</a></figcaption>
@@ -171,6 +173,59 @@ marvel attach desk-writer-g1-0</pre>
   /* The front page uses the window. Words keep a readable line length. */
   :global(html:root:has(.aae-ideas)) {
     --sl-content-width: min(100%, 140rem);
+  }
+
+  :global(html:root:has(.aae-ideas) .hero) {
+    padding-block: 1.5rem;
+  }
+
+  /* On a wide screen the three links stand beside the headline, so the first
+     idea starts on the first screen. The wrappers step aside for one grid. */
+  @media (min-width: 64rem) {
+    :global(html:root:has(.aae-ideas) .content-panel > .sl-container) {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      column-gap: clamp(2rem, 4vw, 5rem);
+      align-items: center;
+    }
+
+    :global(html:root:has(.aae-ideas) .sl-container > .sl-markdown-content),
+    .aae-ideas {
+      display: contents;
+    }
+
+    :global(html:root:has(.aae-ideas) .sl-container > :not(.hero)),
+    :global(html:root:has(.aae-ideas) .sl-markdown-content > *),
+    .aae-idea {
+      grid-column: 1 / -1;
+    }
+
+    .aae-ideas > .aae-jump {
+      grid-column: 2;
+      flex-direction: column;
+    }
+
+    .aae-ideas > .aae-jump a {
+      flex: none;
+    }
+  }
+
+  /* The same larger text the inner pages get from this width up. */
+  @media (min-width: 120rem) {
+    :global(html:root:has(.aae-ideas)) {
+      font-size: 120%;
+    }
+
+    .aae-pair {
+      display: grid;
+      gap: 2rem;
+      align-items: start;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .aae-ideas :global(.aae-picture pre) {
+    font-size: var(--sl-text-sm);
   }
 
   .aae-jump {
@@ -228,6 +283,7 @@ marvel attach desk-writer-g1-0</pre>
   }
 
   .aae-idea-look > h3:first-child,
+  .aae-pair h3,
   .aae-states h3 {
     margin-top: 0;
   }
@@ -258,6 +314,16 @@ marvel attach desk-writer-g1-0</pre>
     margin: 0;
   }
 
+  .aae-pair > figure {
+    margin-top: 1.5rem;
+  }
+
+  @media (min-width: 120rem) {
+    .aae-pair > figure {
+      margin-top: 0;
+    }
+  }
+
   .aae-idea video {
     display: block;
     width: 100%;
@@ -281,11 +347,11 @@ marvel attach desk-writer-g1-0</pre>
 
   .aae-command {
     white-space: pre-wrap;
+    overflow-wrap: anywhere;
     border-color: var(--aae-accent);
   }
 
   .aae-output {
-    margin-top: 1.5rem;
     white-space: pre;
   }
 
@@ -293,7 +359,18 @@ marvel attach desk-writer-g1-0</pre>
     display: grid;
     gap: 1.5rem 2rem;
     align-content: start;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  }
+
+  /* The long list on the left, the two short ones stacked on the right. */
+  @media (min-width: 40rem) {
+    .aae-states {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: auto 1fr;
+    }
+
+    .aae-states > :first-child {
+      grid-row: span 2;
+    }
   }
 
   .aae-states > .aae-caption {
