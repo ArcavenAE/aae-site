@@ -259,3 +259,130 @@
   font-size: var(--sl-text-sm);
   color: var(--aae-text-muted);
 }
+
+/* Inner pages (those with a sidebar) use the window. Tables, recordings and code
+   take the whole column; running text stops at a readable line. A list that
+   holds code or a table is left wide so that block is not squeezed. The front
+   page has no sidebar and is not touched. */
+:root[data-has-sidebar] {
+  --sl-content-width: 120rem;
+}
+
+:root[data-has-sidebar] .sl-markdown-content > :where(p, dl, blockquote, .starlight-aside),
+:root[data-has-sidebar] .sl-markdown-content > :where(ul, ol):not(:has(pre, table)),
+:root[data-has-sidebar] .sl-markdown-content .aae-caption {
+  max-width: 75ch;
+}
+
+/* From 1920 px up, a text page still left more than half of its column empty.
+   Nothing here applies below that width. */
+@media (min-width: 120rem) {
+  /* Text, headings, code and navigation grow together. */
+  :root[data-has-sidebar] {
+    font-size: 120%;
+  }
+
+  :root[data-has-sidebar] .aae-recording {
+    max-width: 1400px;
+  }
+
+  /* Bulleted lists of four items or more run in two columns, read down the
+     left one and then the right. Numbered steps stay in one. */
+  :root[data-has-sidebar] .sl-markdown-content > ul:not(:has(pre, table)):has(> li:nth-child(4)) {
+    columns: 2;
+    column-gap: 3rem;
+    max-width: 150ch;
+  }
+
+  :root[data-has-sidebar] .sl-markdown-content > ul:not(:has(pre, table)):has(> li:nth-child(4)) > li {
+    break-inside: avoid;
+    margin-block: 0 0.35rem;
+  }
+
+  /* A box of short lines is as wide as its lines, not the whole column. */
+  :root[data-has-sidebar] .sl-markdown-content :where(.expressive-code, .aae-steps) {
+    width: fit-content;
+    min-width: min(100%, 40rem);
+    max-width: 100%;
+  }
+
+  /* The fitted box leaves room for its copy button after the longest line. */
+  :root[data-has-sidebar] .expressive-code pre .ec-line .code {
+    padding-inline-end: 3.5rem;
+  }
+}
+
+/* Rows: text on one side and what it talks about on the other, on wide windows.
+   Markup: .aae-row around two <div>s (text, then the thing). Add .aae-row-even
+   for two equal halves, or .aae-row-media around a recording figure and the
+   text that goes with it. Below 1920 px the wrappers draw no box, so the page
+   reads and looks as if they were not there. */
+.aae-row,
+.aae-row > div {
+  display: contents;
+}
+
+/* A wrapper's first child has no sibling before it, so it is given the space
+   the theme would have given it. */
+.sl-markdown-content .aae-row > :first-child,
+.sl-markdown-content .aae-row > div > :first-child {
+  margin-top: var(--sl-content-gap-y);
+}
+
+.sl-markdown-content .aae-row > div > .sl-heading-wrapper:first-child {
+  margin-top: 1.5em;
+}
+
+:root[data-has-sidebar] .sl-markdown-content .aae-row > div > :where(p, ul, ol),
+:root[data-has-sidebar] .sl-markdown-content .aae-row > p {
+  max-width: 75ch;
+}
+
+@media (min-width: 120rem) {
+  :root[data-has-sidebar] .sl-markdown-content .aae-row:not(.aae-row-media) {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    column-gap: 3rem;
+    align-items: start;
+    margin-top: 0;
+  }
+
+  :root[data-has-sidebar] .sl-markdown-content .aae-row > div {
+    display: block;
+    min-width: 0;
+    margin-top: 0;
+  }
+
+  :root[data-has-sidebar] .sl-markdown-content .aae-row-even {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* The recording keeps the column's width until there is room for it beside
+   its text. */
+@media (min-width: 143.75rem) {
+  :root[data-has-sidebar] .sl-markdown-content .aae-row-media {
+    display: grid;
+    column-gap: 3rem;
+    align-items: start;
+    margin-top: 0;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+  }
+
+  :root[data-has-sidebar] .aae-row-media > figure {
+    display: contents;
+  }
+
+  :root[data-has-sidebar] .aae-row-media video {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    max-width: 1400px;
+    margin-top: var(--sl-content-gap-y);
+  }
+
+  :root[data-has-sidebar] .aae-row-media > figure > :not(video),
+  :root[data-has-sidebar] .aae-row-media > p {
+    grid-column: 2;
+  }
+}

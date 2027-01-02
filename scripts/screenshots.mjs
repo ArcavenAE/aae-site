@@ -1,4 +1,4 @@
-// Full-page screenshots of a built site at phone and desktop width, for a pull
+// Full-page screenshots of a built site at phone and desktop widths, for a pull
 // request to show. CI only: it drives the runner's own Chrome over the DevTools
 // protocol with what Node has built in, so nothing is installed for it.
 //
@@ -17,6 +17,8 @@ if (!base || !out || !label || paths.length === 0) {
 const widths = [
   { name: 'phone', width: 390, height: 844, scale: 2, mobile: true },
   { name: 'desktop', width: 1280, height: 800, scale: 1, mobile: false },
+  { name: 'desktop-1920', width: 1920, height: 1080, scale: 1, mobile: false },
+  { name: 'desktop-2560', width: 2560, height: 1440, scale: 1, mobile: false },
 ];
 
 const profile = mkdtempSync(join(tmpdir(), 'shots-'));
