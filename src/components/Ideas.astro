@@ -68,7 +68,7 @@ marvel attach desk-writer-g1-0</pre>
         <p>Spread the cost of your work over the accounts you already pay for. When one agent or one account runs out, carry on with another.</p>
         <p>Marvel runs the agents side by side and shows what they have used. Deciding which account does which work, and moving work from one to another, is still done by hand.</p>
         <h3>Try it</h3>
-        <pre class="aae-command">marvel get sessions --columns team,role,runtime,account,5h,7d,cost</pre>
+        <pre class="aae-command">marvel get sessions --columns team,role,runtime,<wbr>account,5h,7d,cost</pre>
         <p class="aae-caption">One line for each agent: its tool, its account, how much of the five-hour and seven-day limits is used, and its estimated cost. A dash means there is no reading.</p>
         <p><a class="aae-more" href="/harnesses/">See how different agents share one team</a></p>
       </div>
@@ -189,6 +189,15 @@ marvel attach desk-writer-g1-0</pre>
       align-items: center;
     }
 
+    /* The headline has no picture beside it, so it takes its whole column. */
+    :global(html:root:has(.aae-ideas) .hero) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    :global(html:root:has(.aae-ideas) .hero h1) {
+      font-size: clamp(2.25rem, 3.4vw, 3.75rem);
+    }
+
     :global(html:root:has(.aae-ideas) .sl-container > .sl-markdown-content),
     .aae-ideas {
       display: contents;
@@ -224,8 +233,10 @@ marvel attach desk-writer-g1-0</pre>
     }
   }
 
-  .aae-ideas :global(.aae-picture pre) {
-    font-size: var(--sl-text-sm);
+  @media (min-width: 40rem) {
+    .aae-ideas :global(.aae-picture pre) {
+      font-size: var(--sl-text-sm);
+    }
   }
 
   .aae-jump {
