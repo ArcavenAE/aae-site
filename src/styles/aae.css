@@ -339,7 +339,7 @@
 }
 
 @media (min-width: 120rem) {
-  :root[data-has-sidebar] .sl-markdown-content .aae-row {
+  :root[data-has-sidebar] .sl-markdown-content .aae-row:not(.aae-row-media) {
     display: grid;
     grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
     column-gap: 3rem;
@@ -356,8 +356,16 @@
   :root[data-has-sidebar] .sl-markdown-content .aae-row-even {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
 
+/* The recording keeps the column's width until there is room for it beside
+   its text. */
+@media (min-width: 143.75rem) {
   :root[data-has-sidebar] .sl-markdown-content .aae-row-media {
+    display: grid;
+    column-gap: 3rem;
+    align-items: start;
+    margin-top: 0;
     grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
     grid-template-rows: auto auto 1fr;
   }
