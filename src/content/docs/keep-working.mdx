@@ -76,11 +76,11 @@ name = "accounts"
   command = "codex"
 ```
 
-**The `codex` role.** Codex runs its own sandbox on macOS, and that sandbox cannot start inside Marvel's, so this role sets `tcc_deny = false`. The cost: Marvel no longer blocks this agent from your private folders, such as Documents, Desktop and Pictures. What it can read there is up to Codex's own settings, which may allow it.
+**The `codex` role.** Codex runs its own sandbox on macOS, and that sandbox cannot start inside Marvel's, so this role sets `tcc_deny = false`. The cost: Marvel no longer blocks this agent from your private folders, such as Documents, Desktop and Pictures. Your own `~/.codex/config.toml` does not apply to this agent: Marvel writes it a separate one that sets no read limit. Assume it can read those folders.
 
-**Which Claude login.** `personal` has no `env` line, so it uses whatever Claude login Marvel was started with. To choose one, give it the same `env` line as `work`, with that account's folder.
+**Which Claude login.** `personal` has no `env` line, so it uses whatever Claude login Marvel was started with. To choose one, give it the same `env` line as `work`, with the full path of that account's folder, since `~` is not expanded.
 
-**Director.** If your Codex settings have a `director` MCP server, Marvel gives that server to each Codex agent too, so the agent may show up on your message bus.
+**Director.** If your Codex settings have a `director` MCP server, Marvel gives that server to each Codex agent too and lets its tools run without asking, so the agent may show up on your message bus.
 
 With Marvel started as in [See every agent on one screen](/one-screen/), start them and watch the list:
 
@@ -89,7 +89,9 @@ marvel work my-accounts.toml
 marvel get sessions -w --columns name,state,health,backend
 ```
 
-The first time Claude Code starts in a folder, it asks "Trust this folder?" with "No, exit" highlighted. The list shows that agent as `running` while it waits. To answer, select the agent with the down arrow and press Enter, move to "Yes, I trust this folder", press Enter, then press Ctrl-B and d to get back to the list.
+The first time Claude Code starts in a folder, it asks "Trust this folder?" with "No, exit" highlighted. The list shows that agent as `running` while it waits. To answer, select the agent with the down arrow and press Enter, move to "Yes, I trust this folder", press Enter, then press Ctrl-B and d to get back to the list. Pressing Enter before you move picks "No, exit" and ends that agent.
+
+Codex asks its own folder question when it starts, with "Open restricted" or "Quit". Open that agent the same way and choose "Open restricted".
 
 This page describes Marvel 0.1.0-alpha.20261230. That version does not move an agent to another account when one runs out. Starting this file puts your agents on one list. It does not show them carrying on after an account is used up.
 
