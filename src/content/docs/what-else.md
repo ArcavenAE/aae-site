@@ -15,7 +15,7 @@ Organize your agents, see how each one is doing, and get to the one that needs y
 - [See the agents on all your machines in one list](/fleet-view/)
 - A worker is gone and the team needs it back: [Keep a team running while you are away](/keep-a-team-running-while-away/).
 - [Replace an agent that was killed](/e2-tour/)
-- A session died while nobody was watching: [Recover an agent that died while nobody watched](/recover-a-lost-fleet/).
+- [Recover an agent that died while nobody watched](/recover-a-lost-fleet/)
 - Unread requests pile up across seats: [See what is blocked on you](/what-is-blocked-on-me/).
 - How many of your asks are still open: [See who is waiting on whom](/who-is-waiting-on-whom/).
 - A seat stops mid-question: [Find a question after the agent that asked it has stopped](/the-ask-that-outlived-its-session/).
@@ -28,12 +28,12 @@ Claude Code, Codex and others in one team, with what each account has used in vi
 - [See what your agents spend, and cap it](/budgets/)
 - [Hand off to a fresh agent](/handoff/)
 - A context window fills before the work is done: [Change agents before the context fills](/rotate-before-the-context-fills/), read from the source and not run.
-- Where rotation on age is only partial: [Where replacing an agent by age falls short](/honest-limits-max-age-handoff/).
+- [Where replacing an agent by age falls short](/honest-limits-max-age-handoff/)
 - One agent is not enough to check its own work: [A review team in one file](/a-review-team/).
 - Someone has to watch the watcher: [A supervisor over several teams](/a-supervisor-over-teams/).
 - [Ask an agent a question and read the answer](/c1-tour/)
 - Two agents need to ask and answer each other: [Agents that ask instead of stalling](/agents-ask-instead-of-stalling/).
-- A first working pair: [Connect a first pair of agents](/two-seats-on-one-bus/).
+- [Connect a first pair of agents](/two-seats-on-one-bus/)
 - A send that names an ask with no record: [A message that is refused, and the record it leaves](/relay-without-borrowed-authority/).
 - A live seat has lost its inbox record: [Notice an agent that can't get its mail](/a-mixed-fleet-degraded-per-capability/).
 - What has gone wrong in use: [Real failures of the message service](/real-failures-and-fixes/).
@@ -42,7 +42,7 @@ Claude Code, Codex and others in one team, with what each account has used in vi
 
 Start with the program you have, add only the parts you need, and leave when you like.
 
-- A first run, from install to a running team: [First run, from install to a running team](/first-run/).
+- [First run, from install to a running team](/first-run/)
 - [Keep a Mac awake with a program Marvel runs](/c3-tour/)
 - A manifest names a harness this machine does not have: [A missing tool is named before anything starts](/a-manifest-refused-before-anything-starts/).
 - An edited permission and when it reaches the agent: [Change what an agent is allowed to do](/permissions-follow-the-manifest/).
