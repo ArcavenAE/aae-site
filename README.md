@@ -37,6 +37,8 @@ The upload logic is `scripts/media.sh`. Its tests use stand-ins for `gh` and `aw
 python3 -m unittest discover -s tests -v
 ```
 
+A hand recording of signed-in agents cannot be rendered by a release or by CI, so it is committed under `public/recordings/` and served as a plain asset. `/one-screen/` has one.
+
 ## Not here yet
 
 Pull request previews are not set up.
