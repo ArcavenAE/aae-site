@@ -66,7 +66,7 @@ marvel attach desk-writer-g1-0</pre>
       <div class="aae-idea-words">
         <h2>Run different agents as one team, across your accounts.</h2>
         <p>Spread the cost of your work over the accounts you already pay for. When one agent or one account runs out, carry on with another.</p>
-        <p>Marvel runs the agents side by side and shows what they have used. You decide which account does which work. Moving work from one to another is done by hand too, unless you switch on an early feature.</p>
+        <p>Marvel runs the agents side by side and shows what they have used. You decide which account does which work. Moving work to another account is normally done by hand. An early feature can automate some Claude Code account moves, but it is not ready to enable.</p>
         <h3>Try it</h3>
         <pre class="aae-command">marvel get sessions --columns team,role,runtime,<wbr>account,5h,7d,cost</pre>
         <p class="aae-caption">One line for each agent: its tool, its account, how much of the five-hour and seven-day limits is used, and its estimated cost. A dash means there is no reading.</p>
@@ -78,7 +78,7 @@ marvel attach desk-writer-g1-0</pre>
           <ul>
             <li><a href="/harnesses/">Claude Code, Codex and opencode in one team file</a>. You install and sign in to each tool first.</li>
             <li><a href="/one-screen/">A different model for each agent</a>, where the tool lets you choose one.</li>
-            <li><a href="/budgets/">How much of each account's limit is used</a>, for Claude Code and Codex, with a warning near the limit. For Claude Code you add one line to the file, <code>context_feed = "statusline"</code>. The COST column is Claude Code's own estimate at list price, not your bill.</li>
+            <li><a href="/budgets/">How much of each account's limit is used</a>, for Claude Code and Codex when they report it. Claude Code needs a small setting first, which the guide shows; Codex needs none. Marvel records a warning at 80% of a limit, unless you change that level. The COST column is Claude Code's own estimate at list price, not your bill.</li>
             <li><a href="/budgets/">A cap on how many agents a team can have running at once</a>.</li>
             <li><a href="/agents-ask-instead-of-stalling/">Agents that ask each other questions</a> and get an answer, with a separate message service called director. The recorded run used two test identities, not agents.</li>
             <li><a href="/handoff/">A fresh agent that takes over from a full one</a>. If you set it up in the file, and the tool reports how full it is, Marvel asks the agent for its notes first. If no notes arrive, the agent keeps running.</li>
@@ -88,13 +88,13 @@ marvel attach desk-writer-g1-0</pre>
           <h3>By hand today</h3>
           <ul>
             <li><a href="/budgets/">Choosing which account does which work</a>. Marvel shows the numbers and you decide.</li>
-            <li><a href="/handoff/">Moving work to another tool</a>, or to another account unless you switch on the early feature below. The first agent writes its notes to a plain file, and you start the next agent and point it at them.</li>
+            <li><a href="/handoff/">Moving work to another tool</a>, or normally to another account. The first agent writes its notes to a plain file, and you start the next agent and point it at them. The early account-moving feature below is not ready to enable.</li>
           </ul>
         </div>
         <div>
           <h3>Not yet</h3>
           <ul>
-            <li>Marvel does not move work when an account runs out, unless you switch on an early feature that moves supported Claude Code agents to another login. It has known gaps and has not been tried with live agents, and this site has no page about it yet.</li>
+            <li>Automatic account moves are not ready for use. Marvel has an early feature, off by default, that can start replacement Claude Code agents on another login after the old agents write their notes. It needs a configured account-moving policy and handoffs. Its change notes say that known gaps must be closed before it is enabled and list a move with live agents as not run. This site has no guide to it yet.</li>
             <li>Nothing pauses an agent because its account is nearly used up.</li>
             <li>There is no cap in dollars.</li>
           </ul>

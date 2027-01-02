@@ -22,7 +22,7 @@ Organize your agents, see how each one is doing, and get to the one that needs y
 
 ## Run different agents together
 
-Claude Code, Codex and others in one team, with what an account has used in view where the tool reports it. You decide which account does which work, and moving work between accounts is done by hand unless you switch on an early feature.
+Claude Code, Codex and others in one team, with what an account has used in view where the tool reports it. You decide which account does which work. Moving work between accounts is normally done by hand; an early feature for Claude Code account moves is not ready to enable.
 
 - [Claude Code, Codex and opencode in one team](/harnesses/)
 - [See what your agents spend, and cap it](/budgets/)

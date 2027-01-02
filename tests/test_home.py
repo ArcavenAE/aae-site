@@ -147,9 +147,15 @@ class ThreeIdeas(unittest.TestCase):
         headings = re.findall(r"^## (.+)$", what_else_text(), re.M)
         labels = re.findall(r"label:\s*'([^']+)',\s*items:\s*\[", CONFIG.read_text())
         sections = re.findall(r'<section class="aae-idea" id="([^"]+)">', ideas_markup())
-        self.assertEqual([h for h in headings if h in HOME_GROUPS], list(HOME_GROUPS))
-        self.assertEqual([l for l in labels if l in HOME_GROUPS], list(HOME_GROUPS))
-        self.assertEqual(sections, list(IDEA_GROUPS))
+        key = {label: name for name, label in IDEA_GROUPS.items()}
+        self.assertEqual(
+            {
+                "what-else": [key[h] for h in headings if h in key],
+                "sidebar": [key[l] for l in labels if l in key],
+                "front page": sections,
+            },
+            dict.fromkeys(("what-else", "sidebar", "front page"), list(IDEA_GROUPS)),
+        )
 
     def test_every_guide_is_in_exactly_one_group(self):
         grouped = [slug for label in HOME_GROUPS for slug in sidebar_group(label) or []]
