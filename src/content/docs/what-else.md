@@ -1,5 +1,5 @@
 ---
-title: What else can it do?
+title: Browse every use case
 description: Every guide on this site, grouped by what you want to do.
 ---
 
@@ -46,7 +46,7 @@ Start with the program you have, add only the parts you need, and leave when you
 - [Keep a Mac awake with a program Marvel runs](/c3-tour/)
 - A team file names a tool this machine does not have: [A missing tool is named before anything starts](/a-manifest-refused-before-anything-starts/).
 - An edited permission, and when it reaches the agent: [Change what an agent is allowed to do](/permissions-follow-the-manifest/).
-- What an agent can call: [Connect your own agent to the message service](/director-shim/).
+- You want an agent of your own to send and receive messages: [Connect your own agent to the message service](/director-shim/).
 
 ## Reference
 

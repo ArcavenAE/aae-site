@@ -18,10 +18,10 @@ Your agent hits its context limit, or your plan limit, in the middle of the work
 | Asking by hand with `marvel shift` | built |
 | Replacing the seat only after it writes the handoff | built, once the role declares it; `--no-handoff` skips it |
 | Naming the handoff in the successor's first message | built for claude |
-| A trigger on a plan's usage limit | not built |
+| Moving agents to another login near a usage limit | an early feature, off by default and not ready to enable |
 | Replacing one seat of a role that has several | not built |
 
-This page was written from marvel's code and docs at commit `38e5b403`. It is read, not measured: no shift was run for it.
+This page was written from marvel's code and docs at commit `38e5b403`. It is read, not measured: no shift was run for it. What it says about moving to another login was read at `fe23a668`.
 
 ## Declare the handoff
 
@@ -111,11 +111,11 @@ See [marvel events](/reference/marvel_events/).
 
 ## At a usage limit
 
-No shift condition watches your plan's limits. marvel reports account windows and records an event when one nears its warning level, as the [budgets page](/budgets/) describes, and nothing shifts on it. If you act on that warning, ask for the shift by hand while the seat still has usage left, because the seat writes the handoff itself. The successor is built from the same role declaration, so a shift does not by itself move the work to another login.
+None of the shift conditions above watches your plan's limits. marvel shows how much of each limit is used and records a warning near it, as the [budgets page](/budgets/) describes, and by default nothing shifts because of it. If you act on that warning, ask for the shift by hand while the seat still has usage left, because the seat writes the handoff itself. The successor is built from the same role declaration, so a shift you ask for does not by itself move the work to another login.
 
 ## Not built
 
-- There is no usage-limit trigger, and nothing moves a team to another account on its own.
+- Automatic account moves are not ready for use. Marvel has an early feature, off by default, that can start replacement Claude Code agents on another login after the old agents write their notes. Its change notes say that known gaps must be closed before it is enabled and list a move with live agents as not run.
 - On a role with more than one replica, a shift asks one seat for a handoff and then replaces every seat of the role. Replacing only the seat that was asked is not built.
 
 ## Your exit

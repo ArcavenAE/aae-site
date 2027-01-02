@@ -62,15 +62,19 @@ marvel attach desk-writer-g1-0</pre>
   </section>
 
   <section class="aae-idea" id="together">
-    <div class="aae-idea-main">
-      <div class="aae-idea-words">
+    <div class="aae-idea-main aae-idea-stack">
+      <div class="aae-idea-words aae-idea-split">
+        <div>
         <h2>Run different agents as one team, across your accounts.</h2>
         <p>Spread the cost of your work over the accounts you already pay for. When one agent or one account runs out, carry on with another.</p>
         <p>Marvel runs the agents side by side and shows what they have used. You decide which account does which work. Moving work to another account is normally done by hand. An early feature can automate some Claude Code account moves, but it is not ready to enable.</p>
+        </div>
+        <div>
         <h3>Try it</h3>
         <pre class="aae-command">marvel get sessions --columns team,role,runtime,<wbr>account,5h,7d,cost</pre>
         <p class="aae-caption">One line for each agent: its tool, its account, how much of the five-hour and seven-day limits is used, and its estimated cost. A dash means there is no reading.</p>
         <p><a class="aae-more" href="/harnesses/">See how different agents share one team</a></p>
+        </div>
       </div>
       <div class="aae-idea-look aae-states">
         <div>
@@ -88,7 +92,7 @@ marvel attach desk-writer-g1-0</pre>
           <h3>By hand today</h3>
           <ul>
             <li><a href="/budgets/">Choosing which account does which work</a>. Marvel shows the numbers and you decide.</li>
-            <li><a href="/handoff/">Moving work to another tool</a>, or normally to another account. The first agent writes its notes to a plain file, and you start the next agent and point it at them. The early account-moving feature below is not ready to enable.</li>
+            <li><a href="/handoff/">Moving work to another tool</a>, or normally to another account. The first agent writes its notes to a plain file, and you start the next agent and point it at them. The early account-moving feature is not ready to enable.</li>
           </ul>
         </div>
         <div>
@@ -381,6 +385,60 @@ marvel attach desk-writer-g1-0</pre>
 
     .aae-states > :first-child {
       grid-row: span 2;
+    }
+  }
+
+  /* From here up this section's words lie across the top and its lists below
+     them, so no column ends far above its neighbour. The long list runs in two
+     columns. */
+  @media (min-width: 64rem) {
+    .aae-idea-stack {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .aae-idea-split {
+      display: grid;
+      column-gap: clamp(2rem, 4vw, 5rem);
+      align-items: start;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .aae-idea-split > div > h3:first-child {
+      margin-top: 0.4rem;
+    }
+
+    .aae-states {
+      grid-template-rows: none;
+    }
+
+    .aae-states > :first-child {
+      grid-row: auto;
+      grid-column: 1 / -1;
+    }
+
+    .aae-states > :first-child > ul {
+      columns: 2;
+      column-gap: 2rem;
+    }
+
+    .aae-states > :first-child li {
+      break-inside: avoid;
+      margin: 0;
+      padding-bottom: 0.5rem;
+    }
+
+    .aae-states > :first-child > ul {
+      margin-top: 0.5rem;
+    }
+  }
+
+  @media (min-width: 80rem) {
+    .aae-states {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .aae-states > :first-child {
+      grid-column: span 2;
     }
   }
 
