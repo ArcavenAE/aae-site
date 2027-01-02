@@ -17,10 +17,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from test_pages import sidebar_group
+
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "src" / "content" / "docs"
 MEDIA_SCRIPT = ROOT / "scripts" / "media.sh"
-ASTRO_CONFIG = ROOT / "astro.config.mjs"
 REFERENCE = DOCS / "reference"
 
 TAG = "alpha-20261201-000000-abcdef0"
@@ -402,18 +403,17 @@ class E2Page(unittest.TestCase):
 
 
 class Placement(unittest.TestCase):
-    def test_the_sidebar_lists_both_pages_after_c3_under_start_here(self):
-        self.assertIn("{ slug: 'c3-tour' }, { slug: 'c1-tour' }, { slug: 'e2-tour' }", read(ASTRO_CONFIG))
+    def test_the_sidebar_lists_each_page_in_its_group(self):
+        self.assertIn("c1-tour", sidebar_group("Run different agents together") or [])
+        self.assertIn("e2-tour", sidebar_group("See and move between your agents") or [])
 
-    def test_the_what_else_page_links_both_pages_after_c3(self):
+    def test_the_what_else_page_links_both_pages_once(self):
         page = DOCS / "what-else.md"
         self.assertTrue(page.is_file(), "/what-else/ is absent")
         body = read(page).split("\n---\n", 1)[-1]
         links = re.findall(r"\]\((/[^)#\s]*)", body)
         for slug in ("/c1-tour/", "/e2-tour/"):
-            self.assertIn(slug, links)
-        self.assertEqual(links.index("/c1-tour/"), links.index("/c3-tour/") + 1)
-        self.assertEqual(links.index("/e2-tour/"), links.index("/c1-tour/") + 1)
+            self.assertEqual(links.count(slug), 1, slug)
 
     def test_llms_lists_both_pages_once_with_a_description(self):
         text = read(ROOT / "public" / "llms.txt")

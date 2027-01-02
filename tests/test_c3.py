@@ -15,12 +15,13 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from test_pages import sidebar_group
+
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "scripts" / "sync-marvel-c3.py"
 MEDIA_SCRIPT = ROOT / "scripts" / "media.sh"
 PAGE = ROOT / "src" / "content" / "docs" / "c3-tour.md"
 SOURCE = ROOT / "c3-source.txt"
-ASTRO_CONFIG = ROOT / "astro.config.mjs"
 REFERENCE = ROOT / "src" / "content" / "docs" / "reference"
 
 TAG = "alpha-20261201-000000-abcdef0"
@@ -331,9 +332,8 @@ class CommittedPage(unittest.TestCase):
             with self.subTest(page=stem):
                 self.assertTrue((REFERENCE / f"{stem}.md").exists())
 
-    def test_the_sidebar_lists_the_page_under_start_here(self):
-        config = read(ASTRO_CONFIG)
-        self.assertIn("{ slug: 'e1-tour' }, { slug: 'm3-tour' }, { slug: 'c3-tour' }", config)
+    def test_the_sidebar_lists_the_page_under_use_your_own_tools(self):
+        self.assertIn("c3-tour", sidebar_group("Use your own tools") or [])
 
     # "scratch account or VM" is marvel's own instruction for this tape (docs/media/c3.tape, line 3).
     def test_the_page_says_it_is_a_mac_tour_and_holds_the_mac_awake(self):

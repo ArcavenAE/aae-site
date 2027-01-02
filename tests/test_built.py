@@ -16,6 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "src" / "content" / "docs"
 DIST = ROOT / "dist"
+ADDRESSES = ROOT / "tests" / "fixtures" / "addresses.txt"
 
 
 def switched_on():
@@ -60,6 +61,20 @@ class BuiltPages(unittest.TestCase):
             if not (DIST / s / "index.html" if s else DIST / "index.html").is_file()
         ]
         self.assertEqual(missing, [], f"pages with no dist/<slug>/index.html: {missing}")
+
+
+    def test_every_address_the_site_had_still_answers(self):
+        """The list was taken from main before the front page was rebuilt. A page that moves needs a redirect first."""
+        had = [l for l in ADDRESSES.read_text().splitlines() if l and not l.startswith("#")]
+        self.assertGreater(len(had), 100, "the address list is cut short")
+        gone = [a for a in had if not (DIST / a.strip("/") / ("index.html" if a.endswith("/") else "")).is_file()]
+        self.assertEqual(gone, [], f"addresses that no longer answer: {gone}")
+
+    def test_old_section_links_on_the_browse_page_still_land(self):
+        """The page had other headings before its guides were grouped under the three ideas."""
+        page = (DIST / "what-else" / "index.html").read_text()
+        old = ("start-here", "stories", "running-a-team-of-agents", "agents-that-talk-to-each-other-director")
+        self.assertEqual({i: page.count(f'id="{i}"') for i in old}, dict.fromkeys(old, 1))
 
 
 class BuiltFrontPage(unittest.TestCase):
