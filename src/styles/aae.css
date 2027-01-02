@@ -273,3 +273,36 @@
 :root[data-has-sidebar] .sl-markdown-content .aae-caption {
   max-width: 75ch;
 }
+
+/* From 1920 px up, a text page still left more than half of its column empty.
+   Nothing here applies below that width. */
+@media (min-width: 120rem) {
+  /* Text, headings, code and navigation grow together. */
+  :root[data-has-sidebar] {
+    font-size: 120%;
+  }
+
+  :root[data-has-sidebar] .aae-recording {
+    max-width: 1400px;
+  }
+
+  /* Bulleted lists of four items or more run in two columns, read down the
+     left one and then the right. Numbered steps stay in one. */
+  :root[data-has-sidebar] .sl-markdown-content > ul:not(:has(pre, table)):has(> li:nth-child(4)) {
+    columns: 2;
+    column-gap: 3rem;
+    max-width: 150ch;
+  }
+
+  :root[data-has-sidebar] .sl-markdown-content > ul:not(:has(pre, table)):has(> li:nth-child(4)) > li {
+    break-inside: avoid;
+    margin-block: 0 0.35rem;
+  }
+
+  /* A box of short lines is as wide as its lines, not the whole column. */
+  :root[data-has-sidebar] .sl-markdown-content :where(.expressive-code, .aae-steps) {
+    width: fit-content;
+    min-width: min(100%, 40rem);
+    max-width: 100%;
+  }
+}
