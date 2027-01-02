@@ -145,7 +145,7 @@ class ThreeIdeas(unittest.TestCase):
     def test_the_groups_are_in_one_order_in_all_three_places(self):
         """Each place is read in page order, so a group that moves in one of them fails."""
         headings = re.findall(r"^## (.+)$", what_else_text(), re.M)
-        labels = re.findall(r"label:\s*'([^']+)',\s*items:\s*\[", CONFIG.read_text())
+        labels = [label for _, label in re.findall(r"""label:\s*(['"])(.*?)\1,\s*items:\s*\[""", CONFIG.read_text())]
         sections = re.findall(r'<section class="aae-idea" id="([^"]+)">', ideas_markup())
         key = {label: name for name, label in IDEA_GROUPS.items()}
         self.assertEqual(
