@@ -394,7 +394,7 @@
     background:
       linear-gradient(to right, var(--aae-bg) 50%, transparent) left / 1.5rem 100% no-repeat local,
       linear-gradient(to left, var(--aae-bg) 50%, transparent) right / 1.5rem 100% no-repeat local,
-      linear-gradient(to right, rgba(111, 168, 224, 0.5), transparent) left / 1rem 100% no-repeat scroll,
-      linear-gradient(to left, rgba(111, 168, 224, 0.5), transparent) right / 1rem 100% no-repeat scroll;
+      linear-gradient(to right, rgba(111, 168, 224, 0.3), transparent) left / 1rem 100% no-repeat scroll,
+      linear-gradient(to left, rgba(111, 168, 224, 0.3), transparent) right / 1rem 100% no-repeat scroll;
   }
 }

@@ -27,7 +27,7 @@ You do not know how close your agents are to a plan limit, or what they cost, un
 
 - There is no cap in dollars. Marvel does not enforce `max_cost_usd`, `max_team_rss_bytes` or `max_session_ctx_percent`, so it refuses a team file (the file that lists your agents) that sets one of them.
 - Nothing pauses an agent because its account is nearly used up.
-- Automatic account moves are not ready for use. Marvel has an early feature, off by default, that can start replacement Claude Code agents on another login after the old agents write their notes. Its change notes say that known gaps must be closed before it is enabled and list a move with live agents as not run. You decide which account does which work.
+- Automatic account moves are not ready for use. Marvel has an early feature, off by default, that can start replacement Claude Code agents on another login after the old agents write their notes. Its [change notes](https://github.com/ArcavenAE/marvel/pull/1945) say that known gaps must be closed before it is enabled and list a move with live agents as not run. You decide which account does which work.
 
 </div>
 </div>
@@ -47,7 +47,7 @@ Add `-w` to keep it live. See [marvel get](/reference/marvel_get/).
 |---|---|
 | `team` | the agent's team |
 | `role` | the agent's job in the team |
-| `account` | the account the reading belongs to: the name you gave it in `display.account_names`, else the label in the team file, else a short key |
+| `account` | the account the reading belongs to: the name you gave it in the `display.account_names` map in `~/.marvel/config.yaml`, else the label in the team file, else a short key |
 | `5h` | percent used of the five-hour limit, headed 5H% |
 | `7d` | percent used of the seven-day limit, headed 7D% |
 | `7d-reset` | time until the seven-day limit starts again, as `+2d3h` or `+47m`; `now` once it has passed |
@@ -60,7 +60,7 @@ Add `-w` to keep it live. See [marvel get](/reference/marvel_get/).
 
 ## How to read it
 
-A `-` means there is no reading, which is not the same as zero. A `?` after a limit's percentage means the reading is old and the number is the last one seen. A `?` in CTX% means the size of the model's context is unknown. Add the `read` column to see how old each account reading is.
+A `-` means there is no reading, which is not the same as zero. A `?` after a limit's percentage means the reading is old and the number is the last one seen. A `?` in CTX% means the size of the model's context is unknown or in doubt. Add the `read` column to see how old each account reading is.
 
 The limits and the cost come from the tool the agent runs in:
 
@@ -76,7 +76,7 @@ marvel get account-readings
 marvel get account-readings --since 1h -o json
 ```
 
-Each reading has the account, the limit, the percent used, the reset time, when it was seen and the agent that reported it. Marvel keeps readings for eight days, also when it restarts. `--account` shows one account, by its key. Your provider's own usage page stays the authority.
+Each reading has the account, the limit, the percent used, the reset time, when it was seen and the agent that reported it. The list goes back eight days, also after a restart. The files behind it stay on your machine for 90 days, unless you change that. `--account` keeps the accounts whose key contains the text you give. Your provider's own usage page stays the authority.
 
 </div>
 </div>
@@ -97,7 +97,7 @@ marvel events --kind account.window-near-limit
 
 ## Acting before the context limit
 
-Marvel can replace an agent that is running low on context. It asks the agent to write its notes to a file, waits for the line that marks them as finished, and then starts a fresh agent. An agent that has not written its notes keeps running. This goes in the team file, under the agent's role:
+Marvel can replace an agent that is running low on context. It asks when fewer than `headroom_tokens` are left. The agent writes its notes to a file, and Marvel waits for the line that marks them as finished and then starts a fresh agent. An agent that has not written its notes keeps running. This goes in the team file, under the agent's role:
 
 ```toml
 [team.role.shift]
@@ -143,8 +143,8 @@ name = "crew"
 
 Two caps are enforced:
 
-- `max_sessions` counts every running agent of the team, including ones started with `marvel run`. A file that asks for more agents than its own cap is refused when it is read. Replacing a role's agents with `marvel shift` is exempt, so a role can run up to twice its number while the new agents start.
-- `max_tokens` counts the tokens read, written and used for reasoning, and only in runs Marvel can measure: Claude Code, Codex and opencode when they take one prompt and exit. An agent you can type to does not count toward it. A team that sets `max_tokens` and has no agent Marvel can measure is refused when you start it. The count starts over when Marvel restarts. `on_unmeasured` says what happens while there is no count yet: `admit` (the default, and recorded) or `refuse`.
+- `max_sessions` counts every agent of the team that is running, starting or waiting to restart, including ones started with `marvel run`. A file that asks for more agents than its own cap is refused when it is read. Replacing a role's agents with `marvel shift` is exempt, so a role can run up to twice its number while the new agents start.
+- `max_tokens` counts the tokens read, written and used for reasoning, and only in runs Marvel can measure: Claude Code, Codex and opencode when they take one prompt and exit. An agent you can type to does not count toward it. A team that sets `max_tokens` and has no agent Marvel can measure is refused when you start it. Reaching the cap refuses new agents; agents already running go on and can pass it. A used-up token cap also refuses `marvel shift`. The count starts over when Marvel restarts. `on_unmeasured` says what happens while there is no count yet: `admit` (the default, and recorded) or `refuse`.
 
 Starting fewer agents is never refused, and neither is replacing one that crashed.
 
