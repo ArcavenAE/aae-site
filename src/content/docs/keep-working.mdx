@@ -69,10 +69,18 @@ name = "accounts"
   [[team.role]]
   name = "codex"
   replicas = 1
+  # Codex runs its own macOS sandbox. See the note below the file.
+  tcc_deny = false
   [team.role.runtime]
   image = "codex"
   command = "codex"
 ```
+
+**The `codex` role.** Codex runs its own sandbox on macOS, and that sandbox cannot start inside Marvel's, so this role sets `tcc_deny = false`. The cost: Marvel no longer blocks this agent from your private folders, such as Documents, Desktop and Pictures. What it can read there is up to Codex's own settings, which may allow it.
+
+**Which Claude login.** `personal` has no `env` line, so it uses whatever Claude login Marvel was started with. To choose one, give it the same `env` line as `work`, with that account's folder.
+
+**Director.** If your Codex settings have a `director` MCP server, Marvel gives that server to each Codex agent too, so the agent may show up on your message bus.
 
 With Marvel started as in [See every agent on one screen](/one-screen/), start them and watch the list:
 
@@ -80,6 +88,10 @@ With Marvel started as in [See every agent on one screen](/one-screen/), start t
 marvel work my-accounts.toml
 marvel get sessions -w --columns name,state,health,backend
 ```
+
+The first time Claude Code starts in a folder, it asks "Trust this folder?" with "No, exit" highlighted. The list shows that agent as `running` while it waits. To answer, select the agent with the down arrow and press Enter, move to "Yes, I trust this folder", press Enter, then press Ctrl-B and d to get back to the list.
+
+This page describes Marvel 0.1.0-alpha.20261230. That version does not move an agent to another account when one runs out. Starting this file puts your agents on one list. It does not show them carrying on after an account is used up.
 
 Each agent signs in with its vendor's own tool, and that tool keeps the login. Marvel saves how your agents are started, so keep passwords and keys out of the file, the command and the first message. If the shell you start Marvel from has a key set, Marvel has it in memory while it runs. tmux and the agents it starts may have it too, depending on your secret settings.
 
