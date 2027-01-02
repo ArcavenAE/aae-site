@@ -19,7 +19,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from test_pages import CITED_GROUPS, DOCS, sidebar_group, source_citation
+from test_pages import CITED_PAGES, DOCS, source_citation
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "scripts" / "capture.sh"
@@ -215,15 +215,15 @@ def swap_problems(old, new):
 
 
 def use_case_pages():
-    """The text of every page in the Use cases group, by slug."""
-    return {slug: text for slug, text in group_pages().items() if slug in (sidebar_group("Use cases") or [])}
+    """The text of every cited page about marvel, by slug."""
+    return {slug: text for slug, text in group_pages().items() if slug in CITED_PAGES["marvel"]}
 
 
 def group_pages():
-    """The text of every page in the cited sidebar groups, by slug."""
+    """The text of every cited page, by slug."""
     out = {}
-    for label in CITED_GROUPS:
-        for slug in sidebar_group(label) or []:
+    for slugs in CITED_PAGES.values():
+        for slug in slugs:
             matches = list(DOCS.glob(slug + ".md*"))
             if matches:
                 out[slug] = matches[0].read_text()
@@ -282,7 +282,7 @@ class CommittedCaptures(unittest.TestCase):
             commit = head[2].split(": ", 1)[1] if len(head) > 2 else ""
             quoting = [slug for slug, text in pages.items() if page_quotes(text, body)]
             if not quoting:
-                problems.append(f"{path.name}: no page in the Use cases or director group quotes it as committed")
+                problems.append(f"{path.name}: no cited page quotes it as committed")
                 continue
             if not any(commit in source_citation(pages[s])[1] for s in quoting):
                 problems.append(f"{path.name}: the quoting page ({', '.join(quoting)}) does not name commit {commit}")
@@ -321,8 +321,8 @@ class MarvelCaptures(unittest.TestCase):
                 problems.append(f"{name}: the header names the director commit, not the marvel commit its binary was built from")
         self.assertEqual(problems, [], "\n".join(problems))
 
-    def test_each_marvel_transcript_has_a_page_in_the_use_cases_group_that_quotes_it(self):
-        pages = {slug: text for slug, text in group_pages().items() if slug in sidebar_group("Use cases")}
+    def test_each_marvel_transcript_has_a_cited_marvel_page_that_quotes_it(self):
+        pages = use_case_pages()
         problems = []
         for name in MARVEL_CAPTURES:
             path = TRANSCRIPTS / f"{name}.txt"
@@ -331,7 +331,7 @@ class MarvelCaptures(unittest.TestCase):
                 continue
             body = transcript_parts(path.read_text())[1]
             if not any(page_quotes(text, body) for text in pages.values()):
-                problems.append(f"{name}: no page in the Use cases group quotes it")
+                problems.append(f"{name}: no cited marvel page quotes it")
         self.assertEqual(problems, [], "\n".join(problems))
 
 
@@ -368,7 +368,7 @@ class SimulatorSwap(unittest.TestCase):
         for name, manifest in sorted(SWAPPED.items()):
             quoting = {slug: t for slug, t in pages.items() if manifest in t}
             if not quoting:
-                problems.append(f"{name}: no page in the Use cases group names {manifest}")
+                problems.append(f"{name}: no cited marvel page names {manifest}")
                 continue
             for slug, text in quoting.items():
                 if MARVEL_MAIN + manifest not in text:
@@ -407,7 +407,7 @@ class NotCaptured(unittest.TestCase):
         pages = {slug: t for slug, t in use_case_pages().items() if NOT_CAPTURED_MANIFEST in t}
         problems = []
         if not pages:
-            problems.append(f"no page in the Use cases group names {NOT_CAPTURED_MANIFEST}")
+            problems.append(f"no cited marvel page names {NOT_CAPTURED_MANIFEST}")
         for slug, text in pages.items():
             if not re.search(r"(?i)not captured|no capture", text):
                 problems.append(f"{slug}: does not say the manifest was not captured")

@@ -16,12 +16,13 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from test_pages import sidebar_group
+
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "scripts" / "sync-marvel-m3.py"
 MEDIA_SCRIPT = ROOT / "scripts" / "media.sh"
 PAGE = ROOT / "src" / "content" / "docs" / "m3-tour.md"
 SOURCE = ROOT / "m3-source.txt"
-ASTRO_CONFIG = ROOT / "astro.config.mjs"
 REFERENCE = ROOT / "src" / "content" / "docs" / "reference"
 
 TAG = "alpha-20261201-000000-abcdef0"
@@ -322,10 +323,10 @@ class CommittedPage(unittest.TestCase):
             with self.subTest(page=stem):
                 self.assertTrue((REFERENCE / f"{stem}.md").exists())
 
-    def test_the_sidebar_lists_the_page_under_start_here(self):
-        config = read(ASTRO_CONFIG)
-        self.assertIn("{ slug: 'm3-tour' }", config)
-        self.assertIn("{ slug: 'e1-tour' }", config)
+    def test_the_sidebar_lists_the_page_after_e1(self):
+        slugs = sidebar_group("See and move between your agents") or []
+        self.assertIn("m3-tour", slugs)
+        self.assertEqual(slugs.index("m3-tour"), slugs.index("e1-tour") + 1)
 
     def test_no_em_dash_and_no_banned_word(self):
         for path in (PAGE, SCRIPT):

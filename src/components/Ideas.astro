@@ -1,0 +1,320 @@
+---
+// The front page's three ideas. Each section holds what the reader gains,
+// something real to look at, a command to try, and the pages that belong to it.
+// The same three groups are in the sidebar (astro.config.mjs) and on /what-else/;
+// tests/test_home.py holds the three lists to each other.
+//
+// Door two stays out of the published site until its file has been run with real
+// accounts. Switching it on takes two edits: remove `draft: true` from
+// src/content/docs/keep-working.mdx, and set PUBLIC_DOOR_TWO: 'on' on the Build
+// step in .github/workflows/site.yml. CI also sets the variable for one set of
+// screenshots.
+import CardPicture from './CardPicture.astro';
+import caffeinate from '../recordings/caffeinate.txt?raw';
+const doorTwo = import.meta.env.PUBLIC_DOOR_TWO === 'on';
+---
+
+<div class="aae-ideas not-content">
+  <nav class="aae-jump" aria-label="The three ideas">
+    <a href="#see">1. See your agents and move between them</a>
+    <a href="#together">2. Run different agents together</a>
+    <a href="#own-tools">3. Use your own tools</a>
+  </nav>
+
+  <section class="aae-idea" id="see">
+    <div class="aae-idea-main">
+      <div class="aae-idea-words">
+        <h2>See every agent on one screen, and move between them.</h2>
+        <p>You have a dozen terminal windows open, one of the agents stopped twenty minutes ago, and you don't know which.</p>
+        <p>Start your next agent through Marvel and it's on the list.</p>
+        <p><strong>Organize.</strong> You name your agents in one file, by team and by role. The name in the list says which is which: <code>desk-writer-g1-0</code> is the writer on the desk team.</p>
+        <p><strong>See the status.</strong> The list shows which agents are running, which model each one uses, how full its context window is, what it has cost and how long it has been quiet.</p>
+        <p><strong>Move between them.</strong> Press the down arrow to pick an agent and Enter to open it. Ctrl-B, then d, takes you back to the list, and the agent keeps running. You can also open one by its name.</p>
+        <h3>Try it</h3>
+        <pre class="aae-command">marvel get sessions -w
+marvel attach desk-writer-g1-0</pre>
+        <p class="aae-caption">The first line opens the list and the second opens one agent. They work once Marvel is running with the small demo from <a href="/one-screen/#try-it">this page</a>, which needs no sign-in and costs nothing.</p>
+        <p><a class="aae-more" href="/one-screen/">See how it works, step by step</a></p>
+      </div>
+      <div class="aae-idea-look">
+        <figure>
+          <video controls muted playsinline preload="none" width="1024" height="332" poster="/recordings/onescreen-real.png" src="/recordings/onescreen-real.mp4" aria-label="Three Claude Code agents start, one is opened, and the list comes back"></video>
+          <figcaption class="aae-caption">Three real Claude Code agents start, one is opened, and the list comes back. One run with nothing cut. The lines above the list name the computer and are cropped. <a href="/one-screen/#see-it">What happens in it</a></figcaption>
+        </figure>
+        <h3>Spot the frozen ones</h3>
+        <p>Set a time limit, and an agent that goes quiet for longer can be marked <code>(stalled)</code>.</p>
+        <CardPicture />
+      </div>
+    </div>
+    <h3>Pages about this</h3>
+    <ul class="aae-pages">
+      <li><a href="/one-screen/">See every agent on one screen</a></li>
+      <li><a href="/e1-tour/">Marvel in two minutes</a></li>
+      <li><a href="/m3-tour/">Read and type into an agent's window</a></li>
+      <li><a href="/fleet-view/">See the agents on all your machines in one list</a></li>
+      <li><a href="/keep-a-team-running-while-away/">Keep a team running while you are away</a></li>
+      <li><a href="/e2-tour/">Replace an agent that was killed</a></li>
+      <li><a href="/recover-a-lost-fleet/">Recover an agent that died while nobody watched</a></li>
+      <li><a href="/what-is-blocked-on-me/">See what is blocked on you</a></li>
+      <li><a href="/who-is-waiting-on-whom/">See who is waiting on whom</a></li>
+      <li><a href="/the-ask-that-outlived-its-session/">Find a question after the agent that asked it has stopped</a></li>
+    </ul>
+  </section>
+
+  <section class="aae-idea" id="together">
+    <div class="aae-idea-main">
+      <div class="aae-idea-words">
+        <h2>Run different agents as one team, across your accounts.</h2>
+        <p>Spread the cost of your work over the accounts you already pay for. When one agent or one account runs out, carry on with another.</p>
+        <p>Marvel runs the agents side by side and shows what they have used. Deciding which account does which work, and moving work from one to another, is still done by hand.</p>
+        <h3>Try it</h3>
+        <pre class="aae-command">marvel get sessions --columns team,role,runtime,account,5h,7d,cost</pre>
+        <p class="aae-caption">One line for each agent: its tool, its account, how much of the five-hour and seven-day limits is used, and its estimated cost. A dash means there is no reading.</p>
+        <p><a class="aae-more" href="/harnesses/">See how different agents share one team</a></p>
+      </div>
+      <div class="aae-idea-look aae-states">
+        <div>
+          <h3>Works today</h3>
+          <ul>
+            <li><a href="/harnesses/">Claude Code, Codex and opencode in one team file</a>, each signed in through its own tool.</li>
+            <li><a href="/one-screen/">A different model for each agent</a>.</li>
+            <li><a href="/budgets/">How much of each account's limit is used</a>, for Claude Code and Codex, with a warning near the limit. Estimated cost is for Claude Code only.</li>
+            <li><a href="/budgets/">A cap on how many agents a team can start</a>.</li>
+            <li><a href="/agents-ask-instead-of-stalling/">Agents that ask each other questions</a> and get an answer.</li>
+            <li><a href="/handoff/">A fresh agent that takes over from a full one</a>, after the first has written down where it is. You turn this on in the file.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>By hand today</h3>
+          <ul>
+            <li><a href="/budgets/">Choosing which account does which work</a>. Marvel shows the numbers and you decide.</li>
+            <li><a href="/handoff/">Moving work to another account or tool</a>. The first agent writes its notes to a plain file, and you start the next agent and point it at them.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Not yet</h3>
+          <ul>
+            <li>Nothing moves work for you when an account runs out.</li>
+            <li>Nothing pauses an agent because its account is nearly used up.</li>
+            <li>There is no cap in dollars.</li>
+          </ul>
+        </div>
+        <p class="aae-caption">This site has no recording of different tools working together yet, so there is none here. The pages on sharing a team between tools and on handing off were written from Marvel's code, not from a run.</p>
+      </div>
+    </div>
+    {doorTwo && (
+      <div class="aae-door">
+        <h3>Hit your limit, keep working.</h3>
+        <p>It's 2:40, your own subscription is used up until 5, and your work's enterprise account is sitting in another window.</p>
+        <p>Agents on your other accounts keep going. Marvel doesn't move the stopped agent's work for you.</p>
+        <p><a href="/keep-working/">See how it works</a></p>
+      </div>
+    )}
+    <h3>Pages about this</h3>
+    <ul class="aae-pages">
+      <li><a href="/harnesses/">Claude Code, Codex and opencode in one team</a></li>
+      <li><a href="/budgets/">See what your agents spend, and cap it</a></li>
+      <li><a href="/handoff/">Hand off to a fresh agent</a></li>
+      <li><a href="/rotate-before-the-context-fills/">Change agents before the context fills</a></li>
+      <li><a href="/honest-limits-max-age-handoff/">Where replacing an agent by age falls short</a></li>
+      <li><a href="/a-review-team/">A review team in one file</a></li>
+      <li><a href="/a-supervisor-over-teams/">A supervisor over several teams</a></li>
+      <li><a href="/c1-tour/">Ask an agent a question and read the answer</a></li>
+      <li><a href="/agents-ask-instead-of-stalling/">Agents that ask instead of stalling</a></li>
+      <li><a href="/two-seats-on-one-bus/">Connect a first pair of agents</a></li>
+      <li><a href="/relay-without-borrowed-authority/">A message that is refused, and the record it leaves</a></li>
+      <li><a href="/a-mixed-fleet-degraded-per-capability/">Notice an agent that can't get its mail</a></li>
+      <li><a href="/real-failures-and-fixes/">Real failures of the message service</a></li>
+    </ul>
+  </section>
+
+  <section class="aae-idea" id="own-tools">
+    <div class="aae-idea-main">
+      <div class="aae-idea-words">
+        <h2>Use the tools you have. Leave when you like.</h2>
+        <p>New agents and models keep arriving, and you shouldn't have to start over to try one. If it runs in a terminal, Marvel can start it, keep it running and put it on the same list.</p>
+        <p>Take the parts you need and swap them when something better comes along.</p>
+        <h3>Try it</h3>
+        <pre class="aae-command">marvel run top</pre>
+        <p class="aae-caption">Put any command in place of <code>top</code>. It joins the list as one more agent.</p>
+        <p><a class="aae-more" href="/first-run/">Install it and stop at the stage that suits you</a></p>
+      </div>
+      <div class="aae-idea-look">
+        <h3>What you can swap or leave out</h3>
+        <ul>
+          <li><strong>The agent.</strong> <a href="/harnesses/">Claude Code, Codex, opencode, or any other command</a>.</li>
+          <li><strong>The model.</strong> <a href="/one-screen/">You set it for each agent</a> in the file.</li>
+          <li><strong>Messages between agents.</strong> They come from a separate part called director. <a href="/first-run/">Marvel runs without it</a>.</li>
+          <li><strong>Caps.</strong> <a href="/budgets/">A team has none</a> unless you write one.</li>
+          <li><strong>Handoffs.</strong> <a href="/handoff/">No agent is replaced to save its context</a> unless you ask for it.</li>
+          <li><strong>Marvel.</strong> <a href="/harnesses/#your-exit">Your agents are the ones you installed, each in a plain tmux window</a>.</li>
+        </ul>
+        <p>What you can't leave out is <a href="/first-run/">tmux</a>, the free program that holds the windows.</p>
+        <figure>
+          <pre class="aae-output">{caffeinate.trimEnd()}</pre>
+          <figcaption class="aae-caption">From a real run on a Mac. The program is caffeinate, which comes with macOS and is no AI agent. It was killed, and Marvel started it again. Some lines and columns are left out. <a href="/c3-tour/">The whole run</a></figcaption>
+        </figure>
+      </div>
+    </div>
+    <h3>Pages about this</h3>
+    <ul class="aae-pages">
+      <li><a href="/first-run/">First run, from install to a running team</a></li>
+      <li><a href="/c3-tour/">Keep a Mac awake with a program Marvel runs</a></li>
+      <li><a href="/a-manifest-refused-before-anything-starts/">A missing tool is named before anything starts</a></li>
+      <li><a href="/permissions-follow-the-manifest/">Change what an agent is allowed to do</a></li>
+      <li><a href="/director-shim/">Connect your own agent to the message service</a></li>
+    </ul>
+  </section>
+</div>
+
+<style>
+  /* The front page uses the window. Words keep a readable line length. */
+  :global(html:root:has(.aae-ideas)) {
+    --sl-content-width: min(100%, 140rem);
+  }
+
+  .aae-jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .aae-jump a {
+    flex: 1 1 16rem;
+    padding: 0.85rem 1rem;
+    border: 1px solid var(--aae-bevel);
+    border-radius: 0.35rem;
+    background: var(--aae-chip-bg);
+    color: var(--sl-color-white);
+    text-decoration: none;
+  }
+
+  .aae-jump a:hover {
+    border-color: var(--aae-accent);
+  }
+
+  .aae-idea {
+    margin-top: 2rem;
+    padding: clamp(1.25rem, 2.5vw, 3rem);
+    border: 1px solid var(--aae-bevel);
+    border-radius: 0.5rem;
+    background: linear-gradient(to bottom, var(--aae-panel-a), var(--aae-panel-b) 24rem);
+    scroll-margin-top: 5rem;
+  }
+
+  .aae-idea-main {
+    display: grid;
+    gap: 2rem clamp(2rem, 4vw, 5rem);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @media (min-width: 64rem) {
+    .aae-idea-main {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    }
+  }
+
+  .aae-idea h2 {
+    font-size: var(--sl-text-3xl);
+    line-height: 1.2;
+    color: var(--sl-color-white);
+  }
+
+  .aae-idea h3 {
+    margin-top: 1.5rem;
+    font-size: var(--sl-text-lg);
+    line-height: 1.3;
+    color: var(--sl-color-white);
+  }
+
+  .aae-idea-look > h3:first-child,
+  .aae-states h3 {
+    margin-top: 0;
+  }
+
+  .aae-idea p,
+  .aae-idea-look > ul {
+    margin-top: 0.85rem;
+    max-width: 44rem;
+  }
+
+  .aae-idea a {
+    color: var(--aae-accent-soft);
+  }
+
+  .aae-idea .aae-more {
+    font-weight: 600;
+  }
+
+  .aae-idea ul {
+    padding-inline-start: 1.1rem;
+  }
+
+  .aae-idea li {
+    margin-top: 0.5rem;
+  }
+
+  .aae-idea figure {
+    margin: 0;
+  }
+
+  .aae-idea video {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--aae-bevel);
+    border-radius: 0.35rem;
+  }
+
+  .aae-command,
+  .aae-output {
+    margin: 0.75rem 0 0;
+    padding: 0.85rem 1rem;
+    overflow-x: auto;
+    border: 1px solid var(--aae-bevel);
+    border-radius: 0.35rem;
+    background: var(--aae-bg);
+    font-family: var(--sl-font-mono, var(--sl-font-system-mono));
+    font-size: var(--sl-text-sm);
+    line-height: 1.6;
+  }
+
+  .aae-command {
+    white-space: pre-wrap;
+    border-color: var(--aae-accent);
+  }
+
+  .aae-output {
+    margin-top: 1.5rem;
+    white-space: pre;
+  }
+
+  .aae-states {
+    display: grid;
+    gap: 1.5rem 2rem;
+    align-content: start;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  }
+
+  .aae-states > .aae-caption {
+    grid-column: 1 / -1;
+    margin-top: 0;
+  }
+
+  .aae-door {
+    margin-top: 2rem;
+  }
+
+  .aae-idea .aae-pages {
+    display: grid;
+    gap: 0.5rem 2rem;
+    margin-top: 0.75rem;
+    padding: 0;
+    list-style: none;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  }
+
+  .aae-idea .aae-pages li {
+    margin: 0;
+  }
+</style>

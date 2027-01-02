@@ -138,10 +138,35 @@ class PagesAgainstTheSite(unittest.TestCase):
                         bad.append(f"{path.relative_to(ROOT)}: tool {m.group(1)}")
         self.assertEqual(bad, [], "director commands or tools not in the command list:\n" + "\n".join(bad))
 
-# The two sidebar groups the use-case pages live in. The shim page is synced
-# from director's docs and already carries its source line; the others are
-# written by hand and cite the commit they were read at.
-CITED_GROUPS = ("Use cases", "director")
+# The use-case pages that rest on a source file or a recorded run, by the project
+# they are about. The shim page is synced from director's docs and already
+# carries its source line; the others are written by hand and cite the commit
+# they were read at. The sidebar groups pages by what a reader wants to do, so
+# the list is kept here and not read from a sidebar label.
+CITED_PAGES = {
+    "marvel": (
+        "recover-a-lost-fleet",
+        "permissions-follow-the-manifest",
+        "keep-a-team-running-while-away",
+        "agents-ask-instead-of-stalling",
+        "first-run",
+        "honest-limits-max-age-handoff",
+        "a-manifest-refused-before-anything-starts",
+        "rotate-before-the-context-fills",
+        "a-supervisor-over-teams",
+        "a-review-team",
+    ),
+    "director": (
+        "director-shim",
+        "real-failures-and-fixes",
+        "what-is-blocked-on-me",
+        "the-ask-that-outlived-its-session",
+        "who-is-waiting-on-whom",
+        "relay-without-borrowed-authority",
+        "two-seats-on-one-bus",
+        "a-mixed-fleet-degraded-per-capability",
+    ),
+}
 SOURCE_PARAGRAPH = re.compile(r"^Sources?:.*?(?:\n\s*\n|\Z)", re.M | re.S)
 BACKTICKED = re.compile(r"`([^`\n]+)`")
 HEX_COMMIT = re.compile(r"^[0-9a-f]{7,40}$")
@@ -178,13 +203,10 @@ def source_citation(text):
 
 class PagesCiteTheirSource(unittest.TestCase):
     def test_pages_cite_source(self):
-        """Every page in the Use cases and director groups names a source path and the commit it was read at."""
-        missing, uncited = [], []
-        for label in CITED_GROUPS:
-            slugs = sidebar_group(label)
-            if not slugs:
-                missing.append(label)
-                continue
+        """Every cited use-case page is in the sidebar and names a source path and the commit it was read at."""
+        listed, missing, uncited = sidebar_slugs(), [], []
+        for label, slugs in CITED_PAGES.items():
+            missing += [f"{label}/{slug}" for slug in slugs if slug not in listed]
             for slug in slugs:
                 matches = list(DOCS.glob(slug + ".md*"))
                 if not matches:
@@ -195,7 +217,7 @@ class PagesCiteTheirSource(unittest.TestCase):
                     uncited.append(f"{label}/{slug}: no source path in a Source: paragraph")
                 if not commits:
                     uncited.append(f"{label}/{slug}: no 7 to 40 hex commit in a Source: paragraph")
-        self.assertEqual(missing, [], f"sidebar groups absent or empty in astro.config.mjs: {missing}")
+        self.assertEqual(missing, [], f"cited pages with no sidebar entry in astro.config.mjs: {missing}")
         self.assertEqual(uncited, [], "pages that do not cite a source path and commit:\n" + "\n".join(uncited))
 
 

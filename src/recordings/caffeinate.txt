@@ -1,0 +1,7 @@
+AGENT NAME                 STATE    AGE
+keepawake-caffeinate-g1-0  running  3s
+
+$ marvel kill host/keepawake-caffeinate-g1-0
+
+AGENT NAME                 STATE    AGE
+keepawake-caffeinate-g1-0  running  5s

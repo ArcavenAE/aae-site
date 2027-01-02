@@ -76,12 +76,12 @@ class Looks(unittest.TestCase):
         self.assertNotRegex(css, r"(?m)^\.sidebar-content \.large\b")
 
     def test_the_pain_line_sits_under_the_title(self):
-        doors = text(ROOT / "src" / "components" / "Doors.astro")
-        for title, pain in (("spot the frozen ones.", "You have a dozen"), ("keep working.", "It's 2:40")):
+        ideas = text(ROOT / "src" / "components" / "Ideas.astro")
+        for title, pain in (("and move between them.</h2>", "You have a dozen"), ("keep working.</h3>", "It's 2:40")):
             with self.subTest(title=title):
-                between = doors.split(title, 1)[1].split(pain, 1)[0]
+                between = ideas.split(title, 1)[1].split(pain, 1)[0]
                 self.assertEqual(between.count("<p"), 1)
-        self.assertNotIn("aae-pain", doors)
+        self.assertNotIn("aae-pain", ideas)
 
 
 if __name__ == "__main__":
