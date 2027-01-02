@@ -305,4 +305,9 @@
     min-width: min(100%, 40rem);
     max-width: 100%;
   }
+
+  /* The fitted box leaves room for its copy button after the longest line. */
+  :root[data-has-sidebar] .expressive-code pre .ec-line .code {
+    padding-inline-end: 3.5rem;
+  }
 }
