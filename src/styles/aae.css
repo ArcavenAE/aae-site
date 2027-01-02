@@ -311,3 +311,70 @@
     padding-inline-end: 3.5rem;
   }
 }
+
+/* Rows: text on one side and what it talks about on the other, on wide windows.
+   Markup: .aae-row around two <div>s (text, then the thing). Add .aae-row-even
+   for two equal halves, or .aae-row-media around a recording figure and the
+   text that goes with it. Below 1920 px the wrappers draw no box, so the page
+   reads and looks as if they were not there. */
+.aae-row,
+.aae-row > div {
+  display: contents;
+}
+
+/* A wrapper's first child has no sibling before it, so it is given the space
+   the theme would have given it. */
+.sl-markdown-content .aae-row > :first-child,
+.sl-markdown-content .aae-row > div > :first-child {
+  margin-top: var(--sl-content-gap-y);
+}
+
+.sl-markdown-content .aae-row > div > .sl-heading-wrapper:first-child {
+  margin-top: 1.5em;
+}
+
+:root[data-has-sidebar] .sl-markdown-content .aae-row > div > :where(p, ul, ol),
+:root[data-has-sidebar] .sl-markdown-content .aae-row > p {
+  max-width: 75ch;
+}
+
+@media (min-width: 120rem) {
+  :root[data-has-sidebar] .sl-markdown-content .aae-row {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    column-gap: 3rem;
+    align-items: start;
+    margin-top: 0;
+  }
+
+  :root[data-has-sidebar] .sl-markdown-content .aae-row > div {
+    display: block;
+    min-width: 0;
+    margin-top: 0;
+  }
+
+  :root[data-has-sidebar] .sl-markdown-content .aae-row-even {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  :root[data-has-sidebar] .sl-markdown-content .aae-row-media {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+  }
+
+  :root[data-has-sidebar] .aae-row-media > figure {
+    display: contents;
+  }
+
+  :root[data-has-sidebar] .aae-row-media video {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    max-width: 1400px;
+    margin-top: var(--sl-content-gap-y);
+  }
+
+  :root[data-has-sidebar] .aae-row-media > figure > :not(video),
+  :root[data-has-sidebar] .aae-row-media > p {
+    grid-column: 2;
+  }
+}

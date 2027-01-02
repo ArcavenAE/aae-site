@@ -17,6 +17,8 @@ A window list tells you a program is there. This list also tells you how full ea
 
 {/* How this recording was made: one real run of three Claude Code agents, signed in, on a private marvel daemon built from marvel's main at 20f0c60a, recorded with asciinema and rendered with agg and ffmpeg. The automatic build cannot sign in, so it does not re-record it. Nothing was cut from the run. The lines above the list are cropped because they name the computer. The agents' footer prints nothing, so no account or path detail shows. Fallback fonts for two of Claude Code's symbols were added at render time. The files are committed under public/recordings/. */}
 
+<div class="aae-row aae-row-media">
+
 <figure class="aae-recording not-content">
   <video aria-describedby="onescreen-real-steps" controls muted playsinline preload="none" width="100%" poster="/recordings/onescreen-real.png" src="/recordings/onescreen-real.mp4"></video>
   <p class="aae-caption">Three real Claude Code agents start, one is opened, and the list comes back. One real run with nothing cut. The lines above the list name the computer and are cropped. <a href="/recordings/onescreen-real.gif">The same recording as a GIF</a></p>
@@ -30,6 +32,8 @@ A window list tells you a program is there. This list also tells you how full ea
 </figure>
 
 **The keys.** The down arrow moves the highlight, Enter opens the highlighted agent, and Ctrl-B then d goes back to the list. The screen opened in the video is the writer's, which was asked for the shelf notes and the archive.
+
+</div>
 
 **What the three were asked to do**, in a folder of demo text files:
 
@@ -128,11 +132,17 @@ name = "desk"
 
 </details>
 
+<div class="aae-row aae-row-even">
+<div>
+
 ## Try the keys
 
 Move down the list and open an agent, as you would in your terminal.
 
 <Steps />
+
+</div>
+<div>
 
 ## Spot a quiet one
 
@@ -147,9 +157,18 @@ An agent is marked when its file sets a time limit and its tool reports activity
 
 <Recording name="onescreen4" caption="A window closes, and a new one lists the same agents, still running. The typed | cat leaves out the lines above the list, which name the computer." />
 
+</div>
+</div>
+
 ## Try it
 
+<div class="aae-row">
+<div>
+
 No sign-in and no cost.
+
+</div>
+<div>
 
 ```sh wrap
 brew install tmux
@@ -157,7 +176,16 @@ brew tap arcavenae/tap && brew trust --tap arcavenae/tap
 brew install arcavenae/tap/marvel
 ```
 
+</div>
+</div>
+
+<div class="aae-row">
+<div>
+
 This file starts three agents. The first name is the group's, so you can remove them all later. Save it as `marvel-demo.toml`.
+
+</div>
+<div>
 
 ```toml wrap
 # This file starts three agents. Each one is a plain shell program.
@@ -188,18 +216,39 @@ name = "desk"
   command = "sh"
 ```
 
+</div>
+</div>
+
+<div class="aae-row">
+<div>
+
 Start Marvel. Skip this if you already run it; a second one is refused. `nohup` keeps it running after you close the window.
+
+</div>
+<div>
 
 ```sh wrap
 nohup marvel daemon >>marvel.log 2>&1 &
 ```
 
+</div>
+</div>
+
+<div class="aae-row">
+<div>
+
 Then, as a separate step:
+
+</div>
+<div>
 
 ```sh
 marvel work marvel-demo.toml
 marvel get sessions -w
 ```
+
+</div>
+</div>
 
 If it can't connect, wait a second and try again. If it still can't, look in `marvel.log`. The lines above the list are about Marvel; you can ignore them. At an ordinary window width you see the same three columns as the saved lists on this page, with a note of how many are hidden. A window about 200 wide shows more.
 
@@ -217,9 +266,15 @@ marvel delete workspace demo-desk
 
 ## Your first real agent
 
+<div class="aae-row">
+<div>
+
 You need Claude Code installed first: `claude --version` should print a version. If you are not signed in yet, it asks you to when you open the agent.
 
 Save this as `my-agent.toml`. It signs in with Claude Code's own login, and the agent runs on that login until you end it (see below). It has been started once with a real sign-in, with two settings lines added to the file for that run, as far as Claude Code's folder trust question, and then removed. It has not been run past that question.
+
+</div>
+<div>
 
 ```toml wrap
 # Your first real agent. Marvel marks it (stalled) after 10 minutes with no activity.
@@ -242,22 +297,43 @@ name = "first"
   prompt = "Say hello, then wait for me."
 ```
 
+</div>
+</div>
+
+<div class="aae-row">
+<div>
+
 If a list is still open, press q to close it. Then:
+
+</div>
+<div>
 
 ```sh wrap
 marvel work my-agent.toml
 marvel get sessions -w --columns name,state,health,context,llm,account,tout,cost
 ```
 
+</div>
+</div>
+
 The first time, press the down arrow to pick the agent, then Enter to open it: Claude Code may ask you to sign in or to trust the folder. The trust question can start with "No, exit" highlighted, so make sure "Yes, I trust this folder" is highlighted before you press Enter. Ctrl-B then d brings you back.
 
 Make the window about 120 wide for these columns. Some columns show `-` until there is a reading, which needs those questions answered.
 
+<div class="aae-row">
+<div>
+
 For the video's columns, and HEALTH, where `(stalled)` shows, press q to close the list, then:
+
+</div>
+<div>
 
 ```sh wrap
 marvel get sessions -w --columns name,state,health,context,llm,tout,cost,last-turn
 ```
+
+</div>
+</div>
 
 To end it, press q to close the list, then run `marvel delete workspace my-agents`. Until you do, the agent runs on your own login.
 
