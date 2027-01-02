@@ -70,6 +70,12 @@ class BuiltPages(unittest.TestCase):
         gone = [a for a in had if not (DIST / a.strip("/") / ("index.html" if a.endswith("/") else "")).is_file()]
         self.assertEqual(gone, [], f"addresses that no longer answer: {gone}")
 
+    def test_old_section_links_on_the_browse_page_still_land(self):
+        """The page had other headings before its guides were grouped under the three ideas."""
+        page = (DIST / "what-else" / "index.html").read_text()
+        old = ("start-here", "stories", "running-a-team-of-agents", "agents-that-talk-to-each-other-director")
+        self.assertEqual({i: page.count(f'id="{i}"') for i in old}, dict.fromkeys(old, 1))
+
 
 class BuiltFrontPage(unittest.TestCase):
     """The published build carries door two only once it is switched on."""

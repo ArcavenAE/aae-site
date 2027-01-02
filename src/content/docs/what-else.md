@@ -3,7 +3,7 @@ title: What else can it do?
 description: Every guide on this site, grouped by what you want to do.
 ---
 
-Every guide on this site is here once, under the same three headings as the front page and the sidebar. Each entry links one page. Where a page rests on a recorded run or on a source file, it names which.
+Every guide on this site is here once, in the same three groups as the front page and sidebar. Each entry links one page. Where a page rests on a recorded run or on a source file, it names which.<span id="start-here"></span><span id="stories"></span>
 
 ## See and move between your agents
 
@@ -16,13 +16,13 @@ Organize your agents, see how each one is doing, and get to the one that needs y
 - A worker is gone and the team needs it back: [Keep a team running while you are away](/keep-a-team-running-while-away/).
 - [Replace an agent that was killed](/e2-tour/)
 - [Recover an agent that died while nobody watched](/recover-a-lost-fleet/)
-- Unread requests pile up across seats: [See what is blocked on you](/what-is-blocked-on-me/).
-- How many of your asks are still open: [See who is waiting on whom](/who-is-waiting-on-whom/).
-- A seat stops mid-question: [Find a question after the agent that asked it has stopped](/the-ask-that-outlived-its-session/).
+- Unread requests pile up across your agents: [See what is blocked on you](/what-is-blocked-on-me/).
+- How many of your questions are still open: [See who is waiting on whom](/who-is-waiting-on-whom/).
+- An agent stops in the middle of a question: [Find a question after the agent that asked it has stopped](/the-ask-that-outlived-its-session/).<span id="running-a-team-of-agents"></span><span id="agents-that-talk-to-each-other-director"></span>
 
 ## Run different agents together
 
-Claude Code, Codex and others in one team, with what each account has used in view. Deciding which account does which work is still done by hand.
+Claude Code, Codex and others in one team, with what an account has used in view where the tool reports it. You decide which account does which work, and moving work between accounts is done by hand unless you switch on an early feature.
 
 - [Claude Code, Codex and opencode in one team](/harnesses/)
 - [See what your agents spend, and cap it](/budgets/)
@@ -34,8 +34,8 @@ Claude Code, Codex and others in one team, with what each account has used in vi
 - [Ask an agent a question and read the answer](/c1-tour/)
 - Two agents need to ask and answer each other: [Agents that ask instead of stalling](/agents-ask-instead-of-stalling/).
 - [Connect a first pair of agents](/two-seats-on-one-bus/)
-- A send that names an ask with no record: [A message that is refused, and the record it leaves](/relay-without-borrowed-authority/).
-- A live seat has lost its inbox record: [Notice an agent that can't get its mail](/a-mixed-fleet-degraded-per-capability/).
+- A message names a request that nobody recorded: [A message that is refused, and the record it leaves](/relay-without-borrowed-authority/).
+- A running agent has lost its mailbox: [Notice an agent that can't get its mail](/a-mixed-fleet-degraded-per-capability/).
 - What has gone wrong in use: [Real failures of the message service](/real-failures-and-fixes/).
 
 ## Use your own tools
@@ -44,8 +44,8 @@ Start with the program you have, add only the parts you need, and leave when you
 
 - [First run, from install to a running team](/first-run/)
 - [Keep a Mac awake with a program Marvel runs](/c3-tour/)
-- A manifest names a harness this machine does not have: [A missing tool is named before anything starts](/a-manifest-refused-before-anything-starts/).
-- An edited permission and when it reaches the agent: [Change what an agent is allowed to do](/permissions-follow-the-manifest/).
+- A team file names a tool this machine does not have: [A missing tool is named before anything starts](/a-manifest-refused-before-anything-starts/).
+- An edited permission, and when it reaches the agent: [Change what an agent is allowed to do](/permissions-follow-the-manifest/).
 - What an agent can call: [Connect your own agent to the message service](/director-shim/).
 
 ## Reference

@@ -155,6 +155,7 @@ CITED_PAGES = {
         "rotate-before-the-context-fills",
         "a-supervisor-over-teams",
         "a-review-team",
+        "budgets",
     ),
     "director": (
         "director-shim",
@@ -166,6 +167,12 @@ CITED_PAGES = {
         "two-seats-on-one-bus",
         "a-mixed-fleet-degraded-per-capability",
     ),
+}
+# Sidebar pages that carry no Source paragraph. A new guide goes in one list or the other.
+PAGES_WITHOUT_A_SOURCE = {
+    "what-else", "about", "keep-working",
+    "one-screen", "e1-tour", "m3-tour", "fleet-view", "e2-tour",
+    "harnesses", "handoff", "c1-tour", "c3-tour",
 }
 SOURCE_PARAGRAPH = re.compile(r"^Sources?:.*?(?:\n\s*\n|\Z)", re.M | re.S)
 BACKTICKED = re.compile(r"`([^`\n]+)`")
@@ -219,6 +226,13 @@ class PagesCiteTheirSource(unittest.TestCase):
                     uncited.append(f"{label}/{slug}: no 7 to 40 hex commit in a Source: paragraph")
         self.assertEqual(missing, [], f"cited pages with no sidebar entry in astro.config.mjs: {missing}")
         self.assertEqual(uncited, [], "pages that do not cite a source path and commit:\n" + "\n".join(uncited))
+
+    def test_every_sidebar_page_cites_a_source_or_is_named_as_having_none(self):
+        cited = {slug for slugs in CITED_PAGES.values() for slug in slugs}
+        self.assertEqual(cited & PAGES_WITHOUT_A_SOURCE, set(), "a page is in both lists")
+        self.assertEqual(sidebar_slugs(), cited | PAGES_WITHOUT_A_SOURCE)
+        texts = {slug: path.read_text() for slug, path in pages()}
+        self.assertEqual([s for s in sorted(PAGES_WITHOUT_A_SOURCE) if SOURCE_PARAGRAPH.search(texts[s])], [])
 
 
 class SourceCitationParsing(unittest.TestCase):

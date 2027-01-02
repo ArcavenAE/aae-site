@@ -27,13 +27,13 @@ const doorTwo = import.meta.env.PUBLIC_DOOR_TWO === 'on';
         <h2>See every agent on one screen, and move between them.</h2>
         <p>You have a dozen terminal windows open, one of the agents stopped twenty minutes ago, and you don't know which.</p>
         <p>Start your next agent through Marvel and it's on the list.</p>
-        <p><strong>Organize.</strong> You name your agents in one file, by team and by role. The name in the list says which is which: <code>desk-writer-g1-0</code> is the writer on the desk team.</p>
-        <p><strong>See the status.</strong> The list shows which agents are running, which model each one uses, how full its context window is, what it has cost and how long it has been quiet.</p>
-        <p><strong>Move between them.</strong> Press the down arrow to pick an agent and Enter to open it. Ctrl-B, then d, takes you back to the list, and the agent keeps running. You can also open one by its name.</p>
+        <p><strong>Organize.</strong> You name your agents in one file, and give each one a team and a job, called its role. The name in the list says which is which: <code>desk-writer-g1-0</code> is the writer on the desk team.</p>
+        <p><strong>See the status.</strong> The list shows which agents are running. For tools that report them, it also shows how full an agent's context window is (how much text it can work with at once), how long it has been quiet and, in a wider window, the model (the AI it uses). You can add a column for its estimated cost.</p>
+        <p><strong>Move between them.</strong> Press the down arrow to pick an agent and Enter to open it. To go back to the list, press Ctrl-B, let go, then press d; the agent keeps running. Those are the usual keys of tmux, the free program that holds the terminal windows. You can also open an agent by its name.</p>
         <h3>Try it</h3>
         <pre class="aae-command">marvel get sessions -w
 marvel attach desk-writer-g1-0</pre>
-        <p class="aae-caption">The first line opens the list and the second opens one agent. They work once Marvel is running with the small demo from <a href="/one-screen/#try-it">this page</a>, which needs no sign-in and costs nothing.</p>
+        <p class="aae-caption">The first line opens the list and the second opens one agent. They work once Marvel is running with the small demo from <a href="/one-screen/#try-it">this page</a>, which needs no sign-in and costs nothing. The demo's agents are plain shell programs, so they report none of those numbers.</p>
         <p><a class="aae-more" href="/one-screen/">See how it works, step by step</a></p>
       </div>
       <div class="aae-idea-look">
@@ -42,11 +42,11 @@ marvel attach desk-writer-g1-0</pre>
           <figcaption class="aae-caption">Three real Claude Code agents start, one is opened, and the list comes back. One run with nothing cut. The lines above the list name the computer and are cropped. <a href="/one-screen/#see-it">What happens in it</a></figcaption>
         </figure>
         <h3>Spot the frozen ones</h3>
-        <p>Set a time limit, and an agent that goes quiet for longer can be marked <code>(stalled)</code>.</p>
+        <p>If a tool reports its activity, you can set a time limit, and an agent that goes quiet for longer is marked <code>(stalled)</code>. It may be stuck or waiting for you.</p>
         <CardPicture />
       </div>
     </div>
-    <h3>Pages about this</h3>
+    <h3>Pages about seeing your agents</h3>
     <ul class="aae-pages">
       <li><a href="/one-screen/">See every agent on one screen</a></li>
       <li><a href="/e1-tour/">Marvel in two minutes</a></li>
@@ -66,7 +66,7 @@ marvel attach desk-writer-g1-0</pre>
       <div class="aae-idea-words">
         <h2>Run different agents as one team, across your accounts.</h2>
         <p>Spread the cost of your work over the accounts you already pay for. When one agent or one account runs out, carry on with another.</p>
-        <p>Marvel runs the agents side by side and shows what they have used. Deciding which account does which work, and moving work from one to another, is still done by hand.</p>
+        <p>Marvel runs the agents side by side and shows what they have used. You decide which account does which work. Moving work from one to another is done by hand too, unless you switch on an early feature.</p>
         <h3>Try it</h3>
         <pre class="aae-command">marvel get sessions --columns team,role,runtime,<wbr>account,5h,7d,cost</pre>
         <p class="aae-caption">One line for each agent: its tool, its account, how much of the five-hour and seven-day limits is used, and its estimated cost. A dash means there is no reading.</p>
@@ -76,25 +76,25 @@ marvel attach desk-writer-g1-0</pre>
         <div>
           <h3>Works today</h3>
           <ul>
-            <li><a href="/harnesses/">Claude Code, Codex and opencode in one team file</a>, each signed in through its own tool.</li>
-            <li><a href="/one-screen/">A different model for each agent</a>.</li>
-            <li><a href="/budgets/">How much of each account's limit is used</a>, for Claude Code and Codex, with a warning near the limit. Estimated cost is for Claude Code only.</li>
-            <li><a href="/budgets/">A cap on how many agents a team can start</a>.</li>
-            <li><a href="/agents-ask-instead-of-stalling/">Agents that ask each other questions</a> and get an answer.</li>
-            <li><a href="/handoff/">A fresh agent that takes over from a full one</a>, after the first has written down where it is. You turn this on in the file.</li>
+            <li><a href="/harnesses/">Claude Code, Codex and opencode in one team file</a>. You install and sign in to each tool first.</li>
+            <li><a href="/one-screen/">A different model for each agent</a>, where the tool lets you choose one.</li>
+            <li><a href="/budgets/">How much of each account's limit is used</a>, for Claude Code and Codex, with a warning near the limit. For Claude Code you add one line to the file, <code>context_feed = "statusline"</code>. The COST column is Claude Code's own estimate at list price, not your bill.</li>
+            <li><a href="/budgets/">A cap on how many agents a team can have running at once</a>.</li>
+            <li><a href="/agents-ask-instead-of-stalling/">Agents that ask each other questions</a> and get an answer, with a separate message service called director. The recorded run used two test identities, not agents.</li>
+            <li><a href="/handoff/">A fresh agent that takes over from a full one</a>. If you set it up in the file, and the tool reports how full it is, Marvel asks the agent for its notes first. If no notes arrive, the agent keeps running.</li>
           </ul>
         </div>
         <div>
           <h3>By hand today</h3>
           <ul>
             <li><a href="/budgets/">Choosing which account does which work</a>. Marvel shows the numbers and you decide.</li>
-            <li><a href="/handoff/">Moving work to another account or tool</a>. The first agent writes its notes to a plain file, and you start the next agent and point it at them.</li>
+            <li><a href="/handoff/">Moving work to another tool</a>, or to another account unless you switch on the early feature below. The first agent writes its notes to a plain file, and you start the next agent and point it at them.</li>
           </ul>
         </div>
         <div>
           <h3>Not yet</h3>
           <ul>
-            <li>Nothing moves work for you when an account runs out.</li>
+            <li>Marvel does not move work when an account runs out, unless you switch on an early feature that moves supported Claude Code agents to another login. It has known gaps and has not been tried with live agents, and this site has no page about it yet.</li>
             <li>Nothing pauses an agent because its account is nearly used up.</li>
             <li>There is no cap in dollars.</li>
           </ul>
@@ -110,7 +110,7 @@ marvel attach desk-writer-g1-0</pre>
         <p><a href="/keep-working/">See how it works</a></p>
       </div>
     )}
-    <h3>Pages about this</h3>
+    <h3>Pages about running agents together</h3>
     <ul class="aae-pages">
       <li><a href="/harnesses/">Claude Code, Codex and opencode in one team</a></li>
       <li><a href="/budgets/">See what your agents spend, and cap it</a></li>
@@ -136,7 +136,7 @@ marvel attach desk-writer-g1-0</pre>
         <p>Take the parts you need and swap them when something better comes along.</p>
         <h3>Try it</h3>
         <pre class="aae-command">marvel run vim</pre>
-        <p class="aae-caption">Put any program in place of <code>vim</code>. It joins the list under a name such as <code>run-1798867599291</code>, and quitting the program ends it. To take it off the list, run <code>marvel kill default/</code> and that name.</p>
+        <p class="aae-caption">Replace <code>vim</code> with a program installed on your machine. Marvel prints a name such as <code>run-1798867599291</code>. Quitting the program ends it and Marvel does not start it again, but its row stays on the list and reads crashed. To remove the row, run <code>marvel kill default/run-1798867599291</code> with the name Marvel printed.</p>
         <p><a class="aae-more" href="/first-run/">Install it and stop at the stage that suits you</a></p>
       </div>
       <div class="aae-idea-look aae-pair">
@@ -144,21 +144,21 @@ marvel attach desk-writer-g1-0</pre>
         <h3>What you can swap or leave out</h3>
         <ul>
           <li><strong>The agent.</strong> <a href="/harnesses/">Claude Code, Codex, opencode, or any other command</a>.</li>
-          <li><strong>The model.</strong> <a href="/one-screen/">You set it for each agent</a> in the file.</li>
+          <li><strong>The model.</strong> <a href="/one-screen/">You set it for each agent</a> in the file, where the tool lets you choose one.</li>
           <li><strong>Messages between agents.</strong> They come from a separate part called director. <a href="/first-run/">Marvel runs without it</a>.</li>
-          <li><strong>Caps.</strong> <a href="/budgets/">A team has none</a> unless you write one.</li>
-          <li><strong>Handoffs.</strong> <a href="/handoff/">No agent is replaced to save its context</a> unless you ask for it.</li>
+          <li><strong>Caps.</strong> <a href="/budgets/">A team has none</a> unless you write one in its file.</li>
+          <li><strong>Handoffs</strong>, where an agent writes its notes and a fresh one takes over. <a href="/handoff/">They are off</a> unless you ask for them.</li>
           <li><strong>Marvel.</strong> <a href="/harnesses/#your-exit">Your agents are the ones you installed, each in a plain tmux window</a>.</li>
         </ul>
-        <p>What you can't leave out is <a href="/first-run/">tmux</a>, the free program that holds the windows.</p>
+        <p>What you can't leave out is <a href="/first-run/">tmux</a>, the free program that holds the terminal windows.</p>
         </div>
         <figure>
-          <pre class="aae-output">{caffeinate.trimEnd()}</pre>
-          <figcaption class="aae-caption">From a real run on a Mac. The program is caffeinate, which comes with macOS and is no AI agent. It was started from a team file, so when it was killed, Marvel started it again. Some lines and columns are left out. <a href="/c3-tour/">The whole run</a></figcaption>
+          <pre class="aae-output" tabindex="0" role="region" aria-label="Output of the run">{caffeinate.trimEnd()}</pre>
+          <figcaption class="aae-caption">From a real run on a Mac. The program is caffeinate, which comes with macOS and is no AI agent. It was started from a team file, so when it was killed, Marvel started it again. Some lines and columns are left out. <a href="/c3-tour/">The whole run</a>. On a narrow screen, scroll the output sideways to see every column.</figcaption>
         </figure>
       </div>
     </div>
-    <h3>Pages about this</h3>
+    <h3>Pages about using your own tools</h3>
     <ul class="aae-pages">
       <li><a href="/first-run/">First run, from install to a running team</a></li>
       <li><a href="/c3-tour/">Keep a Mac awake with a program Marvel runs</a></li>

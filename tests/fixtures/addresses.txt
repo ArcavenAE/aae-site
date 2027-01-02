@@ -1,4 +1,4 @@
-# Every address the site answered on 2027-01-02, at main 89fc031. A page may move only with a redirect.
+# Every page and public file the site answered on 2027-01-02, at main 89fc031. A page may move only with a redirect.
 /
 /a-manifest-refused-before-anything-starts/
 /a-mixed-fleet-degraded-per-capability/

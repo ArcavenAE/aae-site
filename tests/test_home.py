@@ -39,7 +39,7 @@ def what_else_text():
 
 
 def front_page_text():
-    """The front page's own words: its MDX and the sections it draws, without link targets, code or styles."""
+    """Home MDX plus section markup, with section href attributes, frontmatter and styles removed."""
     return home_text() + re.sub(r'href="[^"]*"', "", ideas_markup())
 
 
@@ -142,6 +142,15 @@ class WhatElsePage(unittest.TestCase):
 
 
 class ThreeIdeas(unittest.TestCase):
+    def test_the_groups_are_in_one_order_in_all_three_places(self):
+        """Each place is read in page order, so a group that moves in one of them fails."""
+        headings = re.findall(r"^## (.+)$", what_else_text(), re.M)
+        labels = re.findall(r"label:\s*'([^']+)',\s*items:\s*\[", CONFIG.read_text())
+        sections = re.findall(r'<section class="aae-idea" id="([^"]+)">', ideas_markup())
+        self.assertEqual([h for h in headings if h in HOME_GROUPS], list(HOME_GROUPS))
+        self.assertEqual([l for l in labels if l in HOME_GROUPS], list(HOME_GROUPS))
+        self.assertEqual(sections, list(IDEA_GROUPS))
+
     def test_every_guide_is_in_exactly_one_group(self):
         grouped = [slug for label in HOME_GROUPS for slug in sidebar_group(label) or []]
         self.assertEqual(sorted(grouped), sorted(set(grouped)), "a guide is in two groups")
