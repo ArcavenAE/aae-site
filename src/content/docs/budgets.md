@@ -65,7 +65,7 @@ A `-` means there is no reading, which is not the same as zero. A `?` after a li
 The limits and the cost come from the tool the agent runs in:
 
 - **Claude Code** reports them for an agent you can type to, once the agent's `runtime` block in the team file has the line `context_feed = "statusline"` and Claude Code includes them in its status data. Only these agents fill the COST column.
-- **Codex** reports its limits with no setting, and no cost.
+- **Codex** reports its limits when the agent is started from a team file. Marvel sets that up itself, so you add no line. Codex reports no cost.
 
 Agents that share an account repeat the same limit figures, so do not add them up.
 
@@ -144,7 +144,7 @@ name = "crew"
 Two caps are enforced:
 
 - `max_sessions` counts every running agent of the team, including ones started with `marvel run`. A file that asks for more agents than its own cap is refused when it is read. Replacing a role's agents with `marvel shift` is exempt, so a role can run up to twice its number while the new agents start.
-- `max_tokens` counts the tokens read, written and used for reasoning, and only in runs Marvel can measure: Claude Code, Codex and opencode when they take one prompt and exit. An agent you can type to does not count toward it. A team where no agent can be measured is refused. The count starts over when Marvel restarts. `on_unmeasured` says what happens while there is no count yet: `admit` (the default, and recorded) or `refuse`.
+- `max_tokens` counts the tokens read, written and used for reasoning, and only in runs Marvel can measure: Claude Code, Codex and opencode when they take one prompt and exit. An agent you can type to does not count toward it. A team that sets `max_tokens` and has no agent Marvel can measure is refused when you start it. The count starts over when Marvel restarts. `on_unmeasured` says what happens while there is no count yet: `admit` (the default, and recorded) or `refuse`.
 
 Starting fewer agents is never refused, and neither is replacing one that crashed.
 
