@@ -259,3 +259,17 @@
   font-size: var(--sl-text-sm);
   color: var(--aae-text-muted);
 }
+
+/* Inner pages (those with a sidebar) use the window. Tables, recordings and code
+   take the whole column; running text stops at a readable line. A list that
+   holds code or a table is left wide so that block is not squeezed. The front
+   page has no sidebar and is not touched. */
+:root[data-has-sidebar] {
+  --sl-content-width: 120rem;
+}
+
+:root[data-has-sidebar] .sl-markdown-content > :where(p, dl, blockquote, .starlight-aside),
+:root[data-has-sidebar] .sl-markdown-content > :where(ul, ol):not(:has(pre, table)),
+:root[data-has-sidebar] .sl-markdown-content .aae-caption {
+  max-width: 75ch;
+}
