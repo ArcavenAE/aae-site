@@ -9,7 +9,7 @@ import re
 import unittest
 from pathlib import Path
 
-from test_pages import marvel_prefixes, resolve, sidebar_group, sidebar_slugs
+from test_pages import CONFIG, marvel_prefixes, resolve, sidebar_group, sidebar_slugs
 
 ROOT = Path(__file__).resolve().parent.parent
 HOME = ROOT / "src" / "content" / "docs" / "index.mdx"
@@ -62,8 +62,12 @@ def idea_pages(name):
 
 def what_else_group(label):
     """The pages /what-else/ links under one heading, in order."""
+    return re.findall(r"\]\(/([a-z0-9-]+)/\)", what_else_section(label))
+
+
+def what_else_section(label):
     found = re.search(rf"^## {re.escape(label)}\n(.*?)(?=^## |\Z)", what_else_text(), re.S | re.M)
-    return re.findall(r"\]\(/([a-z0-9-]+)/\)", found.group(1)) if found else []
+    return found.group(1) if found else ""
 
 
 def home_links(text=None):
@@ -100,6 +104,24 @@ def unlinked_pages(links, groups):
     return missing
 
 
+def idea_titles():
+    """Each guide's title in the front page's own lists, by slug."""
+    lists = re.findall(r'<ul class="aae-pages">(.*?)</ul>', ideas_markup(), re.S)
+    return {s: title for l in lists for s, title in re.findall(r'<a href="/([a-z0-9-]+)/">([^<]*)</a>', l)}
+
+
+def sidebar_titles():
+    """Each labelled page's title in the sidebar, by slug."""
+    found = re.findall(r"""slug:\s*'([^']+)',\s*label:\s*(?:'([^']*)'|"([^"]*)")""", CONFIG.read_text())
+    return {s: a or b for s, a, b in found}
+
+
+def what_else_titles():
+    """The link text of each guide on /what-else/, by slug."""
+    found = [pair for label in HOME_GROUPS for pair in re.findall(r"\[([^\]\n]*)\]\(/([a-z0-9-]+)/\)", what_else_section(label))]
+    return {s: title for title, s in found}
+
+
 class WhatElsePage(unittest.TestCase):
     def test_the_list_links_resolve_and_cover_the_sidebar(self):
         """Every link is a page that exists, and every page in the sidebar groups is linked, the reference excepted."""
@@ -130,6 +152,14 @@ class ThreeIdeas(unittest.TestCase):
             with self.subTest(section=name):
                 self.assertTrue(idea_pages(name), "the section is absent or lists no page")
                 self.assertEqual(idea_pages(name), sidebar_group(label))
+
+    def test_each_guide_has_one_title_in_all_three_places(self):
+        titles = idea_titles()
+        grouped = {slug for label in HOME_GROUPS for slug in sidebar_group(label) or []}
+        self.assertEqual(set(titles), grouped)
+        sidebar = sidebar_titles()
+        self.assertEqual({s: sidebar.get(s) for s in titles}, titles)
+        self.assertEqual(what_else_titles(), titles)
 
     def test_one_screen_leads_the_first_idea(self):
         self.assertEqual(idea_pages("see")[:1], ["one-screen"])
