@@ -353,7 +353,7 @@
     margin-top: 0;
   }
 
-  :root[data-has-sidebar] .sl-markdown-content .aae-row-even {
+  :root[data-has-sidebar] .sl-markdown-content .aae-row.aae-row-even {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -384,5 +384,17 @@
   :root[data-has-sidebar] .aae-row-media > figure > :not(video),
   :root[data-has-sidebar] .aae-row-media > p {
     grid-column: 2;
+  }
+}
+
+/* On a narrow screen a wide table scrolls sideways. A lit edge shows the side
+   that holds more, and goes once the reader has scrolled to it. */
+@media (max-width: 49.99rem) {
+  .sl-markdown-content table:not(:where(.not-content *)) {
+    background:
+      linear-gradient(to right, var(--aae-bg) 50%, transparent) left / 1.5rem 100% no-repeat local,
+      linear-gradient(to left, var(--aae-bg) 50%, transparent) right / 1.5rem 100% no-repeat local,
+      linear-gradient(to right, rgba(111, 168, 224, 0.5), transparent) left / 1rem 100% no-repeat scroll,
+      linear-gradient(to left, rgba(111, 168, 224, 0.5), transparent) right / 1rem 100% no-repeat scroll;
   }
 }

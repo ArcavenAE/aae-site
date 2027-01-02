@@ -82,7 +82,7 @@ See [marvel work](/reference/marvel_work/), and the [two-minute page](/e1-tour/)
 
 ## Where support differs
 
-This page was written from marvel's code and docs at commit `b379ca65`. It is read, not measured: no marvel command was run for it. The table starts from marvel's [feature matrix](https://github.com/ArcavenAE/marvel/blob/b379ca6543dbfb7191d3bf5680c653215b5e10df/docs/feature-matrix.md), which says it is current as of an older commit, so where the code has moved the table follows the code.
+This page was written from marvel's code and docs at commit `b379ca65`. It is read, not measured: no marvel command was run for it. The note on account moves under "Not built" was read at `fe23a668`. The table starts from marvel's [feature matrix](https://github.com/ArcavenAE/marvel/blob/b379ca6543dbfb7191d3bf5680c653215b5e10df/docs/feature-matrix.md), which says it is current as of an older commit, so where the code has moved the table follows the code.
 
 | Capability | claude | codex | opencode |
 |---|---|---|---|
@@ -135,7 +135,8 @@ marvel also has a goose adapter. Any other command runs as a generic seat, which
 ## Not built
 
 - opencode seats report no account windows and no heartbeat.
-- Nothing pauses or moves a seat because an account window is full.
+- Nothing pauses an agent because its account is used up.
+- Automatic account moves are not ready for use. Marvel has an early feature, off by default, that can start replacement Claude Code agents on another login after the old agents write their notes. Its change notes say that known gaps must be closed before it is enabled and list a move with live agents as not run.
 - marvel has no sign-in check for codex or opencode, and the `login` column is a label, not a check.
 
 ## Your exit

@@ -140,7 +140,7 @@ jobs:
           python3 -m http.server 8002 --bind 127.0.0.1 -d dist-door-two >/dev/null 2>&1 & switched=$!
           trap 'kill "$published" "$switched"' EXIT
           sleep 2
-          node scripts/screenshots.mjs http://127.0.0.1:8001 screenshots published / /what-else/ /one-screen/ /fleet-view/
+          node scripts/screenshots.mjs http://127.0.0.1:8001 screenshots published / /what-else/ /one-screen/ /fleet-view/ /budgets/
           node scripts/screenshots.mjs http://127.0.0.1:8002 screenshots door-two-on / /keep-working/
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

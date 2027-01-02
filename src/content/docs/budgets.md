@@ -1,70 +1,125 @@
 ---
 title: See what your agents spend, and cap it
-description: Account limit windows and estimated cost beside each seat, a warning near a limit, and a team budget that refuses a spawn.
+description: How much of each account's limit your agents have used, what they cost, a warning near the limit, and a cap on how many can run.
 ---
 
-marvel, an ArcavenAE part, shows how much of each account's rate limit your agents have used, and refuses to start more of them past a ceiling you declare. This is the budgets story in Dark Atelier.
+Marvel shows how much of each account's limit your agents have used, and refuses to start more agents than a cap you set.
+
+<div class="aae-row aae-row-even">
+<div>
 
 ## The need
 
 You do not know how close your agents are to a plan limit, or what they cost, until they stop.
 
-## What is built
+## What works today
 
-| Capability | State |
-|---|---|
-| One session view with account windows, estimated cost and context | built |
-| History of account readings | built |
-| Event when an account window nears its limit | built, report only |
-| Team caps on sessions and tokens, refused at spawn | built |
-| Replacing a seat that is running low on context | built, once the role declares it |
-| A dollar cap | not built |
-| Pausing or refusing work because of an account window | not built |
+- One list with each agent's account limits, estimated cost and context. An agent's context is the text it can work with at once.
+- A history of the account readings.
+- A recorded warning when an account nears its limit. It only reports.
+- A cap on how many agents a team runs, and on the tokens it uses. Tokens are the pieces of text a model reads and writes.
+- A fresh agent in place of one whose context is nearly full, once you set that up.
+
+</div>
+<div>
+
+## Not built
+
+- There is no cap in dollars. Marvel does not enforce `max_cost_usd`, `max_team_rss_bytes` or `max_session_ctx_percent`, so it refuses a team file (the file that lists your agents) that sets one of them.
+- Nothing pauses an agent because its account is nearly used up.
+- Automatic account moves are not ready for use. Marvel has an early feature, off by default, that can start replacement Claude Code agents on another login after the old agents write their notes. Its change notes say that known gaps must be closed before it is enabled and list a move with live agents as not run. You decide which account does which work.
+
+</div>
+</div>
+
+<div class="aae-row aae-row-even">
+<div>
 
 ## The view
 
-```sh
+```sh wrap
 marvel get sessions --columns team,role,account,5h,7d,7d-reset,cost,context,llm
 ```
 
 Add `-w` to keep it live. See [marvel get](/reference/marvel_get/).
 
-| Column | Header | What it shows |
-|---|---|---|
-| `team` | TEAM | the seat's team |
-| `role` | ROLE | the seat's role |
-| `account` | ACCOUNT | the account the reading belongs to: the display name set in `display.account_names`, else the label the role declared, else a short key |
-| `5h` | 5H% | percent used of the five-hour window |
-| `7d` | 7D% | percent used of the seven-day window |
-| `7d-reset` | 7D-RESET | time until the seven-day window resets, as `+2d3h` or `+47m`; `now` once it has passed |
-| `cost` | COST | Claude Code's own running cost total, marked `~`: a list-price estimate and not a bill. Under a subscription it measures usage, not money |
-| `context` | CTX% | how full the model's context window is |
-| `llm` | LLM | the model the seat is talking to |
+| Column | What it shows |
+|---|---|
+| `team` | the agent's team |
+| `role` | the agent's job in the team |
+| `account` | the account the reading belongs to: the name you gave it in `display.account_names`, else the label in the team file, else a short key |
+| `5h` | percent used of the five-hour limit, headed 5H% |
+| `7d` | percent used of the seven-day limit, headed 7D% |
+| `7d-reset` | time until the seven-day limit starts again, as `+2d3h` or `+47m`; `now` once it has passed |
+| `cost` | Claude Code's own running cost total, marked `~`: an estimate at list price and not a bill. Under a subscription it measures usage, not money |
+| `context` | how full the agent's context is, headed CTX% |
+| `llm` | the model the agent is using |
 
-A `-` means there is no reading, which is not the same as zero. A `?` after a window percentage means the reading is stale and the number is the last one seen. A `?` in CTX% means the model's window size is unknown. Add the `read` column to see how old each account reading is.
+</div>
+<div>
 
-The account windows and the cost come from the harness. An interactive claude seat reports them once its runtime sets `context_feed = "statusline"`, when Claude Code includes them in its status data. A codex seat reports account windows through marvel's codex hook. COST is filled for claude seats on that feed only. Seats that share an account repeat the same window figures, so do not add them up.
+## How to read it
+
+A `-` means there is no reading, which is not the same as zero. A `?` after a limit's percentage means the reading is old and the number is the last one seen. A `?` in CTX% means the size of the model's context is unknown. Add the `read` column to see how old each account reading is.
+
+The limits and the cost come from the tool the agent runs in:
+
+- **Claude Code** reports them for an agent you can type to, once the agent's `runtime` block in the team file has the line `context_feed = "statusline"` and Claude Code includes them in its status data. Only these agents fill the COST column.
+- **Codex** reports its limits with no setting, and no cost.
+
+Agents that share an account repeat the same limit figures, so do not add them up.
 
 ## Reading history
 
-```sh
+```sh wrap
 marvel get account-readings
 marvel get account-readings --since 1h -o json
 ```
 
-Each reading carries the account, the window, the percent used, the reset time, when it was observed and the session that reported it. The daemon keeps readings for eight days, across restarts. `--account` filters by account key. Your provider's own usage page stays the authority.
+Each reading has the account, the limit, the percent used, the reset time, when it was seen and the agent that reported it. Marvel keeps readings for eight days, also when it restarts. `--account` shows one account, by its key. Your provider's own usage page stays the authority.
+
+</div>
+</div>
+
+<div class="aae-row aae-row-even">
+<div>
 
 ## A warning near the limit
 
-marvel records an `account.window-near-limit` event when an account window reaches the cluster's warning level, once per window. The level is `account_warn_percent` on the cluster's entry in the daemon host's `~/.marvel/config.yaml`. It defaults to 80, and 0 turns it off. A daemon restart can report the same window again. The event is a report: nothing pauses or refuses because of it.
+Marvel records a warning when an account reaches 80% of a limit, once for each five-hour or seven-day period. To change the level, set `account_warn_percent` in `~/.marvel/config.yaml` on the machine Marvel runs on; 0 turns it off. After a restart Marvel can report the same period again. The warning is a report: nothing pauses or is refused because of it.
 
-```sh
+```sh wrap
 marvel events --kind account.window-near-limit
 ```
 
+</div>
+<div>
+
+## Acting before the context limit
+
+Marvel can replace an agent that is running low on context. It asks the agent to write its notes to a file, waits for the line that marks them as finished, and then starts a fresh agent. An agent that has not written its notes keeps running. This goes in the team file, under the agent's role:
+
+```toml
+[team.role.shift]
+handoff = "~/.marvel-handoffs/{session}.md"
+handoff_marker = "END HANDOFF"
+handoff_window = "5m"
+any = [
+  { on = "context-pressure", headroom_tokens = 120000 },
+]
+```
+
+This needs a context reading for the agent, so a Claude Code agent you can type to needs the `context_feed` line here too. It watches the context, not the account's limits. [Hand off to a fresh agent](/handoff/) has the details, and [marvel shift](/reference/marvel_shift/) does the same by hand.
+
+</div>
+</div>
+
+<div class="aae-row aae-row-even">
+<div>
+
 ## A ceiling on what a team starts
 
-A team with a `budget` block is refused a spawn that would cross it. A team without one has no gate. This is marvel's [budget example](https://github.com/ArcavenAE/marvel/blob/main/examples/demo-act4-budget.toml) without its comments. It runs `sleep` in place of an agent, so it needs no model login:
+A team with a `budget` block in its file is refused an agent that would cross the cap. A team without one has no cap. This is Marvel's [budget example](https://github.com/ArcavenAE/marvel/blob/main/examples/demo-act4-budget.toml) without its comments. It runs `sleep` in place of an agent, so it needs no sign-in. `replicas` is how many copies of the agent run:
 
 ```toml
 [workspace]
@@ -86,20 +141,28 @@ name = "crew"
     args = ["3600"]
 ```
 
-From a marvel source checkout, apply it, then ask for more than the ceiling allows:
+Two caps are enforced:
 
-```sh
+- `max_sessions` counts every running agent of the team, including ones started with `marvel run`. A file that asks for more agents than its own cap is refused when it is read. Replacing a role's agents with `marvel shift` is exempt, so a role can run up to twice its number while the new agents start.
+- `max_tokens` counts the tokens read, written and used for reasoning, and only in runs Marvel can measure: Claude Code, Codex and opencode when they take one prompt and exit. An agent you can type to does not count toward it. A team where no agent can be measured is refused. The count starts over when Marvel restarts. `on_unmeasured` says what happens while there is no count yet: `admit` (the default, and recorded) or `refuse`.
+
+Starting fewer agents is never refused, and neither is replacing one that crashed.
+
+</div>
+<div>
+
+### What the refusal says
+
+From a copy of Marvel's source, start the example, then ask for more than the cap allows:
+
+```sh wrap
 marvel work examples/demo-act4-budget.toml
 marvel scale fanout/crew --role crew --replicas 40
 marvel get budgets
 marvel events --kind admission.refused
 ```
 
-The scale asks for 40 replicas under a ceiling of 6, so marvel refuses it, names the arithmetic and leaves the team as it was.
-
-### What the refusal says
-
-A refusal you can read tells you which number to change before you retry. This is the error the scale prints, as marvel's demo runbook records it, wrapped as it is there:
+The second line asks for 40 agents under a cap of 6, so Marvel refuses it, shows the sum and leaves the team as it was. This is the error, as Marvel's demo guide records it, wrapped as it is there:
 
 ```text
 Error: fanout/crew: refused 37 of 37 spawn(s) for role crew: 3 live +
@@ -107,36 +170,13 @@ Error: fanout/crew: refused 37 of 37 spawn(s) for role crew: 3 live +
 changed; raise the budget in the manifest or free headroom first
 ```
 
-marvel exits 1. The usage block that cobra prints under it appears for any failed verb, so the first line is the message. "Nothing changed" is checkable: `marvel get teams` still shows 3 replicas and `marvel get sessions` still shows three sessions, with no partial fan-out. The refusal is all-or-nothing because all 37 spawns fail the same clause.
+"Spawn" means start, and the "manifest" is the team file. Marvel also prints the command's general help under the error; the message is the part above it. The command exits with status 1.
 
-The arithmetic reaches the event ring once, at warning severity, as one `admission.refused` event whose `trigger=scale` names what asked. `marvel get budgets` shows the meter with a limit of 6, 3 observed and 3 headroom before the scale.
+"Nothing changed" can be checked: `marvel get teams` and `marvel get sessions` still show three agents. Marvel refuses all 37 together and starts none of them.
 
-Source: ArcavenAE/marvel, `docs/demo.md` (Act 4, beats 4a to 4c), at commit `6480ccc0b61d2031475d5be1ae59a761ed692e72`. The runbook records this act as verified end to end on 2026-09-04.
+The refusal is recorded once, as an `admission.refused` event whose `trigger=scale` names the command that asked. Before the request, `marvel get budgets` shows a limit of 6, 3 running and room for 3 more.
 
-Two ceilings are enforced:
+Source: ArcavenAE/marvel, `docs/demo.md` (Act 4, beats 4a to 4c), at commit `6480ccc0b61d2031475d5be1ae59a761ed692e72`. The guide records this act as verified end to end on 2026-09-04. The note on account moves was read at commit `fe23a668`.
 
-- `max_sessions` counts every live session of the team, including ones started with `marvel run`. A manifest that declares more replicas than the ceiling is refused when it is read. A shift is exempt, so a role can run up to twice its replicas while the new generation starts.
-- `max_tokens` counts prompt, output and reasoning tokens, and only from seats marvel can meter: headless claude, codex and opencode runs. An interactive seat does not count toward it. A team where no role can report is refused at apply time. The count lives in the daemon's memory, so it starts over when the daemon restarts. `on_unmeasured` says what happens while the meter has no answer yet: `admit` (the default, recorded as an event) or `refuse`.
-
-Scaling down is never refused, and neither is replacing a crashed replica.
-
-## Acting before the context limit
-
-A role can replace a seat that is running low on context. marvel asks the seat to write a handoff, waits for the marker, and then starts the successor. A seat that has not written its handoff keeps running.
-
-```toml
-[team.role.shift]
-handoff = "~/.marvel-handoffs/{session}.md"
-handoff_marker = "END HANDOFF"
-handoff_window = "5m"
-any = [
-  { on = "context-pressure", headroom_tokens = 120000 },
-]
-```
-
-The condition needs a context reading for the seat, so an interactive claude seat needs the statusline feed here too. It watches the context window, not the account window. See [marvel shift](/reference/marvel_shift/) for the same replacement by hand.
-
-## Not built
-
-- There is no dollar cap. A manifest that sets `max_cost_usd`, `max_team_rss_bytes` or `max_session_ctx_percent` is refused when it is read, because those ceilings are not enforced.
-- Nothing acts on an account window. marvel reports it, and a person or a supervisor decides.
+</div>
+</div>

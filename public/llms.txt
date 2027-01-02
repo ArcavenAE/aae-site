@@ -4,36 +4,36 @@
 
 ## Guides
 
-- [marvel in two minutes](/e1-tour/): the core loop, step by step
-- [Read and type into an agent's pane](/m3-tour/): read a running agent's pane and type into it, with marvel and with tmux
-- [Keep a Mac awake with a session marvel runs](/c3-tour/): run a caffeinate session and read pmset through a kill, a suspend and a scale to zero
-- [Ask an agent a question over director and read the answer](/c1-tour/): two identities on a scratch bus, one sends a question, the other reads it and replies
-- [Replace a killed worker and type into a scribe](/e2-tour/): kill a worker, see marvel replace it, then read and type into the scribe's pane
-- [claude, codex and opencode as managed services](/harnesses/): one team manifest names a harness per role, and marvel starts, replaces and scales them with the same commands
+- [Marvel in two minutes](/e1-tour/): the core loop, step by step
+- [Read and type into an agent's window](/m3-tour/): read a running agent's pane and type into it, with marvel and with tmux
+- [Keep a Mac awake with a program Marvel runs](/c3-tour/): run a caffeinate session and read pmset through a kill, a suspend and a scale to zero
+- [Ask an agent a question and read the answer](/c1-tour/): two identities on a scratch bus, one sends a question, the other reads it and replies
+- [Replace an agent that was killed](/e2-tour/): kill a worker, see marvel replace it, then read and type into the scribe's pane
+- [Claude Code, Codex and opencode in one team](/harnesses/): one team manifest names a harness per role, and marvel starts, replaces and scales them with the same commands
 
 ## Use cases
 
-- [Recover a session that died while nobody watched](/recover-a-lost-fleet/): what marvel does when a pane vanishes, a role is removed or health fails
-- [Permissions that follow the manifest](/permissions-follow-the-manifest/): an edited permission contract is re-projected at once and takes effect on the next spawn
+- [Recover an agent that died while nobody watched](/recover-a-lost-fleet/): what marvel does when a pane vanishes, a role is removed or health fails
+- [Change what an agent is allowed to do](/permissions-follow-the-manifest/): an edited permission contract is re-projected at once and takes effect on the next spawn
 - [Keep a team running while you are away](/keep-a-team-running-while-away/): a worker is killed and replaced, from a recorded transcript on the simulator
-- [Agents that ask a question and get an answer](/agents-ask-instead-of-stalling/): two identities exchange a question and an answer over director on a scratch bus
+- [Agents that ask instead of stalling](/agents-ask-instead-of-stalling/): two identities exchange a question and an answer over director on a scratch bus
 - [First run, from install to a running team](/first-run/): the four stages of the first-run guide and which of them have been run
-- [Honest limits: rotating a seat on age](/honest-limits-max-age-handoff/): where max-age rotation is partial and why
-- [A manifest refused before anything starts](/a-manifest-refused-before-anything-starts/): marvel names every command it cannot find and starts no session, from a run on a scratch daemon
-- [Rotate before the context fills](/rotate-before-the-context-fills/): the manifest setting that asks a seat for its handoff when its context nears the limit, read from the source and not captured
-- [A supervisor over teams](/a-supervisor-over-teams/): a supervisor role names the teams it supervises and marvel writes the matching role inboxes into the broker's config, from a run on a scratch daemon
-- [A review team in one manifest](/a-review-team/): three reviewers, an architect and a supervisor started from one manifest, from a run on a scratch daemon with the simulator
+- [Where replacing an agent by age falls short](/honest-limits-max-age-handoff/): where max-age rotation is partial and why
+- [A missing tool is named before anything starts](/a-manifest-refused-before-anything-starts/): marvel names every command it cannot find and starts no session, from a run on a scratch daemon
+- [Change agents before the context fills](/rotate-before-the-context-fills/): the manifest setting that asks a seat for its handoff when its context nears the limit, read from the source and not captured
+- [A supervisor over several teams](/a-supervisor-over-teams/): a supervisor role names the teams it supervises and marvel writes the matching role inboxes into the broker's config, from a run on a scratch daemon
+- [A review team in one file](/a-review-team/): three reviewers, an architect and a supervisor started from one manifest, from a run on a scratch daemon with the simulator
 
 ## director
 
-- [director-mcp shim reference](/director-shim/): the environment, tools, addresses and envelope of the director-mcp shim
-- [Real failures of director, as its own findings record them](/real-failures-and-fixes/): a deaf session, a result with no route back and an idle supervisor reading mail late
-- [What is blocked on me](/what-is-blocked-on-me/): the unread mail waiting for each seat, listed without touching it, and rolled up by role
-- [The ask that outlived its session](/the-ask-that-outlived-its-session/): a request is still on the ledger after both shims have stopped, and one command says whether it was read
-- [Who is waiting on whom: the ask ledger](/who-is-waiting-on-whom/): open and answered asks counted by the ledger, from a run with one of each
-- [A relay the shim refuses, and the record it leaves](/relay-without-borrowed-authority/): a send naming an unrecorded ask is refused, audited and read back
-- [Two seats on one bus](/two-seats-on-one-bus/): a preflight, a question and a read on a scratch bus
-- [A mixed fleet, degraded per capability](/a-mixed-fleet-degraded-per-capability/): the roster flags a live seat whose inbox record is gone
+- [Connect your own agent to the message service](/director-shim/): the environment, tools, addresses and envelope of the director-mcp shim
+- [Real failures of the message service](/real-failures-and-fixes/): a deaf session, a result with no route back and an idle supervisor reading mail late
+- [See what is blocked on you](/what-is-blocked-on-me/): the unread mail waiting for each seat, listed without touching it, and rolled up by role
+- [Find a question after the agent that asked it has stopped](/the-ask-that-outlived-its-session/): a request is still on the ledger after both shims have stopped, and one command says whether it was read
+- [See who is waiting on whom](/who-is-waiting-on-whom/): open and answered asks counted by the ledger, from a run with one of each
+- [A message that is refused, and the record it leaves](/relay-without-borrowed-authority/): a send naming an unrecorded ask is refused, audited and read back
+- [Connect a first pair of agents](/two-seats-on-one-bus/): a preflight, a question and a read on a scratch bus
+- [Notice an agent that can't get its mail](/a-mixed-fleet-degraded-per-capability/): the roster flags a live seat whose inbox record is gone
 
 ## marvel command reference
 
