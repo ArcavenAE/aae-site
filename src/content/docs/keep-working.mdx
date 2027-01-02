@@ -76,11 +76,11 @@ name = "accounts"
   command = "codex"
 ```
 
-**The `codex` role.** Codex runs its own sandbox on macOS, and that sandbox cannot start inside Marvel's, so this role sets `tcc_deny = false`. The cost: Marvel no longer blocks this agent from your private folders, such as Documents, Desktop and Pictures. Your own `~/.codex/config.toml` does not apply to this agent: Marvel writes it a separate one that sets no read limit. Assume it can read those folders.
+**The `codex` role.** Codex runs its own sandbox on macOS, and that sandbox cannot start inside Marvel's, so this role sets `tcc_deny = false`. The cost: Marvel no longer blocks this agent from your private folders, such as Documents, Desktop and Pictures. Your own `~/.codex/config.toml` does not apply to this agent. Codex's sandbox usually limits where an agent can write, not what it can read, so assume it can read those folders.
 
-**Which Claude login.** `personal` has no `env` line, so it uses whatever Claude login Marvel was started with. To choose one, give it the same `env` line as `work`, with the full path of that account's folder, since `~` is not expanded.
+**Which Claude login.** `personal` has no `env` line, so it uses whatever Claude login Marvel was started with or, if Marvel's tmux server was already running, the one that was started with. To choose one, give it the same `env` line as `work`, with the full path of that account's folder, since `~` is not expanded.
 
-**Director.** If your Codex settings have a `director` MCP server, Marvel gives that server to each Codex agent too and lets its tools run without asking, so the agent may show up on your message bus.
+**Director.** If your Codex settings start a `director` MCP server with a command, Marvel gives that command to each Codex agent too and lets its tools run without asking, so the agent may show up on your message bus.
 
 With Marvel started as in [See every agent on one screen](/one-screen/), start them and watch the list:
 
